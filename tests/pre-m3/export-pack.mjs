@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, copyFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, URL } from "node:url";
 import { packs as ordinary } from "./packs/ordinary.mjs";
 import { packs as evidence } from "./packs/evidence.mjs";
 
