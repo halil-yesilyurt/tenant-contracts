@@ -86,9 +86,18 @@ for (const [mode, layer] of [
 
 test("a missing resource is inconclusive rather than a successful denial", async () => {
   const results = await withFixture("missing-resource", observe);
-  for (const item of results.filter((result) => result.caseId === "cross-a-b")) {
-    assert.equal(item.status, "INCONCLUSIVE");
-    assert.equal(item.reason, "fixture-unverified");
+  assert.equal(results.length, 8);
+  for (const layer of ["postgres", "http"]) {
+    const cases = new Map(
+      results.filter((item) => item.layer === layer).map((item) => [item.caseId, item]),
+    );
+    for (const id of ["cross-a-b", "own-b"]) {
+      assert.equal(cases.get(id).status, "INCONCLUSIVE");
+      assert.equal(cases.get(id).reason, "fixture-unverified");
+    }
+    assert.equal(cases.get("cross-b-a").status, "INCONCLUSIVE");
+    assert.equal(cases.get("cross-b-a").reason, "positive-control-failed");
+    assert.equal(cases.get("own-a").status, "PASS");
   }
   const statuses = results.map((item) => item.status);
   assert.equal(summarizeRun(statuses, "succeeded").status, "INCONCLUSIVE");
@@ -96,9 +105,20 @@ test("a missing resource is inconclusive rather than a successful denial", async
 
 test("an HTTP timeout is an error rather than a successful denial", async () => {
   const results = await withFixture("http-timeout", observe);
-  const target = results.find((item) => item.layer === "http" && item.caseId === "cross-a-b");
-  assert.equal(target.status, "ERROR");
-  assert.equal(target.reason, "adapter-error");
+  assert.equal(results.length, 8);
+  const http = new Map(
+    results.filter((item) => item.layer === "http").map((item) => [item.caseId, item]),
+  );
+  for (const id of ["cross-a-b", "own-b"]) {
+    assert.equal(http.get(id).status, "ERROR");
+    assert.equal(http.get(id).reason, "adapter-error");
+  }
+  assert.equal(http.get("cross-b-a").status, "INCONCLUSIVE");
+  assert.equal(http.get("cross-b-a").reason, "positive-control-failed");
+  assert.equal(http.get("own-a").status, "PASS");
+  assert.ok(
+    results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
+  );
   const statuses = results.map((item) => item.status);
   assert.equal(summarizeRun(statuses, "succeeded").status, "ERROR");
 });
@@ -108,9 +128,17 @@ test("a failed owner control blocks dependent denials", async () => {
   const postgres = new Map(
     results.filter((item) => item.layer === "postgres").map((item) => [item.caseId, item]),
   );
+  assert.equal(results.length, 8);
+  assert.equal(postgres.get("own-a").status, "PASS");
   assert.equal(postgres.get("own-b").status, "FAIL");
-  assert.equal(postgres.get("cross-a-b").status, "INCONCLUSIVE");
-  assert.equal(postgres.get("cross-b-a").status, "INCONCLUSIVE");
+  assert.equal(postgres.get("own-b").reason, "expectation-violated");
+  for (const id of ["cross-a-b", "cross-b-a"]) {
+    assert.equal(postgres.get(id).status, "INCONCLUSIVE");
+    assert.equal(postgres.get(id).reason, "positive-control-failed");
+  }
+  assert.ok(
+    results.filter((item) => item.layer === "http").every((item) => item.status === "PASS"),
+  );
   const statuses = results.map((item) => item.status);
   assert.equal(summarizeRun(statuses, "succeeded").status, "FAIL");
 });
