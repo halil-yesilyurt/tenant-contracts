@@ -50,16 +50,20 @@ export async function exportPack(form, workflow) {
         'import process from "node:process";',
         'import { parseSubmission } from "./tests/pre-m3/pack-input.mjs";',
         'import { collectRealStudy } from "./tests/pre-m3/real-fixture.mjs";',
-        'import { ' + execute + ' } from "./tests/pre-m3/' + moduleName + '.mjs";',
-        'const stage = process.argv[2];',
+        "import { " + execute + ' } from "./tests/pre-m3/' + moduleName + '.mjs";',
+        "const stage = process.argv[2];",
         'if (!["0", "1", "2"].includes(stage) || process.argv.length !== 3) throw new TypeError("Choose stage 0, 1 or 2.");',
         'const submission = JSON.parse(await readFile(new URL("./submission.json", import.meta.url), "utf8"));',
-        'const cases = parseSubmission("' + form + '", Number(stage), "' + workflow + '", submission);',
+        'const cases = parseSubmission("' +
+          form +
+          '", Number(stage), "' +
+          workflow +
+          '", submission);',
         'const fixture = await collectRealStudy("' + form + '", Number(stage), "none", cases);',
-        'const result = ' + execute + '(fixture, cases);',
+        "const result = " + execute + "(fixture, cases);",
         'process.stdout.write(JSON.stringify(result, null, 2) + "\\n");',
         'if (result.overall !== "PASS") process.exitCode = 1;',
-        '',
+        "",
       ].join("\n"),
     );
     const [a, b, base, added] =
