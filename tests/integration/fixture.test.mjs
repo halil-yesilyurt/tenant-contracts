@@ -58,7 +58,9 @@ async function observe(fixture, diagnostic = () => {}) {
 }
 
 test("secure fixture passes both layers and rejects privileged identity", async (t) => {
+  const started = performance.now();
   const results = await withFixture("secure", async (fixture) => {
+    t.diagnostic("first-fixture-setup-ms " + Math.round(performance.now() - started));
     t.diagnostic("PostgreSQL image ID: " + fixture.imageId);
     t.diagnostic("PostgreSQL registry digest: " + fixture.imageDigest);
     const privileged = await fixture.checkPrivilegedIdentity();
