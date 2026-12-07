@@ -1,6 +1,6 @@
 # Development
 
-The project is private and pre-release. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests; neither is a supported public adapter.
+The project is private and pre-release. Owner-authorized M3 development introduces a [candidate core API](product-core.md); the existing prototype modules remain internal experimental references. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests; neither is a supported public adapter.
 
 ## Requirements
 

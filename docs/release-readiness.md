@@ -1,6 +1,6 @@
 # Release readiness
 
-Review date: 2026-12-07. Status: blocked pending evidence. M2 concluded with a REVISE decision; the positive product gate remains open in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No publishing automation is enabled.
+Review date: 2026-12-07. Status: blocked pending evidence. M2 concluded with a REVISE decision; owner-authorized M3 development does not establish a positive research result. The independent evidence gap remains open in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No publishing automation is enabled.
 
 ## Policy and naming
 
@@ -12,7 +12,7 @@ Review date: 2026-12-07. Status: blocked pending evidence. M2 concluded with a R
 
 ## Release gates
 
-- [ ] Prototype comparison supports proceeding; scope and non-goals accepted.
+- [ ] Independent comparative benefit/demand assessed; historical REVISE remains. Owner authorization for development is not release approval.
 - [ ] Supported runtime/platform matrix validated; documented install and first-use instructions tested in clean environments.
 - [ ] Positive and negative controls, failure semantics, fixture teardown and integration tests pass.
 - [ ] Independent developer feedback and authorized pilot results recorded.
