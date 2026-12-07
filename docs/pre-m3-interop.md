@@ -1,6 +1,6 @@
 # External producer experiment (P3-03)
 
-Related to #19 and the [pre-M3 protocol](pre-m3-validation.md). This is private test-only work, not an adapter or public API. The initial pgTAP/Vitest experiment passed [CI 47871645644](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47871645644) and merged in PR #25. The remaining-producer experiment in PR #28 requires its own successful exact-head CI.
+Related to #19 and the [pre-M3 protocol](pre-m3-validation.md). This is private test-only work, not an adapter or public API. The initial pgTAP/Vitest experiment passed [CI 47871645644](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47871645644) and merged in PR #25. The remaining-producer experiment passed [CI 47876906438](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47876906438) and merged in PR #28 at `311f7c5c7043497385c4ec79732c7a1c9b64b095`. [Post-merge CI 47878101331](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47878101331) also passed. P3-03's defined technical scope is complete.
 
 ## Selected producer artifacts
 
@@ -34,4 +34,4 @@ Scenarios: secure, SQL regression, HTTP regression, missing fixture, failed posi
 
 The candidate correlates explicitly verified SQL/HTTP evidence; it does not replace the four tools or make ordinary shared helpers obsolete. The setup in the experiments is disposable-fixture setup, not a proposed production installation method. The tested APIs are read-only and bounded; no claim of other drivers, arbitrary reports, other OS/architectures, general compatibility, or human maintenance savings. pgrls-test's package has a small maintainer base and is pre-1.0; pin exact versions, review changes before upgrades. Playwright has a larger mature ecosystem but the browser-free experiment covers only APIRequestContext. No production adapter, CLI, scanner or runtime dependency is authorized.
 
-Record the exact successful run and its counts in #19 before marking this remaining experiment verified. P3-04 human demand and timing remain a separate gate.
+Exact head `6b0123f5a9250ac8b365df762d562e223b409cd0`: 45/45 unit, 26/26 integration, 3/3 Vitest and 1/1 remaining-producers test (75/75 total). Two producer-pair experiments each cover nine scenarios, including wrong SQL role and actual SQL execution failure. All npm audits reported zero findings. The remaining-producers lock SHA-256 is `6bcbedd086e10e82a8cbacc32566a102f36f89bfc5249cbc3bf6d5bf6d66ec45`; the Vitest lock remains unchanged. The verified result is recorded in [#19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19#issuecomment-7490260587). P3-04 human demand and timing remain a separate gate.
