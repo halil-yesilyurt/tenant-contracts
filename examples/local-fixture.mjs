@@ -1,0 +1,241 @@
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import process from "node:process";
+import { setTimeout as delay } from "node:timers/promises";
+import { promisify } from "node:util";
+import { localDockerPsql } from "../src/local-psql.mjs";
+
+const execute = promisify(execFile);
+const socket = "unix:///var/run/docker.sock";
+const image =
+  "postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
+const label = "tenant-contracts.fixture";
+const authorization = "local-disposable-synthetic";
+
+async function docker(args, timeout = 10000, env = process.env) {
+  try {
+    const { stdout } = await execute("docker", ["--host", socket, ...args], {
+      timeout,
+      maxBuffer: 1024 * 1024,
+      env,
+    });
+    return stdout.trim();
+  } catch {
+    throw new Error("Disposable fixture operation failed.");
+  }
+}
+
+function admin(container, query) {
+  return docker([
+    "exec",
+    "-e",
+    "PGOPTIONS=-c statement_timeout=3000 -c lock_timeout=1000",
+    container,
+    "psql",
+    "-X",
+    "-qAt",
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-U",
+    "postgres",
+    "-d",
+    "postgres",
+    "-c",
+    query,
+  ]);
+}
+
+/** Self-contained synthetic example; never accepts external targets. */
+export function createFixture(mode = "secure") {
+  if (!["secure", "database-regression", "http-regression"].includes(mode)) {
+    throw new Error("Unsupported synthetic fixture mode.");
+  }
+  const run = randomUUID();
+  let container;
+  let server;
+  let opened = false;
+  let closed = false;
+  const actors = [
+    { id: "actor-a", tenant: "a", role: "actor_a", token: randomUUID() },
+    { id: "actor-b", tenant: "b", role: "actor_b", token: randomUUID() },
+  ];
+
+  return {
+    async open(signal) {
+      if (opened || closed || signal.aborted) {
+        throw new Error("Invalid disposable fixture lifecycle.");
+      }
+      opened = true;
+      // Do not cancel docker run midway; wait for a bounded result before teardown.
+      container = await docker(
+        [
+          "run",
+          "--detach",
+          "--pull=always",
+          "--rm",
+          "--name",
+          "tenant-contracts-" + run,
+          "--network",
+          "none",
+          "--memory",
+          "512m",
+          "--memory-swap",
+          "512m",
+          "--cpus",
+          "1",
+          "--pids-limit",
+          "128",
+          "--label",
+          label + "=" + run,
+          "-e",
+          "POSTGRES_PASSWORD",
+          image,
+        ],
+        120000,
+        { ...process.env, POSTGRES_PASSWORD: randomUUID() },
+      );
+      if (!/^[a-f0-9]{64}$/.test(container)) {
+        throw new Error("Invalid disposable container identifier.");
+      }
+      const [record] = JSON.parse(await docker(["inspect", container]));
+      if (
+        record.Id !== container ||
+        record.Config.Labels[label] !== run ||
+        record.Config.Image !== image ||
+        record.HostConfig.NetworkMode !== "none" ||
+        record.HostConfig.Privileged ||
+        record.Mounts.some((mount) => mount.Type === "bind") ||
+        Object.keys(record.HostConfig.PortBindings ?? {}).length !== 0
+      ) {
+        throw new Error("Unsafe disposable container.");
+      }
+      for (let attempt = 0; ; attempt += 1) {
+        signal.throwIfAborted();
+        try {
+          await docker(["exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]);
+          break;
+        } catch {
+          if (attempt === 39) {
+            throw new Error("Disposable database unavailable.");
+          }
+          await delay(500, undefined, { signal });
+        }
+      }
+      signal.throwIfAborted();
+      const predicate = mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
+      await admin(
+        container,
+        `
+        CREATE ROLE actor_a LOGIN NOSUPERUSER NOBYPASSRLS;
+        CREATE ROLE actor_b LOGIN NOSUPERUSER NOBYPASSRLS;
+        CREATE TABLE fixture_marker (run text PRIMARY KEY);
+        INSERT INTO fixture_marker VALUES ('${run}');
+        CREATE TABLE documents (id text PRIMARY KEY, tenant text NOT NULL);
+        INSERT INTO documents VALUES ('resource-a', 'a'), ('resource-b', 'b');
+        ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE documents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_read ON documents FOR SELECT TO actor_a, actor_b USING (${predicate});
+        GRANT SELECT ON documents, fixture_marker TO actor_a, actor_b;
+        `,
+      );
+      const resources = JSON.parse(
+        await admin(container, "SELECT json_agg(json_build_object('id', id, 'tenant', tenant) ORDER BY id) FROM public.documents;"),
+      );
+      if (
+        !Array.isArray(resources) ||
+        resources.length !== 2 ||
+        resources[0].id !== "resource-a" ||
+        resources[0].tenant !== "a" ||
+        resources[1].id !== "resource-b" ||
+        resources[1].tenant !== "b"
+      ) {
+        throw new Error("Independent fixture inventory did not match.");
+      }
+      signal.throwIfAborted();
+      server = createServer((request, response) => {
+        const actor = actors.find((item) => request.headers.authorization === "Bearer " + item.token);
+        if (!actor) {
+          response.writeHead(401).end();
+          return;
+        }
+        response.setHeader("x-fixture-actor", actor.id);
+        response.setHeader("x-fixture-run", run);
+        if (request.method !== "GET") {
+          response.writeHead(405).end();
+          return;
+        }
+        if (request.url === "/identity") {
+          response.writeHead(200).end();
+          return;
+        }
+        const row = resources.find((item) => request.url === "/documents/" + item.id);
+        if (!row) {
+          response.writeHead(404).end();
+          return;
+        }
+        if (actor.tenant !== row.tenant && mode !== "http-regression") {
+          response.writeHead(403).end();
+          return;
+        }
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify(row));
+      });
+      await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", resolve);
+      });
+      const origin = "http://127.0.0.1:" + server.address().port;
+      return {
+        postgres: {
+          authorization,
+          container,
+          run,
+          database: "postgres",
+          actors: actors.map(({ id, tenant, role }) => ({ id, tenant, role })),
+          fixture: { container, run, database: "postgres", resources },
+          timeoutMs: 10000,
+          transport: localDockerPsql,
+        },
+        http: {
+          authorization,
+          origin,
+          run,
+          actors: actors.map(({ id, tenant, token }) => ({ id, tenant, token })),
+          fixture: { origin, run, resources },
+          timeoutMs: 5000,
+        },
+      };
+    },
+    async close() {
+      if (closed) {
+        return true;
+      }
+      try {
+        if (server?.listening) {
+          await new Promise((resolve, reject) => {
+            server.close((error) => (error ? reject(error) : resolve()));
+            server.closeAllConnections();
+          });
+        }
+      } finally {
+        const remaining = await docker(["ps", "-aq", "--no-trunc", "--filter", "label=" + label + "=" + run]);
+        for (const id of remaining ? remaining.split("\n") : []) {
+          if (!/^[a-f0-9]{64}$/.test(id)) {
+            throw new Error("Invalid disposable cleanup identity.");
+          }
+          const [record] = JSON.parse(await docker(["inspect", id]));
+          if (record.Id !== id || record.Config.Labels[label] !== run) {
+            throw new Error("Unverified disposable cleanup identity.");
+          }
+          await docker(["rm", "-fv", id]);
+        }
+        if (await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run])) {
+          throw new Error("Disposable cleanup was not verified.");
+        }
+      }
+      closed = true;
+      return true;
+    },
+  };
+}
