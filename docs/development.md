@@ -1,6 +1,6 @@
 # Development
 
-The project is private and pre-release. The internal runtime contains read contract validation, evidence classification and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests; neither is a supported public adapter.
+The project is private and pre-release. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests; neither is a supported public adapter.
 
 ## Requirements
 
@@ -22,6 +22,22 @@ The initial lockfile uses exact npm registry package metadata and dependency res
 
 ## Design constraints
 
-Use an existing test runner rather than a custom runner. Node's built-in runner is adequate for the small experiment; integration with Vitest is still an experiment requirement before a public API is committed. Add a runtime dependency only when the prototype actually needs it. Keep the implementation free of environment-specific secrets and external target discovery.
+Use an existing test runner rather than a custom runner. Node's built-in runner is adequate for the small experiment. Vitest 5.1.2 compatibility is tested in a separate locked experiment project; it is not a root or runtime dependency. CI copies compiled modules, synthetic fixture tests and the isolated package/lock into a temporary directory, runs npm ci with scripts disabled, audits dependencies and executes two integration smoke tests. To repeat on a supported Linux Docker host after npm run build:
+
+```sh
+root="$PWD"
+tmp="$(mktemp -d)"
+(
+  trap 'rm -rf -- "$tmp"' EXIT
+  cp -R "$root/dist" "$root/tests" "$tmp/"
+  cp "$root/experiments/vitest/package.json" "$root/experiments/vitest/package-lock.json" "$tmp/"
+  cd "$tmp"
+  npm ci --ignore-scripts
+  npm audit --audit-level=high
+  ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
+)
+```
+
+See the [M2 evidence and decision](m2-evidence.md). Add a runtime dependency only when the prototype actually needs it. Keep the implementation free of environment-specific secrets and external target discovery.
 
 CI is read-only, uses immutable action revisions, disables persisted checkout credentials and runs without install lifecycle scripts. No publish job exists. Required status checks and branch settings are a separate administrative verification step.

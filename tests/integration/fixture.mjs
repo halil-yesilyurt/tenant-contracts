@@ -19,6 +19,48 @@ const actors = new Map([
   ["actor-b", "b"],
 ]);
 const roles = new Set(["postgres", "actor_a", "actor_b", "fixture_service"]);
+// Explicit synthetic mappings: shared logical IDs do not imply a shared physical identity.
+const postgresActors = new Map([
+  ["actor-a", "actor_a"],
+  ["actor-b", "actor_b"],
+]);
+const postgresResources = new Map([
+  ["resource-a", "resource-a"],
+  ["resource-b", "resource-b"],
+]);
+const httpActors = new Map([
+  ["actor-a", "actor-a"],
+  ["actor-b", "actor-b"],
+]);
+const httpResources = new Map([
+  ["resource-a", "/documents/resource-a"],
+  ["resource-b", "/documents/resource-b"],
+]);
+
+function verifyMappings() {
+  for (const [logical, mapping] of [
+    [actors, postgresActors],
+    [actors, httpActors],
+    [resources, postgresResources],
+    [resources, httpResources],
+  ]) {
+    if (
+      logical.size !== mapping.size ||
+      [...logical.keys()].some((id) => !mapping.has(id)) ||
+      new Set(mapping.values()).size !== mapping.size
+    ) {
+      throw new Error("Incomplete or ambiguous fixture mapping.");
+    }
+  }
+  if (
+    [...postgresActors].some(([actor, role]) => role !== "actor_" + actors.get(actor)) ||
+    [...httpActors].some(([actor, identity]) => identity !== actor) ||
+    [...postgresResources.values()].some((id) => !resources.has(id)) ||
+    [...httpResources.values()].some((path) => !/^\/documents\/resource-[ab]$/.test(path))
+  ) {
+    throw new Error("Unsupported synthetic fixture mapping.");
+  }
+}
 
 async function docker(args, timeout = 10000, env = process.env) {
   try {
@@ -131,7 +173,8 @@ async function seed(container, run, mode) {
 }
 
 async function readDatabase(container, run, role, resource) {
-  if (!resources.has(resource)) {
+  const mappedResource = postgresResources.get(resource);
+  if (!mappedResource || !resources.has(resource)) {
     throw new Error("Unsupported fixture resource.");
   }
   const identity = JSON.parse(
@@ -167,13 +210,17 @@ async function readDatabase(container, run, role, resource) {
       container,
       role,
       `SELECT COALESCE(json_agg(json_build_object('id', id, 'tenant', tenant)), '[]'::json)
-       FROM documents WHERE id = '${resource}';`,
+       FROM documents WHERE id = '${mappedResource}';`,
     ),
   );
   if (rows.length === 0) {
     return { identityVerified: true, access: "deny" };
   }
-  if (rows.length !== 1 || rows[0].id !== resource || rows[0].tenant !== resources.get(resource)) {
+  if (
+    rows.length !== 1 ||
+    rows[0].id !== mappedResource ||
+    rows[0].tenant !== resources.get(resource)
+  ) {
     throw new Error("Unexpected fixture resource observation.");
   }
   return { identityVerified: true, access: "allow" };
@@ -191,16 +238,16 @@ async function openHttp(container, run, mode) {
     }
     const observedActor =
       mode === "http-identity-regression" && actor === "actor-b" && request.url !== "/identity"
-        ? "actor-a"
-        : actor;
+        ? httpActors.get("actor-a")
+        : httpActors.get(actor);
     response.setHeader("x-fixture-actor", observedActor);
     response.setHeader("x-fixture-run", run);
     if (request.method === "GET" && request.url === "/identity") {
       response.writeHead(200).end();
       return;
     }
-    const resource = request.url?.startsWith("/documents/") ? request.url.slice(11) : "";
-    if (request.method !== "GET" || !resources.has(resource)) {
+    const resource = [...httpResources].find(([, path]) => path === request.url)?.[0];
+    if (request.method !== "GET" || !resource || !resources.has(resource)) {
       response.writeHead(404).end();
       return;
     }
@@ -209,6 +256,19 @@ async function openHttp(container, run, mode) {
     }
     if (mode === "http-connection-reset" && resource === "resource-b") {
       request.socket.destroy();
+      return;
+    }
+    if (resource === "resource-b" && mode === "http-unexpected-404") {
+      response.writeHead(404).end();
+      return;
+    }
+    if (resource === "resource-b" && mode === "http-server-error") {
+      response.writeHead(500).end();
+      return;
+    }
+    if (resource === "resource-b" && mode === "http-wrong-resource") {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ id: "resource-a", tenant: "a" }));
       return;
     }
     try {
@@ -243,15 +303,32 @@ async function openHttp(container, run, mode) {
     return response;
   }
 
+  let closed = false;
+  async function close() {
+    if (closed) {
+      return;
+    }
+    await new Promise((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+      server.closeAllConnections();
+    });
+    closed = true;
+  }
+
+  if (mode === "http-unavailable") {
+    await close();
+  }
+
   return {
     async read(actor, resource) {
       if (!actors.has(actor) || !resources.has(resource)) {
         throw new Error("Unsupported fixture actor or resource.");
       }
       const identity = await request(actor, "/identity");
-      const response = await request(actor, "/documents/" + resource);
+      const response = await request(actor, httpResources.get(resource));
       const verified = (item) =>
-        item.headers.get("x-fixture-actor") === actor && item.headers.get("x-fixture-run") === run;
+        item.headers.get("x-fixture-actor") === httpActors.get(actor) &&
+        item.headers.get("x-fixture-run") === run;
       const identityVerified = identity.status === 200 && verified(identity) && verified(response);
       if (!identityVerified) {
         await response.body?.cancel();
@@ -271,12 +348,7 @@ async function openHttp(container, run, mode) {
       }
       return { identityVerified: true, access: "allow" };
     },
-    async close() {
-      await new Promise((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-        server.closeAllConnections();
-      });
-    },
+    close,
   };
 }
 
@@ -292,10 +364,15 @@ export async function withFixture(mode, operation) {
     "http-authentication-regression",
     "http-identity-regression",
     "http-connection-reset",
+    "http-unavailable",
+    "http-unexpected-404",
+    "http-server-error",
+    "http-wrong-resource",
   ];
   if (!modes.includes(mode)) {
     throw new Error("Unsupported fixture mode.");
   }
+  verifyMappings();
   const run = randomUUID();
   const name = "tenant-contracts-" + run;
   let container;
@@ -342,9 +419,15 @@ export async function withFixture(mode, operation) {
     if (mode === "missing-resource") {
       expectedResources.delete("resource-b");
     }
-    const verifiedResources = new Map(seeded.map((row) => [row.id, row.tenant]));
+    const seededResources = new Map(seeded.map((row) => [row.id, row.tenant]));
+    const verifiedResources = new Map(
+      [...postgresResources]
+        .filter(([, id]) => seededResources.has(id))
+        .map(([logical, id]) => [logical, seededResources.get(id)]),
+    );
     if (
       seeded.length !== expectedResources.size ||
+      seededResources.size !== expectedResources.size ||
       verifiedResources.size !== expectedResources.size ||
       [...expectedResources].some(([id, tenant]) => verifiedResources.get(id) !== tenant)
     ) {
@@ -357,7 +440,7 @@ export async function withFixture(mode, operation) {
         if (!actors.has(actor)) {
           throw new Error("Unsupported fixture actor.");
         }
-        return readDatabase(container, run, "actor_" + actors.get(actor), resource);
+        return readDatabase(container, run, postgresActors.get(actor), resource);
       },
       http: (actor, resource) => http.read(actor, resource),
       actorVerified: (actor, tenant) => actors.get(actor) === tenant,

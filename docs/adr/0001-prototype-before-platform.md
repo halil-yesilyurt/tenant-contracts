@@ -1,7 +1,7 @@
 # ADR 0001: Validate the contract model before building a platform
 
 Date: 2026-12-07
-Status: Proposed
+Status: Accepted for the bounded experiment; outcome REVISE (see [M2 evidence](../m2-evidence.md))
 
 ## Context
 

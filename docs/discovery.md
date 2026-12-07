@@ -39,7 +39,7 @@ Tenant Contracts is provisional. Exact-name web search did not establish an obvi
 
 ## Decision
 
-Proceed with a bounded experiment, not a full product implementation. No package publication, public visibility change or claim of verified isolation is authorized by this document.
+The bounded experiment has concluded with a REVISE decision; see [M2 evidence](m2-evidence.md). The initial hypothesis was not positively established against a shared ordinary baseline. The planned human authoring-time measure and external feedback remain unverified, with a pre-M3 gate in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No product implementation, package publication, public visibility change or claim of verified isolation is authorized by this document.
 
 ## Sources
 

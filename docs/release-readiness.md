@@ -1,6 +1,6 @@
 # Release readiness
 
-Review date: 2026-12-07. Status: blocked pending evidence. No publishing automation is enabled.
+Review date: 2026-12-07. Status: blocked pending evidence. M2 concluded with a REVISE decision; the positive product gate remains open in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No publishing automation is enabled.
 
 ## Policy and naming
 

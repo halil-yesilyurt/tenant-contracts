@@ -28,8 +28,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - name: Install locked dependencies
-        run: npm ci --ignore-scripts
+      - name: Install locked dependencies with fresh npm cache
+        env:
+          npm_config_cache: ${{ runner.temp }}/tenant-contracts-npm-${{ github.run_id }}-${{ github.run_attempt }}
+        run: /usr/bin/time -f 'cold-npm-ci elapsed_s=%e' npm ci --ignore-scripts
       - name: Check formatting, lint, types and tests
         run: |
           if ! npm run check; then
@@ -40,5 +42,25 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
       - name: Verify disposable PostgreSQL and HTTP fixture
-        run: npm run test:integration
+        run: |
+          if docker image inspect postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 >/dev/null 2>&1; then
+            echo 'first-fixture-image-cached=yes'
+          else
+            echo 'first-fixture-image-cached=no'
+          fi
+          /usr/bin/time -f 'integration-suite elapsed_s=%e' npm run test:integration
         timeout-minutes: 5
+      - name: Isolated Vitest compatibility experiment
+        timeout-minutes: 5
+        run: |
+          set -eu
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$temp_dir"' EXIT
+          cp -R dist tests "$temp_dir/"
+          cp experiments/vitest/package.json experiments/vitest/package-lock.json "$temp_dir/"
+          cd "$temp_dir"
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          sha256sum package-lock.json
+          ./node_modules/.bin/vitest --version
+          ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
