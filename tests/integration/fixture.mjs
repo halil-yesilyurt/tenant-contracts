@@ -216,7 +216,11 @@ async function readDatabase(container, run, role, resource) {
   if (rows.length === 0) {
     return { identityVerified: true, access: "deny" };
   }
-  if (rows.length !== 1 || rows[0].id !== mappedResource || rows[0].tenant !== resources.get(resource)) {
+  if (
+    rows.length !== 1 ||
+    rows[0].id !== mappedResource ||
+    rows[0].tenant !== resources.get(resource)
+  ) {
     throw new Error("Unexpected fixture resource observation.");
   }
   return { identityVerified: true, access: "allow" };
@@ -310,7 +314,8 @@ async function openHttp(container, run, mode) {
       const identity = await request(actor, "/identity");
       const response = await request(actor, httpResources.get(resource));
       const verified = (item) =>
-        item.headers.get("x-fixture-actor") === httpActors.get(actor) && item.headers.get("x-fixture-run") === run;
+        item.headers.get("x-fixture-actor") === httpActors.get(actor) &&
+        item.headers.get("x-fixture-run") === run;
       const identityVerified = identity.status === 200 && verified(identity) && verified(response);
       if (!identityVerified) {
         await response.body?.cancel();
