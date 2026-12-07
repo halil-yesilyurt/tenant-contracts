@@ -14,7 +14,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.mjs"],
+    files: ["tests/**/*.mjs", "src/**/*.mjs", "bin/**/*.mjs", "scripts/**/*.mjs"],
     languageOptions: { ecmaVersion: 2024, sourceType: "module" },
     rules: {
       eqeqeq: "error",

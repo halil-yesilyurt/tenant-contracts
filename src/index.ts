@@ -35,3 +35,5 @@ export type {
   PostgresTransport,
 } from "./postgres-adapter.js";
 export type { ExecutionOptions } from "./adapter-runner.js";
+export { runDeclaration } from "./run-declaration.js";
+export type { FixtureProvider, LocalFixture } from "./run-declaration.js";

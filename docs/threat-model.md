@@ -29,3 +29,11 @@ Reference: [PostgreSQL row security](https://www.postgresql.org/docs/18/ddl-rows
 ## M3-01 boundary update
 
 The candidate programmatic core accepts bounded explicit declarations and raw observations from trusted producers; it does not access any target. It validates matrix completeness, classifies facts internally, checks actual same-layer controls, and gates overall PASS on cleanup. This is not authentication of producer statements or a sandbox for malicious in-process code. Do not pass secrets as identifiers. Revisit target authorization, credentials, timeouts and adapter lifecycle before M3-03.
+
+## M3-03/04 candidate boundary
+
+The HTTP collector accepts only a literal IPv4 loopback origin, a fixed read protocol, explicit authorization and a trusted independently verified inventory. The PostgreSQL collector accepts only a full local disposable container identifier, explicit role/resource mapping, a fixed read-only psql transaction and a trusted transport. The built-in local transport rechecks the exact run label, pinned image, isolated network and resource limits before each session. Identity, ordinary-role membership, table ownership, active forced RLS, database and marker are checked before reading the resource in the same transaction. No arbitrary user SQL or remote connection string is accepted. No target mutation is authorized.
+
+The trusted fixture provider owns setup and independently verified teardown; the product cannot authenticate a malicious in-process provider or prove a caller-supplied inventory. Providers must honor cancellation and close after partial setup. Process cancellation cannot prove Docker-side session termination; failed/aborted commands produce errors and provider teardown remains mandatory. Never point this tool at a shared or production system. CLI run explicitly imports user-approved local executable code; never import an untrusted module. Reports project only opaque logical IDs and enumerated statuses/reasons. User modules must not log secrets.
+
+Worker concurrency is limited to 1–8 per layer, default 1, layers run sequentially, and all workers settle before teardown. No connection pooling or target reuse across runs is enabled until safety and measured benefit are established.
