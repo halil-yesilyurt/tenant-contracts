@@ -1,3 +1,5 @@
+import { collectBounded, deadline, executionOptions, unverifiedIdentity } from "./adapter-runner.js";
+import type { ExecutionOptions } from "./adapter-runner.js";
 import { defineContract, own } from "./product-core.js";
 import type { Evidence, Observation } from "./product-core.js";
 import type { ReadCase } from "./contract.js";
@@ -110,16 +112,6 @@ function prepare(input: HttpAdapterConfig, cases: readonly ReadCase[]): Prepared
   return { origin, run, actors, resources, timeoutMs };
 }
 
-function unverified(): Evidence {
-  return {
-    kind: "observed",
-    access: null,
-    identityVerified: false,
-    fixtureVerified: true,
-    positiveControlPassed: false,
-  };
-}
-
 async function discard(response: Response): Promise<void> {
   await response.body?.cancel();
 }
@@ -160,7 +152,11 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-async function observe(config: Prepared, item: ReadCase): Promise<Evidence> {
+async function observe(
+  config: Prepared,
+  item: ReadCase,
+  cancellation: AbortSignal | undefined,
+): Promise<Evidence> {
   if (config.resources.get(item.resource) !== item.resourceTenant) {
     return { kind: "missing-fixture" };
   }
@@ -168,7 +164,7 @@ async function observe(config: Prepared, item: ReadCase): Promise<Evidence> {
   if (!actor) {
     return { kind: "error" };
   }
-  const signal = AbortSignal.timeout(config.timeoutMs);
+  const signal = deadline(config.timeoutMs, cancellation);
   const request = (path: string) =>
     fetch(config.origin + path, {
       method: "GET",
@@ -185,12 +181,12 @@ async function observe(config: Prepared, item: ReadCase): Promise<Evidence> {
     const identityVerified = identity.status === 200 && verified(identity);
     await discard(identity);
     if (!identityVerified) {
-      return unverified();
+      return unverifiedIdentity();
     }
     const response = await request("/documents/" + item.resource);
     if (response.status === 401 || !verified(response)) {
       await discard(response);
-      return unverified();
+      return unverifiedIdentity();
     }
     if (response.status === 403) {
       await discard(response);
@@ -226,49 +222,15 @@ async function observe(config: Prepared, item: ReadCase): Promise<Evidence> {
 export async function collectHttpObservations(
   input: readonly ReadCase[],
   config: HttpAdapterConfig,
+  options: ExecutionOptions = {},
 ): Promise<readonly Observation[]> {
   const cases = defineContract(input);
+  executionOptions(options);
   let prepared: Prepared;
   try {
     prepared = prepare(config, cases);
   } catch {
     return invalid();
   }
-  const raw: Evidence[] = [];
-  for (const item of cases) {
-    raw.push(await observe(prepared, item));
-  }
-  const actors = new Set<string>();
-  const resources = new Set<string>();
-  for (const [index, item] of cases.entries()) {
-    const fact = raw[index];
-    if (
-      item.expected === "allow" &&
-      item.actorTenant === item.resourceTenant &&
-      fact?.kind === "observed" &&
-      fact.identityVerified &&
-      fact.fixtureVerified &&
-      fact.access === "allow"
-    ) {
-      actors.add(item.actor);
-      resources.add(item.resource);
-    }
-  }
-  return Object.freeze(
-    cases.map((item, index) => {
-      const fact = raw[index] ?? { kind: "error" as const };
-      const evidence: Evidence =
-        fact.kind === "observed"
-          ? {
-              ...fact,
-              positiveControlPassed: actors.has(item.actor) && resources.has(item.resource),
-            }
-          : fact;
-      return Object.freeze({
-        caseId: item.id,
-        layer: "http" as const,
-        evidence: Object.freeze(evidence),
-      });
-    }),
-  );
+  return collectBounded(cases, "http", options, (item, signal) => observe(prepared, item, signal));
 }

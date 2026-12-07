@@ -26,3 +26,12 @@ export type {
   HttpFixtureInventory,
   HttpFixtureResource,
 } from "./http-adapter.js";
+export { collectPostgresObservations } from "./postgres-adapter.js";
+export type {
+  PostgresActor,
+  PostgresAdapterConfig,
+  PostgresFixtureInventory,
+  PostgresReadRequest,
+  PostgresTransport,
+} from "./postgres-adapter.js";
+export type { ExecutionOptions } from "./adapter-runner.js";
