@@ -25,3 +25,7 @@ The maintainer-only diagnostic module generates two reports from actual disposab
 Automated checks inspect exact export file sets, absence of private repository URLs, initial data, both scoring paths, real clean-directory runs for A/O and B/E across all three maintenance stages, and actual diagnostic observations. The other form/workflow combinations are covered by existing private dry-run and export manifest tests. CI evidence must be checked at the exact head before asserting success.
 
 The fixture and mapping preflight remain shared, mappings are constrained to the known synthetic model, and the study tasks change data definitions rather than arbitrary test implementation. The experiment cannot establish real-world maintenance savings without participant data. No external-tool producer integration, independent participant feedback, human timing, or owner agreement to distribute or start M3 has occurred. Before participant sessions, review the exported contents, run a human pilot, freeze the assignment and scoring reference, and obtain owner authorization for external distribution. The positive product gate and release gate remain open.
+
+### Offline timed runs
+
+The facilitator must pull the pinned image once before timing and account for setup separately. Exported runners use `--pull=never` and still verify the running image digest. A missing local image fails closed rather than contacting a registry. No fixture network isolation is weakened.

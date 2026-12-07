@@ -49,6 +49,8 @@ for (const form of ["A", "B"]) {
           JSON.parse(await readFile(join(target, "package.json"), "utf8")).private,
           true,
         );
+        const runner = await readFile(join(target, "run.mjs"), "utf8");
+        assert.ok(runner.includes('"none", cases, "never"'));
         const all = await Promise.all(files.map((path) => readFile(join(target, path), "utf8")));
         assert.ok(all.every((value) => !value.includes("halil-yesilyurt/tenant-contracts")));
       } finally {

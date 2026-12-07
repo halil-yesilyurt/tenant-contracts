@@ -10,12 +10,14 @@ import {
   diagnosticReference,
   scoreDiagnostic,
 } from "../pre-m3/diagnostic-grader.mjs";
+import { docker, image } from "./docker-fixture.mjs";
 import { exportPack } from "../pre-m3/export-pack.mjs";
 import { editedPack } from "../pre-m3/pack-dry-run.mjs";
 
 const execute = promisify(execFile);
 
 test("both standalone workflows run from clean exported directories through all maintenance tasks", async () => {
+  await docker(["pull", image], 120000);
   for (const [form, workflow] of [
     ["A", "O"],
     ["B", "E"],

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, copyFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { image } from "../integration/docker-fixture.mjs";
 import { packs as ordinary } from "./packs/ordinary.mjs";
 import { packs as evidence } from "./packs/evidence.mjs";
 
@@ -59,7 +60,9 @@ export async function exportPack(form, workflow) {
           '", Number(stage), "' +
           workflow +
           '", submission);',
-        'const fixture = await collectRealStudy("' + form + '", Number(stage), "none", cases);',
+        'const fixture = await collectRealStudy("' +
+          form +
+          '", Number(stage), "none", cases, "never");',
         "const result = " + execute + "(fixture, cases);",
         'process.stdout.write(JSON.stringify(result, null, 2) + "\\n");',
         'if (result.overall !== "PASS") process.exitCode = 1;',
@@ -74,6 +77,9 @@ export async function exportPack(form, workflow) {
         "# Private synthetic study pack",
         "",
         "Requires Linux, Node.js 24 and local Docker access. No npm install is needed.",
+        "Before timing, the facilitator must run:",
+        "docker --host unix:///var/run/docker.sock pull " + image,
+        "Timed runs use only this cached digest (--pull=never). No registry access is required.",
         "Do not point at real applications or change fixture safety settings.",
         "Edit only submission.json for maintenance tasks; keep your work locally.",
         "",

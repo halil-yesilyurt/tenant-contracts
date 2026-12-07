@@ -357,7 +357,8 @@ async function openHttp(run, fixture, stage, fault, verified) {
 
 // Collect actual observations first, then expose only a sanitized synchronous
 // snapshot to the two existing classifiers. Cleanup must succeed before return.
-export async function collectRealStudy(form, stage, fault, cases) {
+export async function collectRealStudy(form, stage, fault, cases, pull = "always") {
+  if (!["always", "never"].includes(pull)) throw new TypeError("Invalid fixture pull policy.");
   if (
     ![
       "none",
@@ -386,7 +387,7 @@ export async function collectRealStudy(form, stage, fault, cases) {
       [
         "run",
         "--detach",
-        "--pull=always",
+        "--pull=" + pull,
         "--rm",
         "--name",
         "tenant-contracts-study-" + run,
