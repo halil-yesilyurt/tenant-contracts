@@ -11,3 +11,37 @@ A dependent observation also requires a passing same-layer own-tenant allow case
 The evaluation contains sorted cases with both layer results, status/access disagreement flags, and summary counts, status and cleanup. ERROR takes precedence over FAIL, then INCONCLUSIVE, then PASS. No successful run without successful cleanup. Reports are immutable. Use opaque synthetic identifiers, not credentials or personal data. Report serialization/schema compatibility is planned for M3-06.
 
 Run npm run check and the existing full CI. This entry point is a candidate programmatic API, not a released package. The original prototype modules and standalone experimental packs remain unchanged.
+
+## Declarative matrix (M3-02)
+
+Use compileContract with explicit tenants, actors (id, tenant, role), resources (id, tenant), and expectations (id, actor, resource, expected). Tenant ownership is resolved from the declarations; neither role labels nor tenancy imply access. All actors and resources need own-tenant allow controls; a fully denied actor is not supported by this initial safety model. An exception, including cross-tenant allow, must be explicit.
+
+```ts
+import { compileContract, evaluateDeclaration } from "./dist/index.js";
+
+const declaration = {
+  tenants: ["a", "b"],
+  actors: [
+    { id: "alice", tenant: "a", role: "member" },
+    { id: "bob", tenant: "b", role: "member" },
+  ],
+  resources: [
+    { id: "doc-a", tenant: "a" },
+    { id: "doc-b", tenant: "b" },
+  ],
+  expectations: [
+    { id: "alice-own", actor: "alice", resource: "doc-a", expected: "allow" },
+    { id: "bob-own", actor: "bob", resource: "doc-b", expected: "allow" },
+    { id: "alice-cross", actor: "alice", resource: "doc-b", expected: "deny" },
+  ],
+} as const;
+
+const { cases, coverage } = compileContract(declaration);
+// Use cases to collect verified observations on each layer.
+// evaluateDeclaration(declaration, observations, verifiedCleanup)
+// returns the evaluation plus coverage.
+```
+
+Here coverage reports three declared pairs of four possible pairs; bob/doc-a is an explicit gap, not an implicit deny. evaluateDeclaration retains these gaps even when every declared case passes. Coverage is only the Cartesian set of declared actors and resources, not a claim about all application endpoints, roles or data.
+
+The matrix is limited to 256 expectations, at most 256 items in each declaration list, and 4096 possible actor/resource pairs. Reject oversized matrices before enumerating gaps. Reject duplicates, unknown fields, invalid references, unused actors/resources, and missing controls. Errors use INVALID_DECLARATION without raw values. Cases, normalized declarations, and coverage are immutable and sorted deterministically. No target connection is made.
