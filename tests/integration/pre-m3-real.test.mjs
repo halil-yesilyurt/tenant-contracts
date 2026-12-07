@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { editedPack } from "../pre-m3/pack-dry-run.mjs";
+import { gradeSubmission } from "../pre-m3/pack-grader.mjs";
 import { collectRealStudy } from "../pre-m3/real-fixture.mjs";
 import { executeStudy, expectations, scenario } from "../pre-m3/study.mjs";
 
@@ -70,6 +72,24 @@ for (const form of ["A", "B"]) {
       }
     }
   });
+  test(
+    form + ": added SQL table and HTTP route have independent authorization boundaries",
+    async () => {
+      for (const layer of ["postgres", "http"]) {
+        const cases = expectations(scenario(form, 2), 2);
+        const snapshot = await collectRealStudy(form, 2, layer + "-added", cases);
+        const target = snapshot.actors[2] + "--" + snapshot.resources[3];
+        assert.equal(snapshot.target, target);
+        const overrides = new Map([
+          [
+            target + ":" + layer,
+            { status: "FAIL", observed: "allow", reason: "expectation-violated" },
+          ],
+        ]);
+        verify(snapshot, cases, "FAIL", overrides);
+      }
+    },
+  );
 }
 
 test("actual missing fixture, identity failure, unavailable listener and failed control", async () => {
@@ -103,5 +123,16 @@ test("actual missing fixture, identity failure, unavailable listener and failed 
     }
     const overall = fault === "missing" ? "INCONCLUSIVE" : fault === "control" ? "FAIL" : "ERROR";
     verify(snapshot, cases, overall, overrides);
+  }
+});
+
+test("edited private packs pass independent grading on actual SQL and HTTP", async () => {
+  for (const [form, workflow] of [
+    ["A", "O"],
+    ["B", "E"],
+    ["B", "O"],
+    ["A", "E"],
+  ]) {
+    assert.equal(await gradeSubmission(form, 2, workflow, editedPack(form, 2, workflow)), 12);
   }
 });

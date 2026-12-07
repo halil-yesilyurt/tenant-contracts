@@ -39,6 +39,14 @@ function sql(container, role, query) {
   ]);
 }
 
+function tableFor(resource) {
+  return resource.endsWith("-added") ? "study_added_items" : "study_base_items";
+}
+
+function tablesFor(fixture) {
+  return [...new Set(fixture.resources.map(tableFor))];
+}
+
 async function seed(container, run, fixture, stage, fault) {
   const roles = fixture.actors.map((actor) => roleName(fixture.mappings.postgresActors.get(actor)));
   const actorRows = fixture.actors.map(
@@ -49,22 +57,27 @@ async function seed(container, run, fixture, stage, fault) {
         .join(",") +
       ")",
   );
-  const rows = fixture.resources
-    .filter((resource) => !(fault === "missing" && resource === fixture.resources[2]))
-    .map(
-      (resource) =>
-        "(" +
-        [
-          fixture.mappings.postgresResources.get(resource),
-          resource,
-          fixture.resourceTenant.get(resource),
-          fixture.owner.get(resource),
-          resource.endsWith("-added") ? "added" : "base",
-        ]
-          .map(literal)
-          .join(",") +
-        ")",
-    );
+  const rowsFor = (table) =>
+    fixture.resources
+      .filter(
+        (resource) =>
+          tableFor(resource) === table &&
+          !(fault === "missing" && resource === fixture.resources[2]),
+      )
+      .map(
+        (resource) =>
+          "(" +
+          [
+            fixture.mappings.postgresResources.get(resource),
+            resource,
+            fixture.resourceTenant.get(resource),
+            fixture.owner.get(resource),
+            resource.endsWith("-added") ? "added" : "base",
+          ]
+            .map(literal)
+            .join(",") +
+          ")",
+      );
   const first = literal(fixture.resources[0]);
   const other = literal(fixture.actors[2]);
   const ownResource = literal(fixture.resources[2]);
@@ -76,9 +89,6 @@ async function seed(container, run, fixture, stage, fault) {
       " OR owner = (SELECT actor FROM study_actors WHERE role = current_user))";
   }
   policy = "(" + policy + ")";
-  if (fault === "postgres") {
-    policy += " OR (logical = " + first + " AND current_user = " + literal(roles[2]) + ")";
-  }
   if (fault === "control") {
     policy =
       "(" +
@@ -89,6 +99,38 @@ async function seed(container, run, fixture, stage, fault) {
       other +
       ")";
   }
+  const tables = tablesFor(fixture);
+  const tableStatements = tables.flatMap((table) => {
+    const rows = rowsFor(table);
+    let tablePolicy =
+      table === "study_base_items"
+        ? policy
+        : "(tenant = (SELECT tenant FROM study_actors WHERE role = current_user))";
+    if (
+      (fault === "postgres" && table === "study_base_items") ||
+      (fault === "postgres-added" && table === "study_added_items")
+    ) {
+      const target = fault === "postgres" ? fixture.resources[0] : fixture.resources[3];
+      tablePolicy +=
+        " OR (logical = " + literal(target) + " AND current_user = " + literal(roles[2]) + ")";
+    }
+    return [
+      "CREATE TABLE " +
+        table +
+        " (id text PRIMARY KEY, logical text UNIQUE, tenant text NOT NULL, owner text NOT NULL, kind text NOT NULL);",
+      "INSERT INTO " + table + " VALUES " + rows.join(",") + ";",
+      "ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY;",
+      "ALTER TABLE " + table + " FORCE ROW LEVEL SECURITY;",
+      "CREATE POLICY study_read ON " +
+        table +
+        " FOR SELECT TO " +
+        roles.join(",") +
+        " USING (" +
+        tablePolicy +
+        ");",
+      "GRANT SELECT ON " + table + " TO " + roles.join(",") + ";",
+    ];
+  });
   await sql(
     container,
     "postgres",
@@ -98,25 +140,24 @@ async function seed(container, run, fixture, stage, fault) {
       "INSERT INTO study_marker VALUES (" + literal(run) + ");",
       "CREATE TABLE study_actors (role text PRIMARY KEY, actor text UNIQUE, tenant text NOT NULL);",
       "INSERT INTO study_actors VALUES " + actorRows.join(",") + ";",
-      "CREATE TABLE study_items (id text PRIMARY KEY, logical text UNIQUE, tenant text NOT NULL, owner text NOT NULL, kind text NOT NULL);",
-      "INSERT INTO study_items VALUES " + rows.join(",") + ";",
-      "ALTER TABLE study_items ENABLE ROW LEVEL SECURITY;",
-      "ALTER TABLE study_items FORCE ROW LEVEL SECURITY;",
-      "CREATE POLICY study_read ON study_items FOR SELECT TO " +
-        roles.join(",") +
-        " USING (" +
-        policy +
-        ");",
-      "GRANT SELECT ON study_marker, study_actors, study_items TO " + roles.join(",") + ";",
+      "GRANT SELECT ON study_marker, study_actors TO " + roles.join(",") + ";",
+      ...tableStatements,
     ].join("\n"),
   );
-  const actual = JSON.parse(
-    await sql(
-      container,
-      "postgres",
-      "SELECT json_agg(row_to_json(i) ORDER BY id) FROM study_items i;",
-    ),
-  );
+  const actual = [];
+  for (const table of tables) {
+    const rows = JSON.parse(
+      await sql(
+        container,
+        "postgres",
+        "SELECT json_agg(row_to_json(i) ORDER BY id) FROM " + table + " i;",
+      ),
+    );
+    for (const row of rows) {
+      if (tableFor(row.logical) !== table) throw new Error("Unexpected study resource table.");
+      actual.push(row);
+    }
+  }
   const actualActors = JSON.parse(
     await sql(container, "postgres", "SELECT json_agg(row_to_json(a)) FROM study_actors a;"),
   );
@@ -157,7 +198,8 @@ async function seed(container, run, fixture, stage, fault) {
   return verified;
 }
 
-async function readPostgres(container, run, fixture, actor, verified) {
+async function readPostgres(container, run, fixture, actor, verified, table) {
+  if (!tablesFor(fixture).includes(table)) throw new TypeError("Unknown study table.");
   const role = fixture.mappings.postgresActors.get(actor);
   const result = JSON.parse(
     await sql(
@@ -172,9 +214,9 @@ async function readPostgres(container, run, fixture, actor, verified) {
         'database', current_database(),
         'actor', (SELECT actor FROM study_actors WHERE role = current_user),
         'tenant', (SELECT tenant FROM study_actors WHERE role = current_user),
-        'rows', (SELECT COALESCE(json_agg(row_to_json(i)), '[]'::json) FROM study_items i)
+        'rows', (SELECT COALESCE(json_agg(row_to_json(i)), '[]'::json) FROM ${table} i)
       ) FROM pg_roles CROSS JOIN pg_class
-      WHERE rolname = current_user AND pg_class.oid = 'public.study_items'::regclass;`,
+      WHERE rolname = current_user AND pg_class.oid = 'public.${table}'::regclass;`,
     ),
   );
   const identityVerified =
@@ -192,6 +234,7 @@ async function readPostgres(container, run, fixture, actor, verified) {
     const expected = verified.get(row.logical);
     if (
       !expected ||
+      tableFor(row.logical) !== table ||
       row.id !== expected.id ||
       row.owner !== expected.owner ||
       row.tenant !== expected.tenant ||
@@ -237,7 +280,12 @@ async function openHttp(run, fixture, stage, fault, verified) {
     }
     let allowed = fixture.actorTenant.get(actor) === row.tenant;
     if (stage === 2 && resource === fixture.resources[0]) allowed = actor === row.owner;
-    if (fault === "http" && actor + "--" + resource === fixture.target) allowed = true;
+    if (
+      (fault === "http" || fault === "http-added") &&
+      actor + "--" + resource === fixture.target
+    ) {
+      allowed = true;
+    }
     if (fault === "control" && actor === fixture.actors[2] && resource === fixture.resources[2]) {
       allowed = false;
     }
@@ -305,7 +353,10 @@ async function openHttp(run, fixture, stage, fault, verified) {
 // snapshot to the two existing classifiers. Cleanup must succeed before return.
 export async function collectRealStudy(form, stage, fault, cases) {
   if (fault === "cleanup") throw new TypeError("Cleanup injection is simulation-only.");
-  const fixture = scenario(form, stage, fault);
+  const addedFault = fault === "postgres-added" || fault === "http-added";
+  if (addedFault && stage === 0) throw new TypeError("Added resource is absent.");
+  const fixture = scenario(form, stage, addedFault ? "none" : fault);
+  if (addedFault) fixture.target = fixture.actors[2] + "--" + fixture.resources[3];
   verifyInput(fixture, cases);
   const run = randomUUID();
   let http;
@@ -343,13 +394,19 @@ export async function collectRealStudy(form, stage, fault, cases) {
     const verified = await seed(container, run, fixture, stage, fault);
     http = await openHttp(run, fixture, stage, fault, verified);
     for (const actor of fixture.actors) {
-      let sqlResult;
-      try {
-        sqlResult = await readPostgres(container, run, fixture, actor, verified);
-      } catch {
-        sqlResult = null;
+      const sqlResults = new Map();
+      for (const table of tablesFor(fixture)) {
+        try {
+          sqlResults.set(
+            table,
+            await readPostgres(container, run, fixture, actor, verified, table),
+          );
+        } catch {
+          sqlResults.set(table, null);
+        }
       }
       for (const resource of fixture.resources) {
+        const sqlResult = sqlResults.get(tableFor(resource));
         const key = actor + "--" + resource;
         if (!verified.has(resource)) {
           for (const layer of ["postgres", "http"]) {
