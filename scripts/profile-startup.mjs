@@ -24,6 +24,7 @@ process.stdout.write(
     medianMs: sorted[3],
     minMs: sorted[0],
     maxMs: sorted[6],
-    scope: "fresh Node process per sample; includes module load, JSON validation and exit; OS caches not flushed",
+    scope:
+      "fresh Node process per sample; includes module load, JSON validation and exit; OS caches not flushed",
   }) + "\n",
 );

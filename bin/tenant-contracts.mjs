@@ -133,11 +133,7 @@ async function main(args) {
       args.length === 4,
     );
   }
-  if (
-    args[0] === "run" &&
-    args[2] === "--trusted-fixture" &&
-    args[3]?.endsWith(".mjs")
-  ) {
+  if (args[0] === "run" && args[2] === "--trusted-fixture" && args[3]?.endsWith(".mjs")) {
     let concurrency = 1;
     let machine = false;
     let jobsSeen = false;

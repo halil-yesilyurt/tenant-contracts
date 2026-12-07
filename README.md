@@ -8,6 +8,20 @@ Multi-tenant applications often enforce access at several layers. Tenant Contrac
 
 The initial experiment is read-only, uses disposable local fixtures, and compares the proposed workflow against ordinary SQL and HTTP tests. The project does not claim to certify an application as secure.
 
+## Try the private development candidate
+
+On Node 24 and a supported Linux/WSL host with local Docker:
+
+```sh
+npm ci --ignore-scripts
+npm run build
+node bin/tenant-contracts.mjs init > contract.json
+node bin/tenant-contracts.mjs validate contract.json
+node bin/tenant-contracts.mjs run contract.json --trusted-fixture examples/local-fixture.mjs
+```
+
+The example creates and removes only its own synthetic disposable fixture. The candidate supports read-only access checks, explicit local endpoint mappings, bounded concurrency and evidence evaluation. It does not support arbitrary application targets or production systems. See [adapter and CLI guide](docs/m3-adapters-cli.md) for trust boundaries, exit codes and profiling.
+
 ## Project documents
 
 - [Discovery and feasibility](docs/discovery.md)
@@ -19,6 +33,7 @@ The initial experiment is read-only, uses disposable local fixtures, and compare
 - [Architecture decisions](docs/adr/0001-prototype-before-platform.md)
 - [Owner-authorized M3 and core ADR](docs/adr/0002-owner-authorized-product-core.md)
 - [Candidate core API](docs/product-core.md)
+- [Local adapters, performance and CLI](docs/m3-adapters-cli.md)
 - [Roadmap](ROADMAP.md)
 - [Development](docs/development.md)
 - [Contributing](CONTRIBUTING.md)
