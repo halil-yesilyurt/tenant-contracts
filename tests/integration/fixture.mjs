@@ -6,7 +6,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 
 const execute = promisify(execFile);
-const image = "postgres:18.7-trixie";
+const pinnedDigest = "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
+const image = "postgres:18.7-trixie@" + pinnedDigest;
 const label = "tenant-contracts.fixture";
 const socket = "unix:///var/run/docker.sock";
 const resources = new Map([
@@ -93,8 +94,8 @@ async function verifyContainer(container, run) {
   const imageDigest = digests?.find((digest) =>
     /^(?:docker\.io\/library\/|library\/)?postgres@sha256:[a-f0-9]{64}$/.test(digest),
   );
-  if (!imageDigest) {
-    throw new Error("Official fixture image registry digest was not established.");
+  if (!imageDigest || !imageDigest.endsWith("@" + pinnedDigest)) {
+    throw new Error("Pinned fixture image registry digest was not established.");
   }
   return { imageId: record.Image, imageDigest };
 }
@@ -293,6 +294,7 @@ export async function withFixture(mode, operation) {
       [
         "run",
         "--detach",
+        "--pull=always",
         "--rm",
         "--name",
         name,
