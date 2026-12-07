@@ -59,9 +59,12 @@ jobs:
           cp -R dist tests "$temp_dir/"
           cd "$temp_dir"
           printf '%s\n' '{"name":"tenant-contracts-vitest-experiment","private":true,"type":"module"}' > package.json
-          npm install --package-lock-only --ignore-scripts --save-exact --save-dev vitest@5.1.2
+          npm install --package-lock-only --ignore-scripts --save-exact --save-dev vitest@5.1.2 --registry=https://registry.npmjs.org
           npm ci --ignore-scripts
           npm audit --audit-level=high
           sha256sum package-lock.json
+          echo 'TC_EXPERIMENT_LOCK_BEGIN'
+          cat package-lock.json
+          echo 'TC_EXPERIMENT_LOCK_END'
           ./node_modules/.bin/vitest --version
           ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
