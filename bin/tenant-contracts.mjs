@@ -5,14 +5,20 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import process from "node:process";
-import { compileContract, evaluateDeclaration, runDeclaration } from "../dist/index.js";
+import {
+  compileContract,
+  evaluateDeclaration,
+  exitCode,
+  formatReport,
+  runDeclaration,
+} from "../dist/index.js";
 
 const help = `Tenant Contracts — private candidate
 Usage:
   tenant-contracts init
   tenant-contracts validate <contract.json>
-  tenant-contracts evaluate <contract.json> <evidence.json> [--json]
-  tenant-contracts run <contract.json> --trusted-fixture <local-fixture.mjs> [--jobs 1-8] [--json]
+  tenant-contracts evaluate <contract.json> <evidence.json> [--json | --junit]
+  tenant-contracts run <contract.json> --trusted-fixture <local-fixture.mjs> [--jobs 1-8] [--json | --junit]
   tenant-contracts --help | --version
 
 init prints a synthetic declaration. evaluate consumes trusted producer evidence.
@@ -69,36 +75,9 @@ function output(value) {
   process.stdout.write(JSON.stringify(value, null, 2) + "\n");
 }
 
-function report(result, machine) {
-  if (machine) {
-    output(result);
-  } else {
-    process.stdout.write(
-      result.summary.status +
-        " | coverage " +
-        result.coverage.declaredPairs +
-        "/" +
-        result.coverage.possiblePairs +
-        " | cleanup " +
-        result.summary.cleanup +
-        "\n",
-    );
-    for (const item of result.cases) {
-      process.stdout.write(
-        item.caseId +
-          " postgres=" +
-          item.postgres.status +
-          " (" +
-          item.postgres.reason +
-          ") http=" +
-          item.http.status +
-          " (" +
-          item.http.reason +
-          ")\n",
-      );
-    }
-  }
-  return { PASS: 0, FAIL: 1, INCONCLUSIVE: 2, ERROR: 3 }[result.summary.status];
+function report(result, format) {
+  process.stdout.write(formatReport(result, format));
+  return exitCode(result);
 }
 
 async function main(args) {
@@ -124,22 +103,22 @@ async function main(args) {
   }
   if (
     args[0] === "evaluate" &&
-    (args.length === 3 || (args.length === 4 && args[3] === "--json"))
+    (args.length === 3 || (args.length === 4 && ["--json", "--junit"].includes(args[3])))
   ) {
     const declaration = await json(args[1]);
     const evidence = await json(args[2]);
     return report(
       evaluateDeclaration(declaration, evidence.observations, evidence.cleanup),
-      args.length === 4,
+      args[3] === "--json" ? "json" : args[3] === "--junit" ? "junit" : "terminal",
     );
   }
   if (args[0] === "run" && args[2] === "--trusted-fixture" && args[3]?.endsWith(".mjs")) {
     let concurrency = 1;
-    let machine = false;
+    let format = "terminal";
     let jobsSeen = false;
     for (let index = 4; index < args.length; index += 1) {
-      if (args[index] === "--json" && !machine) {
-        machine = true;
+      if (["--json", "--junit"].includes(args[index]) && format === "terminal") {
+        format = args[index] === "--json" ? "json" : "junit";
       } else if (args[index] === "--jobs" && !jobsSeen && /^[1-8]$/.test(args[index + 1] ?? "")) {
         concurrency = Number(args[++index]);
         jobsSeen = true;
@@ -158,7 +137,7 @@ async function main(args) {
       const provider = await module.createFixture();
       return report(
         await runDeclaration(declaration, provider, { signal: controller.signal, concurrency }),
-        machine,
+        format,
       );
     } finally {
       process.off("SIGINT", cancel);

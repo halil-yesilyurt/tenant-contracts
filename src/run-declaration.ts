@@ -1,6 +1,6 @@
 import { executionOptions } from "./adapter-runner.js";
 import type { ExecutionOptions } from "./adapter-runner.js";
-import { compileContract } from "./declaration.js";
+import { compileContract, finishDeclaration } from "./declaration.js";
 import type { ContractDeclaration, DeclarationEvaluation } from "./declaration.js";
 import { collectHttpObservations } from "./http-adapter.js";
 import type { HttpAdapterConfig } from "./http-adapter.js";
@@ -30,7 +30,8 @@ export async function runDeclaration(
   provider: FixtureProvider,
   options: ExecutionOptions = {},
 ): Promise<DeclarationEvaluation> {
-  const { cases, coverage } = compileContract(input);
+  const compiled = compileContract(input);
+  const { cases } = compiled;
   const { signal } = executionOptions(options);
   const cancellation = signal ?? new AbortController().signal;
   const failed: readonly Observation[] = cases.flatMap((item) =>
@@ -68,8 +69,8 @@ export async function runDeclaration(
     }
   }
   // A cancellation during teardown must not produce a successful run either.
-  return Object.freeze({
-    ...evaluateContract(cases, cancellation.aborted ? failed : observations, cleanup),
-    coverage,
-  });
+  return finishDeclaration(
+    compiled,
+    evaluateContract(cases, cancellation.aborted ? failed : observations, cleanup),
+  );
 }

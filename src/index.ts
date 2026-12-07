@@ -38,3 +38,5 @@ export type {
 export type { ExecutionOptions } from "./adapter-runner.js";
 export { runDeclaration } from "./run-declaration.js";
 export type { FixtureProvider, LocalFixture } from "./run-declaration.js";
+export { createReport, formatReport, exitCode } from "./report.js";
+export type { ReportCase, ReportFormat, ReportV1 } from "./report.js";
