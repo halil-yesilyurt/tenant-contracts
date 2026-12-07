@@ -82,7 +82,11 @@ async function ordinaryTests(fixture) {
       let status;
       if (actual.kind === "missing-fixture") {
         status = "INCONCLUSIVE";
-      } else if (actual.kind !== "observed" || actual.identityVerified !== true) {
+      } else if (
+        actual.kind !== "observed" ||
+        actual.identityVerified !== true ||
+        (actual.access !== "allow" && actual.access !== "deny")
+      ) {
         status = "ERROR";
       } else {
         const own = actorTenant === tenant && expected === "allow";
