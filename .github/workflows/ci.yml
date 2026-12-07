@@ -34,3 +34,6 @@ jobs:
         run: npm run check
       - name: Audit dependencies
         run: npm audit --audit-level=high
+      - name: Verify disposable PostgreSQL and HTTP fixture
+        run: npm run test:integration
+        timeout-minutes: 5

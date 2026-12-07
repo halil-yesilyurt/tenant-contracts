@@ -1,0 +1,310 @@
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import process from "node:process";
+import { setTimeout as delay } from "node:timers/promises";
+import { promisify } from "node:util";
+
+const execute = promisify(execFile);
+const image = "postgres:18.7-trixie";
+const label = "tenant-contracts.fixture";
+const socket = "unix:///var/run/docker.sock";
+const resources = new Map([
+  ["resource-a", "a"],
+  ["resource-b", "b"],
+]);
+const actors = new Map([
+  ["actor-a", "a"],
+  ["actor-b", "b"],
+]);
+const roles = new Set(["postgres", "actor_a", "actor_b", "fixture_service"]);
+
+async function docker(args, timeout = 10000, env = process.env) {
+  try {
+    const { stdout } = await execute("docker", ["--host", socket, ...args], {
+      timeout,
+      maxBuffer: 1024 * 1024,
+      env,
+    });
+    return stdout.trim();
+  } catch {
+    throw new Error("Docker fixture command failed: " + args[0]);
+  }
+}
+
+function sql(container, role, query) {
+  if (!roles.has(role)) {
+    throw new Error("Unsupported fixture role.");
+  }
+  return docker([
+    "exec",
+    "-e",
+    "PGOPTIONS=-c statement_timeout=3000 -c lock_timeout=1000",
+    container,
+    "psql",
+    "-X",
+    "-qAt",
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-U",
+    role,
+    "-d",
+    "postgres",
+    "-c",
+    query,
+  ]);
+}
+
+async function waitForDatabase(container) {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      await docker(["exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]);
+      return;
+    } catch {
+      await delay(500);
+    }
+  }
+  throw new Error("Disposable database did not become ready.");
+}
+
+async function verifyContainer(container, run) {
+  const [record] = JSON.parse(await docker(["inspect", container]));
+  if (!record || record.Id !== container || record.Config.Labels[label] !== run) {
+    throw new Error("Unexpected fixture container identity.");
+  }
+  if (record.HostConfig.NetworkMode !== "none" || record.HostConfig.Privileged) {
+    throw new Error("Unsafe fixture container configuration.");
+  }
+  if (record.Mounts.some((mount) => mount.Type === "bind")) {
+    throw new Error("Unexpected host mount in fixture.");
+  }
+  return record.Image;
+}
+
+async function seed(container, run, mode) {
+  const predicate =
+    mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
+  await sql(
+    container,
+    "postgres",
+    `
+    CREATE ROLE actor_a LOGIN NOSUPERUSER NOBYPASSRLS;
+    CREATE ROLE actor_b LOGIN NOSUPERUSER NOBYPASSRLS;
+    CREATE ROLE fixture_service LOGIN NOSUPERUSER NOBYPASSRLS;
+    CREATE TABLE fixture_marker (run text PRIMARY KEY);
+    INSERT INTO fixture_marker VALUES ('${run}');
+    CREATE TABLE documents (id text PRIMARY KEY, tenant text NOT NULL);
+    INSERT INTO documents VALUES ('resource-a', 'a'), ('resource-b', 'b');
+    ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE documents FORCE ROW LEVEL SECURITY;
+    CREATE POLICY tenant_read ON documents FOR SELECT TO actor_a, actor_b USING (${predicate});
+    CREATE POLICY service_read ON documents FOR SELECT TO fixture_service USING (true);
+    GRANT SELECT ON documents, fixture_marker TO actor_a, actor_b, fixture_service;
+    `,
+  );
+}
+
+async function readDatabase(container, run, role, resource) {
+  if (!resources.has(resource)) {
+    throw new Error("Unsupported fixture resource.");
+  }
+  const identity = JSON.parse(
+    await sql(
+      container,
+      role,
+      `SELECT json_build_object(
+        'role', current_user,
+        'session', session_user,
+        'ordinary', NOT (rolsuper OR rolbypassrls),
+        'owner', pg_has_role(current_user, relowner, 'MEMBER'),
+        'rls', relrowsecurity AND relforcerowsecurity,
+        'run', (SELECT run FROM fixture_marker),
+        'database', current_database()
+      )
+      FROM pg_roles CROSS JOIN pg_class
+      WHERE rolname = current_user AND pg_class.oid = 'public.documents'::regclass;`,
+    ),
+  );
+  const identityVerified =
+    identity.role === role &&
+    identity.session === role &&
+    identity.ordinary === true &&
+    identity.owner === false &&
+    identity.rls === true &&
+    identity.run === run &&
+    identity.database === "postgres";
+  if (!identityVerified) {
+    return { identityVerified: false, access: null };
+  }
+  const rows = JSON.parse(
+    await sql(
+      container,
+      role,
+      `SELECT COALESCE(json_agg(json_build_object('id', id, 'tenant', tenant)), '[]'::json)
+       FROM documents WHERE id = '${resource}';`,
+    ),
+  );
+  if (rows.length === 0) {
+    return { identityVerified: true, access: "deny" };
+  }
+  if (rows.length !== 1 || rows[0].id !== resource || rows[0].tenant !== resources.get(resource)) {
+    throw new Error("Unexpected fixture resource observation.");
+  }
+  return { identityVerified: true, access: "allow" };
+}
+
+async function openHttp(container, run, mode) {
+  const credentials = new Map([...actors.keys()].map((actor) => [actor, randomUUID()]));
+  const server = createServer(async (request, response) => {
+    const actor = [...credentials].find(([, token]) => {
+      return request.headers.authorization === "Bearer " + token;
+    })?.[0];
+    if (!actor) {
+      response.writeHead(401).end();
+      return;
+    }
+    response.setHeader("x-fixture-actor", actor);
+    response.setHeader("x-fixture-run", run);
+    if (request.method === "GET" && request.url === "/identity") {
+      response.writeHead(200).end();
+      return;
+    }
+    const resource = request.url?.startsWith("/documents/") ? request.url.slice(11) : "";
+    if (request.method !== "GET" || !resources.has(resource)) {
+      response.writeHead(404).end();
+      return;
+    }
+    try {
+      const observed = await readDatabase(container, run, "fixture_service", resource);
+      if (!observed.identityVerified || observed.access !== "allow") {
+        response.writeHead(500).end();
+        return;
+      }
+      if (mode !== "http-regression" && actors.get(actor) !== resources.get(resource)) {
+        response.writeHead(403).end();
+        return;
+      }
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ id: resource, tenant: resources.get(resource) }));
+    } catch {
+      response.writeHead(500).end();
+    }
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const base = "http://127.0.0.1:" + server.address().port;
+
+  async function request(actor, path) {
+    const response = await globalThis.fetch(base + path, {
+      headers: { authorization: "Bearer " + credentials.get(actor) },
+      redirect: "error",
+      signal: globalThis.AbortSignal.timeout(10000),
+    });
+    return response;
+  }
+
+  return {
+    async read(actor, resource) {
+      if (!actors.has(actor) || !resources.has(resource)) {
+        throw new Error("Unsupported fixture actor or resource.");
+      }
+      const identity = await request(actor, "/identity");
+      const response = await request(actor, "/documents/" + resource);
+      const verified = (item) =>
+        item.headers.get("x-fixture-actor") === actor && item.headers.get("x-fixture-run") === run;
+      const identityVerified = identity.status === 200 && verified(identity) && verified(response);
+      if (!identityVerified) {
+        await response.body?.cancel();
+        return { identityVerified: false, access: null };
+      }
+      if (response.status === 403) {
+        await response.body?.cancel();
+        return { identityVerified: true, access: "deny" };
+      }
+      if (response.status !== 200) {
+        await response.body?.cancel();
+        throw new Error("Unexpected HTTP fixture status.");
+      }
+      const row = await response.json();
+      if (row.id !== resource || row.tenant !== resources.get(resource)) {
+        throw new Error("Unexpected HTTP fixture resource.");
+      }
+      return { identityVerified: true, access: "allow" };
+    },
+    async close() {
+      await new Promise((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+        server.closeAllConnections();
+      });
+    },
+  };
+}
+
+export async function withFixture(mode, operation) {
+  if (!["secure", "database-regression", "http-regression"].includes(mode)) {
+    throw new Error("Unsupported fixture mode.");
+  }
+  const run = randomUUID();
+  const name = "tenant-contracts-" + run;
+  let container;
+  let http;
+  try {
+    container = await docker(
+      [
+        "run",
+        "--detach",
+        "--rm",
+        "--name",
+        name,
+        "--network",
+        "none",
+        "--label",
+        label + "=" + run,
+        "-e",
+        "POSTGRES_PASSWORD",
+        image,
+      ],
+      120000,
+      { ...process.env, POSTGRES_PASSWORD: randomUUID() },
+    );
+    const imageId = await verifyContainer(container, run);
+    await waitForDatabase(container);
+    await seed(container, run, mode);
+    const seeded = JSON.parse(
+      await sql(
+        container,
+        "postgres",
+        "SELECT json_agg(json_build_object('id', id, 'tenant', tenant) ORDER BY id) FROM documents;",
+      ),
+    );
+    if (
+      seeded.length !== resources.size ||
+      seeded.some((row) => resources.get(row.id) !== row.tenant)
+    ) {
+      throw new Error("Fixture ownership was not established.");
+    }
+    http = await openHttp(container, run, mode);
+    return await operation({
+      imageId,
+      postgres: (actor, resource) => readDatabase(container, run, actor.replace("-", "_"), resource),
+      http: (actor, resource) => http.read(actor, resource),
+      fixtureVerified: (resource, tenant) => resources.get(resource) === tenant,
+      checkPrivilegedIdentity: () => readDatabase(container, run, "postgres", "resource-a"),
+    });
+  } finally {
+    try {
+      await http?.close();
+    } finally {
+      const ids = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
+      if (ids) {
+        await docker(["rm", "-fv", ...ids.split("\n")]);
+      }
+      const remaining = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
+      if (remaining) {
+        throw new Error("Disposable fixture cleanup was not verified.");
+      }
+    }
+  }
+}
