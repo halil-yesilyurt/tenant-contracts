@@ -100,7 +100,8 @@ export type Evidence =
       readonly positiveControlPassed: boolean;
     }
   | { readonly kind: "error" }
-  | { readonly kind: "unsupported" };
+  | { readonly kind: "unsupported" }
+  | { readonly kind: "missing-fixture" };
 
 export type Reason =
   | "expectation-matched"
@@ -136,11 +137,17 @@ export function classifyEvidence(item: ReadCase, layer: Layer, evidence: unknown
   if (evidence.kind === "unsupported") {
     return result("INCONCLUSIVE", "unsupported-observation");
   }
-  if (evidence.kind !== "observed" || !isAccess(evidence.access)) {
+  if (evidence.kind === "missing-fixture") {
+    return result("INCONCLUSIVE", "fixture-unverified");
+  }
+  if (evidence.kind !== "observed") {
     return result("ERROR", "invalid-evidence");
   }
   if (evidence.identityVerified !== true) {
     return result("ERROR", "identity-unverified");
+  }
+  if (!isAccess(evidence.access)) {
+    return result("ERROR", "invalid-evidence");
   }
   if (evidence.fixtureVerified !== true) {
     return result("INCONCLUSIVE", "fixture-unverified");
