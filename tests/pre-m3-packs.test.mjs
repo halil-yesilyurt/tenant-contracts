@@ -5,14 +5,20 @@ import { validateSubmission } from "./pre-m3/pack-grader.mjs";
 
 for (const form of ["A", "B"]) {
   for (const workflow of ["O", "E"]) {
-    test(form + "/" + workflow + ": starter and maintenance edits satisfy independent grader", () => {
-      for (const stage of [0, 1, 2]) {
-        const pack = editedPack(form, stage, workflow);
-        assert.equal(validateSubmission(form, stage, workflow, pack).length, stage === 0 ? 9 : 12);
-      }
-      assert.throws(() => validateSubmission(form, 1, workflow, editedPack(form, 0, workflow)));
-      assert.throws(() => validateSubmission(form, 2, workflow, editedPack(form, 1, workflow)));
-    });
+    test(
+      form + "/" + workflow + ": starter and maintenance edits satisfy independent grader",
+      () => {
+        for (const stage of [0, 1, 2]) {
+          const pack = editedPack(form, stage, workflow);
+          assert.equal(
+            validateSubmission(form, stage, workflow, pack).length,
+            stage === 0 ? 9 : 12,
+          );
+        }
+        assert.throws(() => validateSubmission(form, 1, workflow, editedPack(form, 0, workflow)));
+        assert.throws(() => validateSubmission(form, 2, workflow, editedPack(form, 1, workflow)));
+      },
+    );
 
     test(form + "/" + workflow + ": grader rejects omitted cases and incorrect mappings", () => {
       const pack = editedPack(form, 2, workflow);
