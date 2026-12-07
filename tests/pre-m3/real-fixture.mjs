@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import process from "node:process";
-import { docker, waitForDatabase, verifyContainer, image, label } from "../integration/fixture.mjs";
-import { scenario, verifyInput } from "./study.mjs";
+import { docker, waitForDatabase, verifyContainer, image, label } from "../integration/docker-fixture.mjs";
+import { studyModel, verifyInput } from "./study-common.mjs";
 
 // All SQL identifiers and values are generated from a closed synthetic model.
 // The helpers reject anything outside the model before invoking Docker.
@@ -352,10 +352,12 @@ async function openHttp(run, fixture, stage, fault, verified) {
 // Collect actual observations first, then expose only a sanitized synchronous
 // snapshot to the two existing classifiers. Cleanup must succeed before return.
 export async function collectRealStudy(form, stage, fault, cases) {
-  if (fault === "cleanup") throw new TypeError("Cleanup injection is simulation-only.");
+  if (!["none", "postgres", "http", "missing", "identity", "transport", "control", "postgres-added", "http-added"].includes(fault)) {
+    throw new TypeError("Unknown real study fault.");
+  }
   const addedFault = fault === "postgres-added" || fault === "http-added";
   if (addedFault && stage === 0) throw new TypeError("Added resource is absent.");
-  const fixture = scenario(form, stage, addedFault ? "none" : fault);
+  const fixture = studyModel(form, stage);
   if (addedFault) fixture.target = fixture.actors[2] + "--" + fixture.resources[3];
   verifyInput(fixture, cases);
   const run = randomUUID();
