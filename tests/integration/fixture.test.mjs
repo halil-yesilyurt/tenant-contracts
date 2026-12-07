@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { classifyEvidence, validateContract } from "../../dist/contract.js";
 import { summarizeRun } from "../../dist/run-summary.js";
+import { reportEvidence } from "../../dist/evidence-report.js";
 import { withFixture } from "./fixture.mjs";
 import { compareBaseline, observeContract } from "./comparison.mjs";
 
@@ -48,6 +49,9 @@ async function observe(fixture, diagnostic = () => {}) {
   const results = await observeContract(fixture, contract);
   const comparison = await compareBaseline(fixture, results);
   diagnostic(JSON.stringify(comparison));
+  const report = reportEvidence(contract, results.results);
+  assert.deepEqual(reportEvidence(contract, [...results.results].reverse()), report);
+  diagnostic(JSON.stringify(report));
   return results.results;
 }
 
@@ -83,6 +87,7 @@ test("secure fixture passes both layers and rejects privileged identity", async 
   assert.equal(results.length, 8);
   const statuses = results.map((item) => item.status);
   assert.equal(summarizeRun(statuses, "succeeded").status, "PASS");
+  assert.ok(reportEvidence(contract, results).every((item) => !item.statusDisagreement));
 });
 
 for (const [mode, layer] of [
@@ -102,6 +107,15 @@ for (const [mode, layer] of [
       ],
     );
     assert.equal(results.filter((item) => item.status === "PASS").length, 6);
+    const report = reportEvidence(contract, results);
+    assert.deepEqual(
+      report.filter((item) => item.accessDisagreement).map((item) => item.caseId),
+      ["cross-a-b", "cross-b-a"],
+    );
+    assert.deepEqual(
+      report.filter((item) => item.statusDisagreement).map((item) => item.caseId),
+      ["cross-a-b", "cross-b-a"],
+    );
     const statuses = results.map((item) => item.status);
     assert.equal(summarizeRun(statuses, "succeeded").status, "FAIL");
   });
@@ -141,6 +155,12 @@ test("an HTTP timeout is an error rather than a successful denial", async () => 
   assert.equal(http.get("own-a").status, "PASS");
   assert.ok(
     results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
+  );
+  const report = reportEvidence(contract, results);
+  assert.ok(report.every((item) => !item.accessDisagreement));
+  assert.deepEqual(
+    report.filter((item) => item.statusDisagreement).map((item) => item.caseId),
+    ["cross-a-b", "cross-b-a", "own-b"],
   );
   const statuses = results.map((item) => item.status);
   assert.equal(summarizeRun(statuses, "succeeded").status, "ERROR");
