@@ -5,7 +5,11 @@ import { join } from "node:path";
 import process from "node:process";
 import test from "node:test";
 import { promisify } from "node:util";
-import { diagnosticExercise, diagnosticReference, scoreDiagnostic } from "../pre-m3/diagnostic-grader.mjs";
+import {
+  diagnosticExercise,
+  diagnosticReference,
+  scoreDiagnostic,
+} from "../pre-m3/diagnostic-grader.mjs";
 import { exportPack } from "../pre-m3/export-pack.mjs";
 import { editedPack } from "../pre-m3/pack-dry-run.mjs";
 
@@ -33,7 +37,11 @@ test("both standalone workflows run from clean exported directories through all 
         const result = JSON.parse(stdout);
         assert.equal(result.overall, "PASS");
         assert.equal(result.report.length, stage === 0 ? 9 : 12);
-        assert.ok(result.report.every((item) => item.postgres.status === "PASS" && item.http.status === "PASS"));
+        assert.ok(
+          result.report.every(
+            (item) => item.postgres.status === "PASS" && item.http.status === "PASS",
+          ),
+        );
       }
     } finally {
       await rm(target, { recursive: true, force: true });
@@ -54,10 +62,10 @@ test("blinded diagnosis uses actual isolated regression and missing fixture", as
       [exercise.secondary, reference.missing],
     ]) {
       const row = result.report.find((entry) => entry.caseId === item.caseId)[item.layer];
-      assert.deepEqual(
-        scoreDiagnostic({ ...row, inspect: item.inspect }, item),
-        { points: 6, criticalFailure: false },
-      );
+      assert.deepEqual(scoreDiagnostic({ ...row, inspect: item.inspect }, item), {
+        points: 6,
+        criticalFailure: false,
+      });
     }
   }
 });
