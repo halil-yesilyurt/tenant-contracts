@@ -64,3 +64,4 @@ jobs:
           sha256sum package-lock.json
           ./node_modules/.bin/vitest --version
           ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
+          ./node_modules/.bin/vitest run tests/experiments/producer-interop.test.mjs --environment node --maxWorkers 1
