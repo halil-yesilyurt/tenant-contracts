@@ -17,7 +17,7 @@ jobs:
   verify:
     name: Verify
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +49,10 @@ jobs:
             echo 'first-fixture-image-cached=no'
           fi
           /usr/bin/time -f 'integration-suite elapsed_s=%e' npm run test:integration
-        timeout-minutes: 5
+        timeout-minutes: 7
+      - name: Verify report XML and CLI failure semantics
+        run: |
+          node scripts/check-junit.mjs
       - name: Profile candidate core and local adapters
         timeout-minutes: 2
         run: |
@@ -72,6 +75,7 @@ jobs:
           ./node_modules/.bin/vitest --version
           ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
           ./node_modules/.bin/vitest run tests/experiments/producer-interop.test.mjs --environment node --maxWorkers 1
+          ./node_modules/.bin/vitest run tests/experiments/product-vite.test.mjs --environment node --maxWorkers 1
       - name: Isolated pgrls-test and Playwright compatibility experiment
         timeout-minutes: 5
         run: |
@@ -85,4 +89,4 @@ jobs:
           npm audit --audit-level=high
           sha256sum package-lock.json
           npm ls --all
-          node --test tests/experiments/remaining-producers.test.mjs
+          node --test tests/experiments/remaining-producers.test.mjs tests/experiments/product-playwright.test.mjs

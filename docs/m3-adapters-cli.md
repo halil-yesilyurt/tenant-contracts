@@ -29,7 +29,7 @@ HTTP uses explicitly mapped safe relative paths on the fixed loopback evidence p
 - validate prints coverage counts/gaps; invalid declarations fail before I/O.
 - run performs live checks with an explicitly trusted local module. Use `--jobs 1` through `--jobs 8` to bound concurrency; default 1.
 - evaluate consumes an explicit trusted producer JSON bundle with observations and cleanup; this is offline evaluation, not live target verification.
-- --help and --version are available. Add --json to run/evaluate for machine-readable candidate output (M3-06 will version the schema).
+- --help and --version are available. Add --json or --junit to run/evaluate for versioned machine-readable output. See [reporting](reporting.md).
 
 Exit codes: 0 PASS/valid, 1 FAIL, 2 INCONCLUSIVE, 3 ERROR, 4 invalid command/input/module. Raw errors, credentials, response bodies and paths are not echoed by the CLI. Use opaque identifiers; executable fixture modules can themselves log or perform arbitrary operations and are not sandboxed. CI should fail on any nonzero exit code.
 

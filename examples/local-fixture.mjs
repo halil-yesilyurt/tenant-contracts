@@ -48,7 +48,20 @@ function admin(container, query) {
 
 /** Self-contained synthetic example; never accepts external targets. */
 export function createFixture(mode = "secure") {
-  if (!["secure", "database-regression", "http-regression"].includes(mode)) {
+  if (
+    ![
+      "secure",
+      "database-regression",
+      "http-regression",
+      "privileged-role",
+      "owner-role",
+      "rls-disabled",
+      "wrong-run",
+      "http-authentication",
+      "cleanup-failure",
+      "missing-resource",
+    ].includes(mode)
+  ) {
     throw new Error("Unsupported synthetic fixture mode.");
   }
   const run = randomUUID();
@@ -125,6 +138,10 @@ export function createFixture(mode = "secure") {
       signal.throwIfAborted();
       const predicate =
         mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
+      const seededRows =
+        mode === "missing-resource"
+          ? "('resource-a', 'a')"
+          : "('resource-a', 'a'), ('resource-b', 'b')";
       await admin(
         container,
         `
@@ -133,7 +150,7 @@ export function createFixture(mode = "secure") {
         CREATE TABLE fixture_marker (run text PRIMARY KEY);
         INSERT INTO fixture_marker VALUES ('${run}');
         CREATE TABLE documents (id text PRIMARY KEY, tenant text NOT NULL);
-        INSERT INTO documents VALUES ('resource-a', 'a'), ('resource-b', 'b');
+        INSERT INTO documents VALUES ${seededRows};
         ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
         ALTER TABLE documents FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_read ON documents FOR SELECT TO actor_a, actor_b USING (${predicate});
@@ -148,20 +165,30 @@ export function createFixture(mode = "secure") {
       );
       if (
         !Array.isArray(resources) ||
-        resources.length !== 2 ||
+        resources.length !== (mode === "missing-resource" ? 1 : 2) ||
         resources[0].id !== "resource-a" ||
         resources[0].tenant !== "a" ||
-        resources[1].id !== "resource-b" ||
-        resources[1].tenant !== "b"
+        (mode !== "missing-resource" &&
+          (resources[1].id !== "resource-b" || resources[1].tenant !== "b"))
       ) {
         throw new Error("Independent fixture inventory did not match.");
+      }
+      // Fault injection only inside this owned synthetic fixture.
+      const faults = {
+        "privileged-role": "ALTER ROLE actor_b BYPASSRLS;",
+        "owner-role": "ALTER TABLE public.documents OWNER TO actor_b;",
+        "rls-disabled": "ALTER TABLE public.documents DISABLE ROW LEVEL SECURITY;",
+        "wrong-run": "UPDATE public.fixture_marker SET run = 'wrong-run';",
+      };
+      if (Object.hasOwn(faults, mode)) {
+        await admin(container, faults[mode]);
       }
       signal.throwIfAborted();
       server = createServer((request, response) => {
         const actor = actors.find(
           (item) => request.headers.authorization === "Bearer " + item.token,
         );
-        if (!actor) {
+        if (!actor || (mode === "http-authentication" && actor.id === "actor-b")) {
           response.writeHead(401).end();
           return;
         }
@@ -210,7 +237,7 @@ export function createFixture(mode = "secure") {
           actors: actors.map(({ id, tenant, token }) => ({ id, tenant, token })),
           endpoints: {
             identityPath: "/identity",
-            resources: resources.map(({ id }) => ({ id, path: "/documents/" + id })),
+            resources: ["resource-a", "resource-b"].map((id) => ({ id, path: "/documents/" + id })),
           },
           fixture: { origin, run, resources },
           timeoutMs: 5000,
@@ -258,6 +285,18 @@ export function createFixture(mode = "secure") {
           });
         }
       } finally {
+        let cleanupFault = false;
+        if (mode === "cleanup-failure" && container) {
+          const [record] = JSON.parse(await docker(["inspect", container]));
+          if (record.Id !== container || record.Config.Labels[label] !== run) {
+            throw new Error("Unverified cleanup fault identity.");
+          }
+          try {
+            await docker(["rm", "-v", container]);
+          } catch {
+            cleanupFault = true;
+          }
+        }
         const remaining = await docker([
           "ps",
           "-aq",
@@ -277,6 +316,11 @@ export function createFixture(mode = "secure") {
         }
         if (await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run])) {
           throw new Error("Disposable cleanup was not verified.");
+        }
+        if (mode === "cleanup-failure" && container) {
+          throw new Error(
+            cleanupFault ? "Cleanup fault recovered." : "Unexpected cleanup fault result.",
+          );
         }
       }
       closed = true;

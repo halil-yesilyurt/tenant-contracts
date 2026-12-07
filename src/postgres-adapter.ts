@@ -235,20 +235,27 @@ async function observe(
 }
 
 /** Fixed-protocol PostgreSQL collector; fixture teardown is separately verified. */
-export async function collectPostgresObservations(
-  input: readonly ReadCase[],
+export function preparePostgresCollector(
+  cases: readonly ReadCase[],
   config: PostgresAdapterConfig,
-  options: ExecutionOptions = {},
-): Promise<readonly Observation[]> {
-  const cases = defineContract(input);
-  executionOptions(options);
+): (options: ExecutionOptions) => Promise<readonly Observation[]> {
   let prepared: Prepared;
   try {
     prepared = prepare(config, cases);
   } catch {
     return invalid();
   }
-  return collectBounded(cases, "postgres", options, (item, signal) =>
-    observe(prepared, item, signal),
-  );
+  return (options) =>
+    collectBounded(cases, "postgres", options, (item, signal) => observe(prepared, item, signal));
+}
+
+export async function collectPostgresObservations(
+  input: readonly ReadCase[],
+  config: PostgresAdapterConfig,
+  options: ExecutionOptions = {},
+): Promise<readonly Observation[]> {
+  const cases = defineContract(input);
+  const { concurrency, signal } = executionOptions(options);
+  const snapshot = signal ? { concurrency, signal } : { concurrency };
+  return preparePostgresCollector(cases, config)(snapshot);
 }

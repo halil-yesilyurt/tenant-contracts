@@ -1,10 +1,10 @@
 import { executionOptions } from "./adapter-runner.js";
 import type { ExecutionOptions } from "./adapter-runner.js";
-import { compileContract } from "./declaration.js";
+import { compileContract, finishDeclaration } from "./declaration.js";
 import type { ContractDeclaration, DeclarationEvaluation } from "./declaration.js";
-import { collectHttpObservations } from "./http-adapter.js";
+import { prepareHttpCollector } from "./http-adapter.js";
 import type { HttpAdapterConfig } from "./http-adapter.js";
-import { collectPostgresObservations } from "./postgres-adapter.js";
+import { preparePostgresCollector } from "./postgres-adapter.js";
 import type { PostgresAdapterConfig } from "./postgres-adapter.js";
 import { evaluateContract } from "./product-core.js";
 import type { Observation } from "./product-core.js";
@@ -30,9 +30,11 @@ export async function runDeclaration(
   provider: FixtureProvider,
   options: ExecutionOptions = {},
 ): Promise<DeclarationEvaluation> {
-  const { cases, coverage } = compileContract(input);
-  const { signal } = executionOptions(options);
+  const compiled = compileContract(input);
+  const { cases } = compiled;
+  const { concurrency, signal } = executionOptions(options);
   const cancellation = signal ?? new AbortController().signal;
+  const snapshot = { concurrency, signal: cancellation };
   const failed: readonly Observation[] = cases.flatMap((item) =>
     (["postgres", "http"] as const).map((layer) => ({
       caseId: item.id,
@@ -51,8 +53,11 @@ export async function runDeclaration(
         fixture.postgres.authorization === "local-disposable-synthetic" &&
         fixture.http.authorization === "local-disposable-synthetic"
       ) {
-        const postgres = await collectPostgresObservations(cases, fixture.postgres, options);
-        const http = await collectHttpObservations(cases, fixture.http, options);
+        // Preflight and snapshot both layers before any observation I/O.
+        const collectPostgres = preparePostgresCollector(cases, fixture.postgres);
+        const collectHttp = prepareHttpCollector(cases, fixture.http);
+        const postgres = await collectPostgres(snapshot);
+        const http = await collectHttp(snapshot);
         if (!cancellation.aborted) {
           observations = [...postgres, ...http];
         }
@@ -68,8 +73,8 @@ export async function runDeclaration(
     }
   }
   // A cancellation during teardown must not produce a successful run either.
-  return Object.freeze({
-    ...evaluateContract(cases, cancellation.aborted ? failed : observations, cleanup),
-    coverage,
-  });
+  return finishDeclaration(
+    compiled,
+    evaluateContract(cases, cancellation.aborted ? failed : observations, cleanup),
+  );
 }

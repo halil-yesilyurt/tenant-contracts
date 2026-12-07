@@ -88,3 +88,23 @@ test("CLI validation and evaluation preserve API status and redact raw observati
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("CLI rejects nonregular and oversized files without leaking content", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tenant-contracts-cli-"));
+  try {
+    const file = join(dir, "large.json");
+    await writeFile(file, "secret-marker".repeat(100000));
+    const large = invoke("validate", file);
+    assert.equal(large.status, 4);
+    assert.ok(!large.stderr.includes("secret-marker"));
+    if (process.platform === "linux") {
+      const fifo = join(dir, "input.fifo");
+      assert.equal(spawnSync("mkfifo", [fifo]).status, 0);
+      const result = invoke("validate", fifo);
+      assert.equal(result.status, 4);
+      assert.equal(result.error, undefined);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

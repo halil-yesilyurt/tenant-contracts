@@ -52,6 +52,26 @@ export interface DeclarationEvaluation extends Evaluation {
   readonly coverage: MatrixCoverage;
 }
 
+// Only actual evaluations created from a validated immutable snapshot are reportable.
+const provenance = new WeakMap<DeclarationEvaluation, CompiledContract>();
+
+export function finishDeclaration(
+  compiled: CompiledContract,
+  evaluation: Evaluation,
+): DeclarationEvaluation {
+  const result = Object.freeze({ ...evaluation, coverage: compiled.coverage });
+  provenance.set(result, compiled);
+  return result;
+}
+
+export function reportSource(result: DeclarationEvaluation): CompiledContract {
+  const source = provenance.get(result);
+  if (!source) {
+    throw new TypeError("Report requires an original declaration evaluation.");
+  }
+  return source;
+}
+
 const maxEntries = 256;
 const maxPairs = 4096;
 
@@ -196,8 +216,5 @@ export function evaluateDeclaration(
   cleanup: CleanupStatus,
 ): DeclarationEvaluation {
   const compiled = compileContract(input);
-  return Object.freeze({
-    ...evaluateContract(compiled.cases, observations, cleanup),
-    coverage: compiled.coverage,
-  });
+  return finishDeclaration(compiled, evaluateContract(compiled.cases, observations, cleanup));
 }
