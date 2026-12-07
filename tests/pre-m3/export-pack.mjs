@@ -60,7 +60,9 @@ export async function exportPack(form, workflow) {
           '", Number(stage), "' +
           workflow +
           '", submission);',
-        'const fixture = await collectRealStudy("' + form + '", Number(stage), "none", cases, "never");',
+        'const fixture = await collectRealStudy("' +
+          form +
+          '", Number(stage), "none", cases, "never");',
         "const result = " + execute + "(fixture, cases);",
         'process.stdout.write(JSON.stringify(result, null, 2) + "\\n");',
         'if (result.overall !== "PASS") process.exitCode = 1;',
