@@ -149,3 +149,18 @@ test("inherited and accessor properties cannot provide verified facts", () => {
     "ERROR",
   );
 });
+
+test("unverified identity with no known access retains the identity diagnostic", () => {
+  const failure = change("cross", "http", { identityVerified: false, access: null });
+  const result = evaluateContract(contract, failure, "succeeded");
+  const target = result.cases.find((item) => item.caseId === "cross");
+  assert.equal(result.summary.status, "ERROR");
+  assert.equal(target.http.reason, "identity-unverified");
+  assert.equal(target.http.observed, null);
+  const malformed = change("cross", "http", { identityVerified: true, access: null });
+  assert.equal(
+    evaluateContract(contract, malformed, "succeeded").cases.find((item) => item.caseId === "cross")
+      .http.reason,
+    "invalid-evidence",
+  );
+});

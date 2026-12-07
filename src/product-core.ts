@@ -1,11 +1,8 @@
 import { classifyEvidence, validateContract } from "./contract.js";
-import type { CaseResult, Evidence, Layer, ReadCase } from "./contract.js";
+import type { CaseResult, Evidence as PrototypeEvidence, Layer, ReadCase } from "./contract.js";
 import { reportEvidence } from "./evidence-report.js";
 import { summarizeRun } from "./run-summary.js";
 import type { CleanupStatus, RunSummary } from "./run-summary.js";
-
-export type { Access, CaseResult, Evidence, Layer, ReadCase, Reason } from "./contract.js";
-export type { CaseStatus, CleanupStatus, RunSummary } from "./run-summary.js";
 
 export type ContractErrorCode =
   | "INVALID_CONTRACT"
@@ -29,6 +26,17 @@ export class ContractError extends TypeError {
     this.code = code;
   }
 }
+
+// A producer that cannot verify identity may have no meaningful access value.
+export type Evidence =
+  | PrototypeEvidence
+  | {
+      readonly kind: "observed";
+      readonly access: null;
+      readonly identityVerified: false;
+      readonly fixtureVerified: boolean;
+      readonly positiveControlPassed: boolean;
+    };
 
 export interface Observation {
   readonly caseId: string;
@@ -112,14 +120,19 @@ function normalize(input: unknown): Evidence | null {
   const positiveControlPassed = own(input, "positiveControlPassed");
   if (
     kind !== "observed" ||
-    (access !== "allow" && access !== "deny") ||
     typeof identityVerified !== "boolean" ||
     typeof fixtureVerified !== "boolean" ||
     typeof positiveControlPassed !== "boolean"
   ) {
     return null;
   }
-  return { kind, access, identityVerified, fixtureVerified, positiveControlPassed };
+  if (access === "allow" || access === "deny") {
+    return { kind, access, identityVerified, fixtureVerified, positiveControlPassed };
+  }
+  if (access === null && !identityVerified) {
+    return { kind, access, identityVerified, fixtureVerified, positiveControlPassed };
+  }
+  return null;
 }
 
 function positive(item: ReadCase): boolean {
