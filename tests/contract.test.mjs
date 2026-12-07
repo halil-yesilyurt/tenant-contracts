@@ -115,3 +115,16 @@ test("does not convert incomplete evidence into a successful denial", () => {
 test("rejects unknown observation categories", () => {
   assert.equal(classifyEvidence(cross, "http", { ...observed, access: "unknown" }).status, "ERROR");
 });
+
+test("a verified denial of an own-tenant positive control is a failure", () => {
+  assert.equal(
+    classifyEvidence(ownA, "http", { ...observed, positiveControlPassed: false }).status,
+    "FAIL",
+  );
+});
+
+test("malformed evidence is a non-passing error", () => {
+  for (const evidence of [null, [], {}, "deny"]) {
+    assert.equal(classifyEvidence(cross, "postgres", evidence).status, "ERROR");
+  }
+});

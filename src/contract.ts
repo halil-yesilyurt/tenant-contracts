@@ -114,18 +114,24 @@ export interface CaseResult {
 }
 
 /** Classify bounded observations without exposing raw adapter output. */
-export function classifyEvidence(item: ReadCase, layer: Layer, evidence: Evidence): CaseResult {
+export function classifyEvidence(item: ReadCase, layer: Layer, evidence: unknown): CaseResult {
   function result(status: CaseStatus, reason: Reason, observed: Access | null = null): CaseResult {
     return { caseId: item.id, layer, expected: item.expected, observed, status, reason };
   }
 
+  if (!isRecord(evidence)) {
+    return result("ERROR", "invalid-evidence");
+  }
   if (evidence.kind === "error") {
     return result("ERROR", "adapter-error");
   }
   if (evidence.kind === "unsupported") {
     return result("INCONCLUSIVE", "unsupported-observation");
   }
-  if (evidence.kind !== "observed" || (evidence.access !== "allow" && evidence.access !== "deny")) {
+  if (
+    evidence.kind !== "observed" ||
+    (evidence.access !== "allow" && evidence.access !== "deny")
+  ) {
     return result("ERROR", "invalid-evidence");
   }
   if (evidence.identityVerified !== true) {
@@ -134,7 +140,12 @@ export function classifyEvidence(item: ReadCase, layer: Layer, evidence: Evidenc
   if (evidence.fixtureVerified !== true) {
     return result("INCONCLUSIVE", "fixture-unverified");
   }
-  if (evidence.positiveControlPassed !== true) {
+  // An own-tenant allow case is itself a positive control; a verified denial
+  // of that case is a failure, not inconclusive evidence.
+  if (
+    evidence.positiveControlPassed !== true &&
+    !(item.expected === "allow" && item.actorTenant === item.resourceTenant)
+  ) {
     return result("INCONCLUSIVE", "positive-control-failed");
   }
   return evidence.access === item.expected
