@@ -47,7 +47,7 @@ function admin(container, query) {
 }
 
 /** Self-contained synthetic example; never accepts external targets. */
-export function createFixture(mode = "secure") {
+export function createFixture(mode = "secure", size = 2) {
   if (
     ![
       "secure",
@@ -64,15 +64,24 @@ export function createFixture(mode = "secure") {
   ) {
     throw new Error("Unsupported synthetic fixture mode.");
   }
+  if (![2, 4, 8].includes(size) || (size !== 2 && mode !== "secure")) {
+    throw new Error("Unsupported synthetic fixture size or mode.");
+  }
   const run = randomUUID();
   let container;
   let server;
   let opened = false;
   let closed = false;
-  const actors = [
-    { id: "actor-a", tenant: "a", role: "actor_a", token: randomUUID() },
-    { id: "actor-b", tenant: "b", role: "actor_b", token: randomUUID() },
-  ];
+  const tenants = "abcdefgh".slice(0, size).split("");
+  const actors = tenants.map((tenant) => ({
+    id: "actor-" + tenant,
+    tenant,
+    role: "actor_" + tenant,
+    token: randomUUID(),
+  }));
+  const expectedResources = tenants
+    .filter((tenant) => mode !== "missing-resource" || tenant !== "b")
+    .map((tenant) => ({ id: "resource-" + tenant, tenant }));
 
   return {
     async open(signal) {
@@ -138,23 +147,22 @@ export function createFixture(mode = "secure") {
       signal.throwIfAborted();
       const predicate =
         mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
-      const seededRows =
-        mode === "missing-resource"
-          ? "('resource-a', 'a')"
-          : "('resource-a', 'a'), ('resource-b', 'b')";
+      const seededRows = expectedResources
+        .map(({ id, tenant }) => "('" + id + "', '" + tenant + "')")
+        .join(", ");
+      const roles = actors.map(({ role }) => role).join(", ");
       await admin(
         container,
         `
-        CREATE ROLE actor_a LOGIN NOSUPERUSER NOBYPASSRLS;
-        CREATE ROLE actor_b LOGIN NOSUPERUSER NOBYPASSRLS;
+        ${actors.map(({ role }) => "CREATE ROLE " + role + " LOGIN NOSUPERUSER NOBYPASSRLS;").join("\n")}
         CREATE TABLE fixture_marker (run text PRIMARY KEY);
         INSERT INTO fixture_marker VALUES ('${run}');
         CREATE TABLE documents (id text PRIMARY KEY, tenant text NOT NULL);
         INSERT INTO documents VALUES ${seededRows};
         ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
         ALTER TABLE documents FORCE ROW LEVEL SECURITY;
-        CREATE POLICY tenant_read ON documents FOR SELECT TO actor_a, actor_b USING (${predicate});
-        GRANT SELECT ON documents, fixture_marker TO actor_a, actor_b;
+        CREATE POLICY tenant_read ON documents FOR SELECT TO ${roles} USING (${predicate});
+        GRANT SELECT ON documents, fixture_marker TO ${roles};
         `,
       );
       const resources = JSON.parse(
@@ -165,11 +173,10 @@ export function createFixture(mode = "secure") {
       );
       if (
         !Array.isArray(resources) ||
-        resources.length !== (mode === "missing-resource" ? 1 : 2) ||
-        resources[0].id !== "resource-a" ||
-        resources[0].tenant !== "a" ||
-        (mode !== "missing-resource" &&
-          (resources[1].id !== "resource-b" || resources[1].tenant !== "b"))
+        resources.length !== expectedResources.length ||
+        resources.some((row, index) =>
+          row.id !== expectedResources[index].id || row.tenant !== expectedResources[index].tenant
+        )
       ) {
         throw new Error("Independent fixture inventory did not match.");
       }
@@ -237,7 +244,7 @@ export function createFixture(mode = "secure") {
           actors: actors.map(({ id, tenant, token }) => ({ id, tenant, token })),
           endpoints: {
             identityPath: "/identity",
-            resources: ["resource-a", "resource-b"].map((id) => ({ id, path: "/documents/" + id })),
+            resources: tenants.map((tenant) => ({ id: "resource-" + tenant, path: "/documents/resource-" + tenant })),
           },
           fixture: { origin, run, resources },
           timeoutMs: 5000,
