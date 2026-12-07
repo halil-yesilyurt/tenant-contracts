@@ -75,10 +75,28 @@ async function verifyContainer(container, run) {
   if (record.HostConfig.NetworkMode !== "none" || record.HostConfig.Privileged) {
     throw new Error("Unsafe fixture container configuration.");
   }
+  if (
+    record.HostConfig.Memory !== 536870912 ||
+    record.HostConfig.MemorySwap !== 536870912 ||
+    record.HostConfig.NanoCpus !== 1000000000 ||
+    record.HostConfig.PidsLimit !== 128 ||
+    Object.keys(record.HostConfig.PortBindings ?? {}).length !== 0
+  ) {
+    throw new Error("Unexpected fixture resource limits or published ports.");
+  }
   if (record.Mounts.some((mount) => mount.Type === "bind")) {
     throw new Error("Unexpected host mount in fixture.");
   }
-  return record.Image;
+  const digests = JSON.parse(
+    await docker(["image", "inspect", "--format", "{{json .RepoDigests}}", record.Image]),
+  );
+  const imageDigest = digests?.find((digest) =>
+    /^(?:docker\.io\/library\/|library\/)?postgres@sha256:[a-f0-9]{64}$/.test(digest),
+  );
+  if (!imageDigest) {
+    throw new Error("Official fixture image registry digest was not established.");
+  }
+  return { imageId: record.Image, imageDigest };
 }
 
 async function seed(container, run, mode) {
@@ -261,6 +279,7 @@ export async function withFixture(mode, operation) {
     "positive-control-regression",
     "missing-resource",
     "http-timeout",
+    "cleanup-failure",
   ];
   if (!modes.includes(mode)) {
     throw new Error("Unsupported fixture mode.");
@@ -279,6 +298,14 @@ export async function withFixture(mode, operation) {
         name,
         "--network",
         "none",
+        "--memory",
+        "512m",
+        "--memory-swap",
+        "512m",
+        "--cpus",
+        "1",
+        "--pids-limit",
+        "128",
         "--label",
         label + "=" + run,
         "-e",
@@ -288,7 +315,7 @@ export async function withFixture(mode, operation) {
       120000,
       { ...process.env, POSTGRES_PASSWORD: randomUUID() },
     );
-    const imageId = await verifyContainer(container, run);
+    const imageEvidence = await verifyContainer(container, run);
     await waitForDatabase(container);
     await seed(container, run, mode);
     const seeded = JSON.parse(
@@ -312,7 +339,7 @@ export async function withFixture(mode, operation) {
     }
     http = await openHttp(container, run, mode);
     return await operation({
-      imageId,
+      ...imageEvidence,
       postgres: (actor, resource) => {
         if (!actors.has(actor)) {
           throw new Error("Unsupported fixture actor.");
@@ -327,13 +354,21 @@ export async function withFixture(mode, operation) {
     try {
       await http?.close();
     } finally {
-      const ids = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
-      if (ids) {
-        await docker(["rm", "-fv", ...ids.split("\n")]);
-      }
-      const remaining = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
-      if (remaining) {
-        throw new Error("Disposable fixture cleanup was not verified.");
+      try {
+        if (mode === "cleanup-failure" && container) {
+          // A running container cannot be removed without --force. Exercise a real
+          // Docker command failure, then recover only this uniquely labelled fixture.
+          await docker(["rm", "-v", container]);
+        }
+      } finally {
+        const ids = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
+        if (ids) {
+          await docker(["rm", "-fv", ...ids.split("\n")]);
+        }
+        const remaining = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
+        if (remaining) {
+          throw new Error("Disposable fixture cleanup was not verified.");
+        }
       }
     }
   }
