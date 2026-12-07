@@ -1,0 +1,42 @@
+# Pre-M3 decision record (P3-05, evidence cut 2026-12-07)
+
+Related to [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). Follow the thresholds in [pre-m3-validation.md](pre-m3-validation.md); no threshold changes. **Current disposition: REVISE — technical feasibility established, comparative human benefit and independent demand unproven.** Do not authorize product M3, publication, or visibility changes from this record.
+
+## Verified technical evidence
+
+| Work | Evidence | Outcome |
+| --- | --- | --- |
+| P3-01 protocol | [PR #20](https://github.com/halil-yesilyurt/tenant-contracts/pull/20) | Merged; prospective threshold and comparison plan |
+| P3-02A | [PR #21](https://github.com/halil-yesilyurt/tenant-contracts/pull/21) | Merged; simulator and independent scoring |
+| P3-02B | [PR #22](https://github.com/halil-yesilyurt/tenant-contracts/pull/22) | Merged; actual PostgreSQL/HTTP evidence |
+| P3-02C | [PR #23](https://github.com/halil-yesilyurt/tenant-contracts/pull/23) | Merged; separate RLS tables, mapping and editable data |
+| P3-02D | [PR #24](https://github.com/halil-yesilyurt/tenant-contracts/pull/24) | Merged; standalone exports, blinded diagnostic reports |
+| P3-03 | [PR #25](https://github.com/halil-yesilyurt/tenant-contracts/pull/25) | Merged; actual pinned pgTAP and independent Vitest HTTP producer experiment passed |
+| P3-04 preparation | [Participant session kit](pre-m3-participant-session.md) | Prepared; offline timed-run fix [PR #27](https://github.com/halil-yesilyurt/tenant-contracts/pull/27) merged after exact-head CI; no human pilot, participants or distribution |
+
+PR #24 exact-head `468bf6cc05a62a55f4c439650a25592102fb36ef`, [CI 47870386958](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47870386958): 45/45 unit, 26/26 integration and 2/2 Vitest passed, zero npm audit findings; integration suite 236.02 seconds. Main squash commit `5575ab83fe7f5ea6e042738cbdb6035831aded2c`. PR #25 exact-head `af32d4b38662094149a3abfc6642666d3ed91b02`, [CI 47871645644](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47871645644): 45/45 unit, 26/26 integration, 3/3 Vitest (2 compatibility cases plus 1 independent producer experiment encompassing 7 scenarios), zero npm audit findings. Independent producer run 16.92 seconds; integration suite 221.92 seconds. Main squash commit `0c98a61c1ea18bdc6ca085a3324566b749b8e5b5`. PR #27 exact-head `e64359d79902ade05c63a710b672af32591f0a84`, [CI 47872476643](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47872476643) passed, including real clean-directory runs with cached pinned image. Its changes were disjoint from #25; combined squash commit `943bd1dbe5ba708b11228fd9f9accd5353d7f882`. These counts are test executions, not participant sessions. CI duration is not active human authoring time.
+
+## Decision gates
+
+| Gate | Evidence available | Result |
+| --- | --- | --- |
+| Equivalent synthetic correctness and safety | Secure, changed permissions, base/added resource faults, missing fixture, invalid identity, transport, control and cleanup tests; separate export checks | Automated scope verified |
+| 3 independent valid paired sessions | 0 enrolled / 0 completed | Not measured |
+| >=20% median paired active-time reduction, >=2/3 favor E | No human timings | Not measured |
+| <=5 min median extra setup, mapping/expectation burden no worse | Equal logical scope in controlled comparison; no human observations | Not measured |
+| No worse diagnosis, correctness and safety in human study | Automated parity only | Not measured |
+| Independent concrete need and trial interest >=2/3 | Public problem signals are not independent interviews or demand | Not measured |
+| Actual independent SQL and HTTP producer execution | PR #25 verified pgTAP 1.3.4 and direct Vitest HTTP assertions with explicit evidence, positive and negative cases; pgrls-test and Playwright not run (documented constraints) | Narrow minimum producer execution established; not general compatibility |
+| Owner agreement | No explicit external distribution approval or product M3 gate approval recorded | Not established |
+
+## Product position and trade-off
+
+The narrow hypothesis is an evidence correlation model for teams already maintaining database authorization and application endpoint tests. It is not a replacement for pgTAP, pgrls-test, Vitest, Playwright or ordinary shared table-driven assertions. The evidence to date establishes that explicit verified results can distinguish a layer regression from inconclusive access, and ordinary helpers can achieve the same outcome on these exercises. It does **not** establish superior maintenance effort, unique capability, actual demand, or a market.
+
+The current prototype is useful research and a reproducible portfolio experiment even if no separate package is ultimately justified. Do not expand its scope merely to justify prior investment. Do not label a missing demand signal as a negative observed interview result.
+
+## Bounded remaining action
+
+Confirm combined main CI. After owner authorization and manual export review, perform one unscored human pilot and the preregistered 3–4 independent paired sessions. Preserve all anonymous rows, including incomplete or unsuccessful sessions, and apply the unchanged decision thresholds. If those sessions cannot be obtained, keep the product gate blocked rather than adding more speculative features or fabricated measurements. If ordinary helpers suffice or the bounded study gives no independent need, STOP; if every gate is positive and owner agrees, PROCEED with the narrow evidence-model scope; otherwise document a bounded REVISE or STOP decision based on observed evidence.
+
+P3-04 is not complete. P3-05 is a documented current disposition, not a claim of a final positive gate. Issue #19 remains open; release issue #5 remains separately gated. No external invitations or materials have been sent, and the repository remains private.
