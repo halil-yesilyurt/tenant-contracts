@@ -47,7 +47,14 @@ export async function observeContract(fixture, contract) {
     for (const item of contract) {
       observations.set(
         item.id,
-        await read(fixture, layer, item.actor, item.actorTenant, item.resource, item.resourceTenant),
+        await read(
+          fixture,
+          layer,
+          item.actor,
+          item.actorTenant,
+          item.resource,
+          item.resourceTenant,
+        ),
       );
     }
 
