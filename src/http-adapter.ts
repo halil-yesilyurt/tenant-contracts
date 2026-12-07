@@ -27,12 +27,18 @@ export interface HttpFixtureInventory {
   readonly resources: readonly HttpFixtureResource[];
 }
 
+export interface HttpEndpointMapping {
+  readonly identityPath: string;
+  readonly resources: readonly { readonly id: string; readonly path: string }[];
+}
+
 export interface HttpAdapterConfig {
   readonly authorization: "local-disposable-synthetic";
   readonly origin: string;
   readonly run: string;
   readonly actors: readonly HttpActor[];
   readonly fixture: HttpFixtureInventory;
+  readonly endpoints: HttpEndpointMapping;
   readonly timeoutMs: number;
 }
 
@@ -41,6 +47,8 @@ interface Prepared {
   readonly run: string;
   readonly actors: ReadonlyMap<string, HttpActor>;
   readonly resources: ReadonlyMap<string, string>;
+  readonly identityPath: string;
+  readonly paths: ReadonlyMap<string, string>;
   readonly timeoutMs: number;
 }
 
@@ -52,6 +60,17 @@ function invalid(): never {
 
 function identifier(value: unknown): string {
   if (typeof value !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(value)) {
+    return invalid();
+  }
+  return value;
+}
+
+function endpointPath(value: unknown): string {
+  if (
+    typeof value !== "string" ||
+    value.length > 256 ||
+    !/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(value)
+  ) {
     return invalid();
   }
   return value;
@@ -109,12 +128,25 @@ function prepare(input: HttpAdapterConfig, cases: readonly ReadCase[]): Prepared
     }
     resources.set(id, identifier(own(entry, "tenant")));
   }
+  const endpoints = own(input, "endpoints");
+  const identityPath = endpointPath(own(endpoints, "identityPath"));
+  const paths = new Map<string, string>();
+  const usedPaths = new Set<string>([identityPath]);
+  for (const entry of entries(own(endpoints, "resources"))) {
+    const id = identifier(own(entry, "id"));
+    const path = endpointPath(own(entry, "path"));
+    if (paths.has(id) || usedPaths.has(path)) {
+      return invalid();
+    }
+    paths.set(id, path);
+    usedPaths.add(path);
+  }
   for (const item of cases) {
-    if (actors.get(item.actor)?.tenant !== item.actorTenant) {
+    if (actors.get(item.actor)?.tenant !== item.actorTenant || !paths.has(item.resource)) {
       return invalid();
     }
   }
-  return { origin, run, actors, resources, timeoutMs };
+  return { origin, run, actors, resources, identityPath, paths, timeoutMs };
 }
 
 async function discard(response: Response): Promise<void> {
@@ -166,7 +198,8 @@ async function observe(
     return { kind: "missing-fixture" };
   }
   const actor = config.actors.get(item.actor);
-  if (!actor) {
+  const path = config.paths.get(item.resource);
+  if (!actor || !path) {
     return { kind: "error" };
   }
   const signal = deadline(config.timeoutMs, cancellation);
@@ -182,13 +215,13 @@ async function observe(
     response.headers.get("x-fixture-actor") === actor.id &&
     response.headers.get("x-fixture-run") === config.run;
   try {
-    const identity = await request("/identity");
+    const identity = await request(config.identityPath);
     const identityVerified = identity.status === 200 && verified(identity);
     await discard(identity);
     if (!identityVerified) {
       return unverifiedIdentity();
     }
-    const response = await request("/documents/" + item.resource);
+    const response = await request(path);
     if (response.status === 401 || !verified(response)) {
       await discard(response);
       return unverifiedIdentity();

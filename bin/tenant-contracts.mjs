@@ -12,7 +12,7 @@ Usage:
   tenant-contracts init
   tenant-contracts validate <contract.json>
   tenant-contracts evaluate <contract.json> <evidence.json> [--json]
-  tenant-contracts run <contract.json> --trusted-fixture <local-fixture.mjs> [--json]
+  tenant-contracts run <contract.json> --trusted-fixture <local-fixture.mjs> [--jobs 1-8] [--json]
   tenant-contracts --help | --version
 
 init prints a synthetic declaration. evaluate consumes trusted producer evidence.
@@ -136,9 +136,21 @@ async function main(args) {
   if (
     args[0] === "run" &&
     args[2] === "--trusted-fixture" &&
-    (args.length === 4 || (args.length === 5 && args[4] === "--json")) &&
-    args[3].endsWith(".mjs")
+    args[3]?.endsWith(".mjs")
   ) {
+    let concurrency = 1;
+    let machine = false;
+    let jobsSeen = false;
+    for (let index = 4; index < args.length; index += 1) {
+      if (args[index] === "--json" && !machine) {
+        machine = true;
+      } else if (args[index] === "--jobs" && !jobsSeen && /^[1-8]$/.test(args[index + 1] ?? "")) {
+        concurrency = Number(args[++index]);
+        jobsSeen = true;
+      } else {
+        throw new Error("Invalid run options.");
+      }
+    }
     const declaration = await json(args[1]);
     compileContract(declaration);
     const controller = new globalThis.AbortController();
@@ -149,8 +161,8 @@ async function main(args) {
       const module = await import(pathToFileURL(resolve(args[3])).href);
       const provider = await module.createFixture();
       return report(
-        await runDeclaration(declaration, provider, { signal: controller.signal }),
-        args.length === 5,
+        await runDeclaration(declaration, provider, { signal: controller.signal, concurrency }),
+        machine,
       );
     } finally {
       process.off("SIGINT", cancel);

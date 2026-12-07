@@ -21,13 +21,13 @@ The example owns a uniquely labeled, resource-limited PostgreSQL container with 
 
 PostgreSQL uses a fixed psql script in one fresh REPEATABLE READ READ ONLY transaction. A restrictive actor-role mapping and full disposable container ID are required. The built-in transport checks the pinned image, exact label, isolation and resource limits before every invocation; SQL checks effective and session role, ordinary-role membership, ownership, forced active RLS, run marker and database before the read. No arbitrary SQL or DSN from config. Empty verified result is deny; exact one matching row is allow; invalid result, process error or unverified session exit is error. A failed identity gate is not access evidence. Fixture inventory is trusted independent setup evidence, not inferred from a denial. The adapter is not a general-purpose PostgreSQL driver; custom provider and transport code are trusted.
 
-HTTP uses the fixed loopback protocol described in [HTTP adapter](http-adapter.md). No redirects or retries, 16 KiB JSON cap, explicit per-case deadline. Both adapters share deterministic 1–8 workers per layer (default 1). Layers run sequentially. The runner waits for workers before cleanup. No pooling across identities or fixture runs.
+HTTP uses explicitly mapped safe relative paths on the fixed loopback evidence protocol described in [HTTP adapter](http-adapter.md). No redirects or retries, 16 KiB JSON cap, explicit per-case deadline. Both adapters share deterministic 1–8 workers per layer (default 1). Layers run sequentially. The runner waits for workers before cleanup. No pooling across identities or fixture runs.
 
 ## CLI
 
 - init prints a minimal valid synthetic contract; no file overwritten.
 - validate prints coverage counts/gaps; invalid declarations fail before I/O.
-- run performs live checks with an explicitly trusted local module.
+- run performs live checks with an explicitly trusted local module. Use `--jobs 1` through `--jobs 8` to bound concurrency; default 1.
 - evaluate consumes an explicit trusted producer JSON bundle with observations and cleanup; this is offline evaluation, not live target verification.
 - --help and --version are available. Add --json to run/evaluate for machine-readable candidate output (M3-06 will version the schema).
 
@@ -37,8 +37,9 @@ Exit codes: 0 PASS/valid, 1 FAIL, 2 INCONCLUSIVE, 3 ERROR, 4 invalid command/inp
 
 ```sh
 npm run build
+node scripts/profile-startup.mjs
 node scripts/profile-core.mjs
 node scripts/profile-adapters.mjs
 ```
 
-The core profile scales 4/64/256 cases with full coverage and 2 observations per case; separately reports first and warm execution, process peak RSS and heap. It is synthetic, not adapter I/O. The live profile uses one independently seeded disposable fixture and counterbalanced concurrency 1/2 samples with equal facts, setup and teardown timings, layer-specific timings and process RSS. First execution per setting is not a cold process measurement; RSS excludes Docker. Use raw CI logs for measured evidence. No fixed timing threshold or competitive superiority claim. Connection pooling and full cold-start/container resource measurement remain evaluation items; no safety gate is removed for speed.
+The core profile scales 4/64/256 cases with full coverage and 2 observations per case; separately reports first and warm execution, process peak RSS and heap. It is synthetic, not adapter I/O. The live profile uses one independently seeded disposable fixture and counterbalanced concurrency 1/2 samples with equal facts, setup and teardown timings, layer-specific timings and process RSS. The startup profile launches seven fresh Node CLI processes; it includes module loading, validation and process exit, without flushing OS caches. The live profile separately samples owned-container cgroup v2 memory peak/current and cumulative CPU microseconds where available (null otherwise); these include setup and all samples, not an isolated per-case measurement. RSS excludes Docker. Use raw CI logs for measured evidence. No fixed timing threshold or competitive superiority claim. Connection pooling remains an evaluation item; no safety gate is removed for speed.

@@ -23,6 +23,7 @@ export { collectHttpObservations } from "./http-adapter.js";
 export type {
   HttpActor,
   HttpAdapterConfig,
+  HttpEndpointMapping,
   HttpFixtureInventory,
   HttpFixtureResource,
 } from "./http-adapter.js";

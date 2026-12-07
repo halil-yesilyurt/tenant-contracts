@@ -30,11 +30,11 @@ async function fixture(mode, operation) {
     const actor = request.headers.authorization === "Bearer token-a" ? "a" : "b";
     response.setHeader("x-fixture-actor", actor);
     response.setHeader("x-fixture-run", "run-test");
-    if (request.url === "/identity") {
+    if (request.url === "/v1/whoami") {
       response.writeHead(200).end();
       return;
     }
-    const resource = request.url.slice("/documents/".length);
+    const resource = request.url.slice("/v1/items/".length);
     const tenant = resource.slice(-1);
     if (actor === "a" && tenant === "b") {
       if (mode === "redirect") {
@@ -101,6 +101,13 @@ async function fixture(mode, operation) {
           { id: "a", tenant: "a", token: "token-a" },
           { id: "b", tenant: "b", token: "token-b" },
         ],
+        endpoints: {
+          identityPath: "/v1/whoami",
+          resources: [
+            { id: "doc-a", path: "/v1/items/doc-a" },
+            { id: "doc-b", path: "/v1/items/doc-b" },
+          ],
+        },
         fixture: {
           origin,
           run: "run-test",
@@ -189,6 +196,16 @@ test("invalid target or actor mapping is rejected before any network request", a
       { origin: config.origin + "/path" },
       { run: "wrong-run" },
       { timeoutMs: 0 },
+      { endpoints: { ...config.endpoints, identityPath: "//remote.example/identity" } },
+      { endpoints: { ...config.endpoints, identityPath: "/v1/../identity" } },
+      { endpoints: { ...config.endpoints, identityPath: "/v1/%2fidentity" } },
+      { endpoints: { ...config.endpoints, resources: [] } },
+      {
+        endpoints: {
+          ...config.endpoints,
+          resources: [{ id: "doc-a", path: "/v1/whoami" }],
+        },
+      },
       { actors: [config.actors[0]] },
       { actors: [config.actors[0], { ...config.actors[1], token: "token-a" }] },
     ]) {

@@ -33,6 +33,13 @@ test("CLI validation and evaluation preserve API status and redact raw observati
     const compiled = compileContract(declaration);
     await writeFile(contract, JSON.stringify(declaration));
     assert.equal(invoke("validate", contract).status, 0);
+    const fixture = join(dir, "fixture.mjs");
+    await writeFile(fixture, 'throw new Error("secret-marker");');
+    for (const jobs of ["0", "9", "1.5", "secret-marker"]) {
+      const result = invoke("run", contract, "--trusted-fixture", fixture, "--jobs", jobs);
+      assert.equal(result.status, 4);
+      assert.ok(!result.stderr.includes("secret-marker"));
+    }
     const observations = compiled.cases.flatMap((item) =>
       ["postgres", "http"].map((layer) => ({
         caseId: item.id,

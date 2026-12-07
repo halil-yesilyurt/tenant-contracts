@@ -208,9 +208,42 @@ export function createFixture(mode = "secure") {
           origin,
           run,
           actors: actors.map(({ id, tenant, token }) => ({ id, tenant, token })),
+          endpoints: {
+            identityPath: "/identity",
+            resources: resources.map(({ id }) => ({ id, path: "/documents/" + id })),
+          },
           fixture: { origin, run, resources },
           timeoutMs: 5000,
         },
+      };
+    },
+    async metrics() {
+      if (!opened || closed || !container) {
+        throw new Error("Fixture is not running.");
+      }
+      const [record] = JSON.parse(await docker(["inspect", container]));
+      if (record.Id !== container || record.Config.Labels[label] !== run) {
+        throw new Error("Unverified fixture metrics identity.");
+      }
+      // cgroup v2 metrics are optional on hosts where they are not exposed.
+      async function measure(path) {
+        try {
+          return await docker(["exec", container, "cat", path]);
+        } catch {
+          return null;
+        }
+      }
+      const peak = await measure("/sys/fs/cgroup/memory.peak");
+      const current = await measure("/sys/fs/cgroup/memory.current");
+      const cpu = await measure("/sys/fs/cgroup/cpu.stat");
+      const number = (value) =>
+        value !== null && /^\d+$/.test(value) && Number.isSafeInteger(Number(value))
+          ? Number(value)
+          : null;
+      return {
+        memoryPeakBytes: number(peak),
+        memoryCurrentBytes: number(current),
+        cpuUsageMicroseconds: number(cpu?.match(/^usage_usec (\d+)$/m)?.[1] ?? null),
       };
     },
     async close() {

@@ -53,8 +53,10 @@ jobs:
       - name: Profile candidate core and local adapters
         timeout-minutes: 2
         run: |
+          node scripts/profile-startup.mjs
           node scripts/profile-core.mjs
           node scripts/profile-adapters.mjs
+          node bin/tenant-contracts.mjs run examples/contract.json --trusted-fixture examples/local-fixture.mjs --jobs 2 --json
       - name: Isolated Vitest compatibility experiment
         timeout-minutes: 5
         run: |

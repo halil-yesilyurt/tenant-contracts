@@ -20,6 +20,7 @@ let setupMs;
 let cleanupMs;
 let cleanup = false;
 let observations;
+let containerMetrics;
 try {
   const config = await fixture.open(new globalThis.AbortController().signal);
   setupMs = performance.now() - start;
@@ -37,6 +38,7 @@ try {
     observations = current;
     samples.push({ concurrency, postgresMs: pgMs, httpMs, totalMs: pgMs + httpMs });
   }
+  containerMetrics = await fixture.metrics();
 } finally {
   const started = performance.now();
   cleanup = await fixture.close();
@@ -74,9 +76,10 @@ process.stdout.write(
       samples,
       summary,
       processPeakRssKiB: process.resourceUsage().maxRSS,
+      containerMetrics,
       totalMs: performance.now() - start,
       scope:
-        "synthetic local fixture; process RSS excludes Docker; first execution per setting is not cold process startup",
+        "synthetic fixture; cgroup metrics include setup and all samples; process RSS excludes Docker",
     },
     null,
     2,
