@@ -361,13 +361,17 @@ export async function withFixture(mode, operation) {
           await docker(["rm", "-v", container]);
         }
       } finally {
-        const ids = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
-        if (ids) {
-          await docker(["rm", "-fv", ...ids.split("\n")]);
-        }
-        const remaining = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
-        if (remaining) {
-          throw new Error("Disposable fixture cleanup was not verified.");
+        try {
+          const ids = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
+          if (ids) {
+            await docker(["rm", "-fv", ...ids.split("\n")]);
+          }
+          const remaining = await docker(["ps", "-aq", "--filter", "label=" + label + "=" + run]);
+          if (remaining) {
+            throw new Error("Disposable fixture cleanup was not verified.");
+          }
+        } catch {
+          throw new Error("Disposable fixture recovery or cleanup verification failed.");
         }
       }
     }
