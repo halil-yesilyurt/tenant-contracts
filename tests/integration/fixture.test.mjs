@@ -86,6 +86,18 @@ test("secure fixture passes both layers and rejects privileged identity", async 
       assert.equal(item.status, "ERROR");
       assert.equal(item.reason, "identity-unverified");
     }
+    const wrongResource = validateContract([
+      {
+        ...contract.find((item) => item.id === "own-b"),
+        resource: "resource-a",
+      },
+    ]);
+    const wrongOwnership = await observeContract(fixture, wrongResource);
+    assert.equal(wrongOwnership.results.length, 2);
+    for (const item of wrongOwnership.results) {
+      assert.equal(item.status, "INCONCLUSIVE");
+      assert.equal(item.reason, "fixture-unverified");
+    }
     return observe(fixture, (message) => t.diagnostic(message));
   });
   assert.equal(results.length, 8);
@@ -337,3 +349,30 @@ test("a stopped HTTP listener cannot become an authorization denial", async () =
   const report = reportEvidence(contract, results);
   assert.ok(report.every((item) => item.statusDisagreement && !item.accessDisagreement));
 });
+
+for (const mode of ["http-unexpected-404", "http-server-error", "http-wrong-resource"]) {
+  test(mode + " cannot become valid isolation evidence", async () => {
+    const results = await withFixture(mode, observe);
+    assert.equal(results.length, 8);
+    const http = new Map(
+      results.filter((item) => item.layer === "http").map((item) => [item.caseId, item]),
+    );
+    for (const id of ["cross-a-b", "own-b"]) {
+      assert.equal(http.get(id).status, "ERROR");
+      assert.equal(http.get(id).reason, "adapter-error");
+    }
+    assert.equal(http.get("cross-b-a").status, "INCONCLUSIVE");
+    assert.equal(http.get("cross-b-a").reason, "positive-control-failed");
+    assert.equal(http.get("own-a").status, "PASS");
+    assert.ok(
+      results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
+    );
+    assert.equal(
+      summarizeRun(
+        results.map((item) => item.status),
+        "succeeded",
+      ).status,
+      "ERROR",
+    );
+  });
+}
