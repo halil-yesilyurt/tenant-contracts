@@ -48,7 +48,10 @@ function admin(container, query) {
 
 /** Self-contained synthetic example; never accepts external targets. */
 export function createFixture(mode = "secure") {
-  if (!["secure", "database-regression", "http-regression"].includes(mode)) {
+  if (![
+    "secure", "database-regression", "http-regression", "privileged-role",
+    "owner-role", "rls-disabled", "wrong-run", "http-authentication", "cleanup-failure",
+  ].includes(mode)) {
     throw new Error("Unsupported synthetic fixture mode.");
   }
   const run = randomUUID();
@@ -156,12 +159,22 @@ export function createFixture(mode = "secure") {
       ) {
         throw new Error("Independent fixture inventory did not match.");
       }
+      // Fault injection only inside this owned synthetic fixture.
+      const faults = {
+        "privileged-role": "ALTER ROLE actor_b BYPASSRLS;",
+        "owner-role": "ALTER TABLE public.documents OWNER TO actor_b;",
+        "rls-disabled": "ALTER TABLE public.documents DISABLE ROW LEVEL SECURITY;",
+        "wrong-run": "UPDATE public.fixture_marker SET run = 'wrong-run';",
+      };
+      if (Object.hasOwn(faults, mode)) {
+        await admin(container, faults[mode]);
+      }
       signal.throwIfAborted();
       server = createServer((request, response) => {
         const actor = actors.find(
           (item) => request.headers.authorization === "Bearer " + item.token,
         );
-        if (!actor) {
+        if (!actor || (mode === "http-authentication" && actor.id === "actor-b")) {
           response.writeHead(401).end();
           return;
         }

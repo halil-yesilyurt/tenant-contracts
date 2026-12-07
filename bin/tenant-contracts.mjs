@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Buffer } from "node:buffer";
 import { open } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { constants, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import process from "node:process";
@@ -45,7 +45,7 @@ const example = {
 };
 
 async function json(path) {
-  const handle = await open(path, "r");
+  const handle = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
   try {
     const stat = await handle.stat();
     if (!stat.isFile() || stat.size > 1024 * 1024) {

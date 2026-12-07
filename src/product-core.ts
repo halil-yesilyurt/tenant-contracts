@@ -79,7 +79,11 @@ export function array(input: unknown, max: number, code: ContractErrorCode): unk
 /** Validate and snapshot a read-only contract without performing target I/O. */
 export function defineContract(input: unknown): readonly ReadCase[] {
   try {
-    const entries = array(input, 256, "INVALID_CONTRACT").map((entry) => ({
+    const entries = array(input, 256, "INVALID_CONTRACT").map((entry) => {
+      if (Array.isArray(entry)) {
+        throw new ContractError("INVALID_CONTRACT");
+      }
+      return {
       id: own(entry, "id"),
       actor: own(entry, "actor"),
       actorTenant: own(entry, "actorTenant"),
@@ -87,7 +91,8 @@ export function defineContract(input: unknown): readonly ReadCase[] {
       resourceTenant: own(entry, "resourceTenant"),
       action: own(entry, "action"),
       expected: own(entry, "expected"),
-    }));
+      };
+    });
     const contract = validateContract(entries);
     const pairs = new Set<string>();
     for (const item of contract) {
@@ -155,6 +160,9 @@ export function evaluateContract(
   try {
     const entries = array(observations, contract.length * 2, "INVALID_MATRIX");
     for (const entry of entries) {
+      if (Array.isArray(entry)) {
+        throw new ContractError("INVALID_MATRIX");
+      }
       const id = own(entry, "caseId");
       const layer = own(entry, "layer");
       if (typeof id !== "string" || !ids.has(id) || (layer !== "postgres" && layer !== "http")) {

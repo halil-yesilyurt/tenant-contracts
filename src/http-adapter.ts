@@ -257,18 +257,27 @@ async function observe(
 }
 
 /** Collect HTTP facts only; the caller owns fixture setup and verified teardown. */
-export async function collectHttpObservations(
-  input: readonly ReadCase[],
+export function prepareHttpCollector(
+  cases: readonly ReadCase[],
   config: HttpAdapterConfig,
-  options: ExecutionOptions = {},
-): Promise<readonly Observation[]> {
-  const cases = defineContract(input);
-  executionOptions(options);
+): (options: ExecutionOptions) => Promise<readonly Observation[]> {
   let prepared: Prepared;
   try {
     prepared = prepare(config, cases);
   } catch {
     return invalid();
   }
-  return collectBounded(cases, "http", options, (item, signal) => observe(prepared, item, signal));
+  return (options) =>
+    collectBounded(cases, "http", options, (item, signal) => observe(prepared, item, signal));
+}
+
+export async function collectHttpObservations(
+  input: readonly ReadCase[],
+  config: HttpAdapterConfig,
+  options: ExecutionOptions = {},
+): Promise<readonly Observation[]> {
+  const cases = defineContract(input);
+  const { concurrency, signal } = executionOptions(options);
+  const snapshot = signal ? { concurrency, signal } : { concurrency };
+  return prepareHttpCollector(cases, config)(snapshot);
 }
