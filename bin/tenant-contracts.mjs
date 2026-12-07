@@ -57,7 +57,9 @@ async function json(path) {
     if (offset === buffer.length) {
       throw new Error("Invalid input file.");
     }
-    return JSON.parse(new globalThis.TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, offset)));
+    return JSON.parse(
+      new globalThis.TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, offset)),
+    );
   } finally {
     await handle.close();
   }
@@ -72,13 +74,27 @@ function report(result, machine) {
     output(result);
   } else {
     process.stdout.write(
-      result.summary.status + " | coverage " + result.coverage.declaredPairs + "/" +
-      result.coverage.possiblePairs + " | cleanup " + result.summary.cleanup + "\n",
+      result.summary.status +
+        " | coverage " +
+        result.coverage.declaredPairs +
+        "/" +
+        result.coverage.possiblePairs +
+        " | cleanup " +
+        result.summary.cleanup +
+        "\n",
     );
     for (const item of result.cases) {
       process.stdout.write(
-        item.caseId + " postgres=" + item.postgres.status + " (" + item.postgres.reason +
-        ") http=" + item.http.status + " (" + item.http.reason + ")\n",
+        item.caseId +
+          " postgres=" +
+          item.postgres.status +
+          " (" +
+          item.postgres.reason +
+          ") http=" +
+          item.http.status +
+          " (" +
+          item.http.reason +
+          ")\n",
       );
     }
   }
@@ -91,7 +107,9 @@ async function main(args) {
     return 0;
   }
   if (args.length === 1 && args[0] === "--version") {
-    const { version } = JSON.parse(readFileSync(new globalThis.URL("../package.json", import.meta.url), "utf8"));
+    const { version } = JSON.parse(
+      readFileSync(new globalThis.URL("../package.json", import.meta.url), "utf8"),
+    );
     process.stdout.write(version + "\n");
     return 0;
   }
@@ -104,10 +122,16 @@ async function main(args) {
     output(coverage);
     return 0;
   }
-  if (args[0] === "evaluate" && (args.length === 3 || (args.length === 4 && args[3] === "--json"))) {
+  if (
+    args[0] === "evaluate" &&
+    (args.length === 3 || (args.length === 4 && args[3] === "--json"))
+  ) {
     const declaration = await json(args[1]);
     const evidence = await json(args[2]);
-    return report(evaluateDeclaration(declaration, evidence.observations, evidence.cleanup), args.length === 4);
+    return report(
+      evaluateDeclaration(declaration, evidence.observations, evidence.cleanup),
+      args.length === 4,
+    );
   }
   if (
     args[0] === "run" &&
@@ -124,7 +148,10 @@ async function main(args) {
     try {
       const module = await import(pathToFileURL(resolve(args[3])).href);
       const provider = await module.createFixture();
-      return report(await runDeclaration(declaration, provider, { signal: controller.signal }), args.length === 5);
+      return report(
+        await runDeclaration(declaration, provider, { signal: controller.signal }),
+        args.length === 5,
+      );
     } finally {
       process.off("SIGINT", cancel);
       process.off("SIGTERM", cancel);

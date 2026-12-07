@@ -1,8 +1,5 @@
 {
-  "tenants": [
-    "a",
-    "b"
-  ],
+  "tenants": ["a", "b"],
   "actors": [
     {
       "id": "actor-a",

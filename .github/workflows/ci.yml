@@ -50,6 +50,11 @@ jobs:
           fi
           /usr/bin/time -f 'integration-suite elapsed_s=%e' npm run test:integration
         timeout-minutes: 5
+      - name: Profile candidate core and local adapters
+        timeout-minutes: 2
+        run: |
+          node scripts/profile-core.mjs
+          node scripts/profile-adapters.mjs
       - name: Isolated Vitest compatibility experiment
         timeout-minutes: 5
         run: |

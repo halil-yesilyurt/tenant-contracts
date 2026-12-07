@@ -1,10 +1,17 @@
 import { performance } from "node:perf_hooks";
 import process from "node:process";
 import { readFile } from "node:fs/promises";
-import { compileContract, collectHttpObservations, collectPostgresObservations, evaluateContract } from "../dist/index.js";
+import {
+  compileContract,
+  collectHttpObservations,
+  collectPostgresObservations,
+  evaluateContract,
+} from "../dist/index.js";
 import { createFixture } from "../examples/local-fixture.mjs";
 
-const declaration = JSON.parse(await readFile(new globalThis.URL("../examples/contract.json", import.meta.url), "utf8"));
+const declaration = JSON.parse(
+  await readFile(new globalThis.URL("../examples/contract.json", import.meta.url), "utf8"),
+);
 const cases = compileContract(declaration).cases;
 const start = performance.now();
 const fixture = createFixture();
@@ -35,24 +42,43 @@ try {
   cleanup = await fixture.close();
   cleanupMs = performance.now() - started;
 }
-if (!observations || evaluateContract(cases, observations, cleanup ? "succeeded" : "failed").summary.status !== "PASS") {
+if (
+  !observations ||
+  evaluateContract(cases, observations, cleanup ? "succeeded" : "failed").summary.status !== "PASS"
+) {
   throw new Error("Profile fixture did not pass.");
 }
 const summary = [1, 2].map((concurrency) => {
   const selected = samples.filter((item) => item.concurrency === concurrency);
-  const warm = selected.slice(1).map((item) => item.totalMs).sort((a, b) => a - b);
-  return { concurrency, firstMs: selected[0].totalMs, warmMedianMs: warm[1], warmMinMs: warm[0], warmMaxMs: warm[2] };
+  const warm = selected
+    .slice(1)
+    .map((item) => item.totalMs)
+    .sort((a, b) => a - b);
+  return {
+    concurrency,
+    firstMs: selected[0].totalMs,
+    warmMedianMs: warm[1],
+    warmMinMs: warm[0],
+    warmMaxMs: warm[2],
+  };
 });
-process.stdout.write(JSON.stringify({
-  node: process.version,
-  platform: process.platform,
-  arch: process.arch,
-  cases: cases.length,
-  setupMs,
-  cleanupMs,
-  samples,
-  summary,
-  processPeakRssKiB: process.resourceUsage().maxRSS,
-  totalMs: performance.now() - start,
-  scope: "synthetic local fixture; process RSS excludes Docker; first execution per setting is not cold process startup",
-}, null, 2) + "\n");
+process.stdout.write(
+  JSON.stringify(
+    {
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      cases: cases.length,
+      setupMs,
+      cleanupMs,
+      samples,
+      summary,
+      processPeakRssKiB: process.resourceUsage().maxRSS,
+      totalMs: performance.now() - start,
+      scope:
+        "synthetic local fixture; process RSS excludes Docker; first execution per setting is not cold process startup",
+    },
+    null,
+    2,
+  ) + "\n",
+);

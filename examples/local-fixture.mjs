@@ -123,7 +123,8 @@ export function createFixture(mode = "secure") {
         }
       }
       signal.throwIfAborted();
-      const predicate = mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
+      const predicate =
+        mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
       await admin(
         container,
         `
@@ -140,7 +141,10 @@ export function createFixture(mode = "secure") {
         `,
       );
       const resources = JSON.parse(
-        await admin(container, "SELECT json_agg(json_build_object('id', id, 'tenant', tenant) ORDER BY id) FROM public.documents;"),
+        await admin(
+          container,
+          "SELECT json_agg(json_build_object('id', id, 'tenant', tenant) ORDER BY id) FROM public.documents;",
+        ),
       );
       if (
         !Array.isArray(resources) ||
@@ -154,7 +158,9 @@ export function createFixture(mode = "secure") {
       }
       signal.throwIfAborted();
       server = createServer((request, response) => {
-        const actor = actors.find((item) => request.headers.authorization === "Bearer " + item.token);
+        const actor = actors.find(
+          (item) => request.headers.authorization === "Bearer " + item.token,
+        );
         if (!actor) {
           response.writeHead(401).end();
           return;
@@ -219,7 +225,13 @@ export function createFixture(mode = "secure") {
           });
         }
       } finally {
-        const remaining = await docker(["ps", "-aq", "--no-trunc", "--filter", "label=" + label + "=" + run]);
+        const remaining = await docker([
+          "ps",
+          "-aq",
+          "--no-trunc",
+          "--filter",
+          "label=" + label + "=" + run,
+        ]);
         for (const id of remaining ? remaining.split("\n") : []) {
           if (!/^[a-f0-9]{64}$/.test(id)) {
             throw new Error("Invalid disposable cleanup identity.");
