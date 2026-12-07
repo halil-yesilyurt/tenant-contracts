@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tenant Contracts report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "cases",
+    "coverage",
+    "summary"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "actor",
+          "actorTenant",
+          "role",
+          "resource",
+          "resourceTenant",
+          "expected",
+          "postgres",
+          "http",
+          "statusDisagreement",
+          "accessDisagreement"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "actorTenant": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "resource": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "resourceTenant": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "expected": {
+            "enum": [
+              "allow",
+              "deny"
+            ]
+          },
+          "postgres": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caseId",
+              "layer",
+              "expected",
+              "observed",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "caseId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+              },
+              "layer": {
+                "const": "postgres"
+              },
+              "expected": {
+                "enum": [
+                  "allow",
+                  "deny"
+                ]
+              },
+              "observed": {
+                "enum": [
+                  "allow",
+                  "deny",
+                  null
+                ]
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "INCONCLUSIVE",
+                  "ERROR"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "expectation-matched",
+                  "expectation-violated",
+                  "identity-unverified",
+                  "fixture-unverified",
+                  "positive-control-failed",
+                  "adapter-error",
+                  "unsupported-observation",
+                  "invalid-evidence"
+                ]
+              }
+            }
+          },
+          "http": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caseId",
+              "layer",
+              "expected",
+              "observed",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "caseId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+              },
+              "layer": {
+                "const": "http"
+              },
+              "expected": {
+                "enum": [
+                  "allow",
+                  "deny"
+                ]
+              },
+              "observed": {
+                "enum": [
+                  "allow",
+                  "deny",
+                  null
+                ]
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "INCONCLUSIVE",
+                  "ERROR"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "expectation-matched",
+                  "expectation-violated",
+                  "identity-unverified",
+                  "fixture-unverified",
+                  "positive-control-failed",
+                  "adapter-error",
+                  "unsupported-observation",
+                  "invalid-evidence"
+                ]
+              }
+            }
+          },
+          "statusDisagreement": {
+            "type": "boolean"
+          },
+          "accessDisagreement": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "possiblePairs",
+        "declaredPairs",
+        "complete",
+        "gaps"
+      ],
+      "properties": {
+        "possiblePairs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "declaredPairs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "gaps": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "actor",
+              "resource"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+              },
+              "resource": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "counts",
+        "cleanup"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE",
+            "ERROR"
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE",
+            "ERROR"
+          ],
+          "properties": {
+            "PASS": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            "FAIL": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            "INCONCLUSIVE": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            "ERROR": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            }
+          }
+        },
+        "cleanup": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "not-verified"
+          ]
+        }
+      }
+    }
+  }
+}

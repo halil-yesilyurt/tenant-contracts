@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import process from "node:process";
 import {
   compileContract,
+  ContractError,
   evaluateDeclaration,
   exitCode,
   formatReport,
@@ -149,7 +150,14 @@ async function main(args) {
 
 try {
   process.exitCode = await main(process.argv.slice(2));
-} catch {
-  process.stderr.write("Invalid command, input or trusted fixture module. See --help.\n");
+} catch (error) {
+  if (error instanceof ContractError) {
+    // Only library-owned fixed codes, never error.message from arbitrary code.
+    const codes = ["INVALID_CONTRACT", "INVALID_DECLARATION", "INVALID_MATRIX", "INVALID_CLEANUP"];
+    const code = codes.includes(error.code) ? error.code : "INVALID_INPUT";
+    process.stderr.write(code + ": input or evidence could not be validated.\n");
+  } else {
+    process.stderr.write("Invalid command, input or trusted fixture module. See --help.\n");
+  }
   process.exitCode = 4;
 }

@@ -27,3 +27,14 @@ test("M3 actual Docker cleanup command failure cannot pass, even after recovery"
   assert.equal(result.summary.cleanup, "failed");
   assert.equal(result.summary.counts.PASS, 8);
 });
+
+test("M3 actual missing fixture is inconclusive rather than denial", async () => {
+  const result = await runDeclaration(declaration, createFixture("missing-resource"));
+  assert.equal(result.summary.status, "INCONCLUSIVE");
+  assert.equal(result.summary.cleanup, "succeeded");
+  const cross = result.cases.find((item) => item.caseId === "cross-a-b");
+  assert.equal(cross.postgres.reason, "fixture-unverified");
+  assert.equal(cross.http.reason, "fixture-unverified");
+  assert.equal(cross.postgres.observed, null);
+  assert.equal(cross.http.observed, null);
+});
