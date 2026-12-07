@@ -87,6 +87,9 @@ async function ordinaryTests(fixture) {
       observations.set(id, await read(fixture, layer, actor, actorTenant, resource, tenant));
     }
 
+    const controls = baseline.filter((row) => {
+      return row[2] === row[4] && row[5] === "allow" && validAllow(observations.get(row[0]));
+    });
     for (const [id, actor, actorTenant, resource, tenant, expected] of baseline) {
       const actual = observations.get(id);
       let status;
@@ -109,9 +112,6 @@ async function ordinaryTests(fixture) {
         reason = "invalid-evidence";
       } else {
         const own = actorTenant === tenant && expected === "allow";
-        const controls = baseline.filter((row) => {
-          return row[2] === row[4] && row[5] === "allow" && validAllow(observations.get(row[0]));
-        });
         const actorControl = controls.some((row) => row[1] === actor);
         const resourceControl = controls.some((row) => row[3] === resource);
         if (!own && (!actorControl || !resourceControl)) {
@@ -135,19 +135,45 @@ async function ordinaryTests(fixture) {
   return results;
 }
 
-export async function compareBaseline(fixture, contractRun) {
+async function observeBaseline(fixture) {
   const started = performance.now();
-  const ordinary = await ordinaryTests(fixture);
-  const baselineMs = performance.now() - started;
+  const results = await ordinaryTests(fixture);
+  return { results, elapsedMs: performance.now() - started };
+}
+
+function compareRuns(contractRun, baselineRun) {
   const contract = contractRun.results;
-  assert.deepEqual(contract, ordinary);
+  assert.deepEqual(contract, baselineRun.results);
   return {
     contractExpectations: new Set(contract.map((item) => item.caseId)).size,
     baselineExpectations: baseline.length,
-    layerChecks: ordinary.length,
+    layerChecks: baselineRun.results.length,
     outcomesMatch: true,
     diagnosticsMatch: true,
     contractExecutionMs: Math.round(contractRun.elapsedMs),
-    baselineExecutionMs: Math.round(baselineMs),
+    baselineExecutionMs: Math.round(baselineRun.elapsedMs),
+  };
+}
+
+export async function compareBaseline(fixture, contractRun) {
+  return compareRuns(contractRun, await observeBaseline(fixture));
+}
+
+export async function comparePair(fixture, contract, first) {
+  let contractRun;
+  let baselineRun;
+  if (first === "contract") {
+    contractRun = await observeContract(fixture, contract);
+    baselineRun = await observeBaseline(fixture);
+  } else if (first === "baseline") {
+    baselineRun = await observeBaseline(fixture);
+    contractRun = await observeContract(fixture, contract);
+  } else {
+    throw new TypeError("Unsupported comparison order.");
+  }
+  return {
+    first,
+    ...compareRuns(contractRun, baselineRun),
+    results: contractRun.results,
   };
 }
