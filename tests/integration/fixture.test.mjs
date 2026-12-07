@@ -54,6 +54,7 @@ async function observe(fixture, diagnostic = () => {}) {
 test("secure fixture passes both layers and rejects privileged identity", async (t) => {
   const results = await withFixture("secure", async (fixture) => {
     t.diagnostic("PostgreSQL image ID: " + fixture.imageId);
+    t.diagnostic("PostgreSQL registry digest: " + fixture.imageDigest);
     assert.equal((await fixture.checkPrivilegedIdentity()).identityVerified, false);
     return observe(fixture, (message) => t.diagnostic(message));
   });
@@ -150,4 +151,18 @@ test("operation failure propagates after verified fixture teardown", async () =>
     }),
     /^Error: Synthetic operation failure\.$/,
   );
+});
+
+test("a real Docker cleanup command failure rejects an otherwise passing run", async () => {
+  let operationCompleted = false;
+  await assert.rejects(
+    withFixture("cleanup-failure", async (fixture) => {
+      const results = await observe(fixture);
+      assert.equal(results.length, 8);
+      assert.ok(results.every((item) => item.status === "PASS"));
+      operationCompleted = true;
+    }),
+    /^Error: Docker fixture command failed: rm$/,
+  );
+  assert.equal(operationCompleted, true);
 });
