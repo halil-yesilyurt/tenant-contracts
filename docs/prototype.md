@@ -21,7 +21,7 @@ A database denial may appear as zero visible matching rows or a documented autho
 5. Classify results; retain case ID, layer, expected and observed category, and a sanitized reason.
 6. Tear down the fixture even on failure. Cleanup failure blocks a successful run.
 
-Each layer returns one of PASS (valid evidence matches expectation), FAIL (valid evidence contradicts expectation), INCONCLUSIVE (missing/unsupported evidence), or ERROR (invalid configuration, runtime or cleanup failure). Overall success requires all required cases and layers to PASS and cleanup to succeed. Cross-layer disagreement is reported, not silently reconciled. The prototype must distinguish a normal denial from an unavailable target.
+Each layer returns one of PASS (valid evidence matches expectation), FAIL (valid evidence contradicts expectation), INCONCLUSIVE (missing/unsupported evidence), or ERROR (invalid configuration, runtime or cleanup failure). Overall success requires all required cases and layers to PASS and cleanup to succeed. The internal evidence report pairs exactly one classified result per case and layer in sorted case-ID order. Missing, duplicate or unexpected entries are rejected. Status disagreement and conflicting verified access observations are distinct flags: missing access evidence is not a proven access conflict. The report projects only classified fields, excludes timing and raw adapter output, and does not by itself certify successful cleanup. Cross-layer disagreement is reported, not silently reconciled. The prototype must distinguish a normal denial from an unavailable target.
 
 ## Verification matrix
 
