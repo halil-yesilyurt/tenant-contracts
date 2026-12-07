@@ -474,3 +474,6 @@ export async function withFixture(mode, operation) {
     }
   }
 }
+
+// Shared test-only Docker primitives; not a supported adapter or external target API.
+export { docker, waitForDatabase, verifyContainer, image, label };
