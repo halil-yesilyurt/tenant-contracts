@@ -101,7 +101,7 @@ async function seed(container, run, mode) {
     CREATE TABLE fixture_marker (run text PRIMARY KEY);
     INSERT INTO fixture_marker VALUES ('${run}');
     CREATE TABLE documents (id text PRIMARY KEY, tenant text NOT NULL);
-    INSERT INTO documents VALUES (${rows});
+    INSERT INTO documents VALUES ${rows};
     ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
     ALTER TABLE documents FORCE ROW LEVEL SECURITY;
     CREATE POLICY tenant_read ON documents FOR SELECT TO actor_a, actor_b USING (${predicate});
@@ -298,12 +298,18 @@ export async function withFixture(mode, operation) {
         "SELECT json_agg(json_build_object('id', id, 'tenant', tenant) ORDER BY id) FROM documents;",
       ),
     );
-    const ownersMatch = seeded.every((row) => resources.get(row.id) === row.tenant);
-    const expectedSize = mode === "missing-resource" ? 1 : resources.size;
-    if (seeded.length !== expectedSize || !ownersMatch) {
-      throw new Error("Fixture ownership was not established.");
+    const expectedResources = new Map(resources);
+    if (mode === "missing-resource") {
+      expectedResources.delete("resource-b");
     }
     const verifiedResources = new Map(seeded.map((row) => [row.id, row.tenant]));
+    if (
+      seeded.length !== expectedResources.size ||
+      verifiedResources.size !== expectedResources.size ||
+      [...expectedResources].some(([id, tenant]) => verifiedResources.get(id) !== tenant)
+    ) {
+      throw new Error("Fixture ownership was not established.");
+    }
     http = await openHttp(container, run, mode);
     return await operation({
       imageId,
