@@ -24,10 +24,17 @@ const contract = validateContract(
 
 describe("isolated Vitest consumer experiment", () => {
   it("verifies both layers and equivalent ordinary diagnostics", async () => {
-    const pair = await withFixture("secure", (fixture) => comparePair(fixture, contract, "contract"));
+    const pair = await withFixture("secure", (fixture) =>
+      comparePair(fixture, contract, "contract"),
+    );
     expect(pair.diagnosticsMatch).toBe(true);
     expect(pair.results).toHaveLength(8);
-    expect(summarizeRun(pair.results.map((item) => item.status), "succeeded").status).toBe("PASS");
+    expect(
+      summarizeRun(
+        pair.results.map((item) => item.status),
+        "succeeded",
+      ).status,
+    ).toBe("PASS");
   }, 150000);
 
   it("retains database-only regression evidence", async () => {
@@ -35,9 +42,14 @@ describe("isolated Vitest consumer experiment", () => {
       return comparePair(fixture, contract, "baseline");
     });
     expect(pair.diagnosticsMatch).toBe(true);
-    expect(summarizeRun(pair.results.map((item) => item.status), "succeeded").status).toBe("FAIL");
-    expect(reportEvidence(contract, pair.results).filter((item) => item.accessDisagreement)).toHaveLength(
-      2,
-    );
+    expect(
+      summarizeRun(
+        pair.results.map((item) => item.status),
+        "succeeded",
+      ).status,
+    ).toBe("FAIL");
+    expect(
+      reportEvidence(contract, pair.results).filter((item) => item.accessDisagreement),
+    ).toHaveLength(2);
   }, 150000);
 });
