@@ -11,12 +11,14 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src tests",
-    "format": "prettier --write src tests package.json tsconfig.json eslint.config.mjs .prettierrc.json",
-    "format:check": "prettier --check src tests package.json tsconfig.json eslint.config.mjs .prettierrc.json",
+    "lint": "eslint src tests bin scripts examples",
+    "format": "prettier --write src tests bin scripts examples package.json tsconfig.json eslint.config.mjs .prettierrc.json",
+    "format:check": "prettier --check src tests bin scripts examples package.json tsconfig.json eslint.config.mjs .prettierrc.json",
     "test": "npm run build && node --test tests/*.test.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "test:integration": "npm run build && node --test tests/integration/*.test.mjs"
+    "test:integration": "npm run build && node --test tests/integration/*.test.mjs",
+    "cli": "node bin/tenant-contracts.mjs",
+    "profile": "npm run build && node scripts/profile-adapters.mjs"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "8.74.0",

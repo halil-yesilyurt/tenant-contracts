@@ -1,0 +1,51 @@
+{
+  "tenants": ["a", "b"],
+  "actors": [
+    {
+      "id": "actor-a",
+      "tenant": "a",
+      "role": "member"
+    },
+    {
+      "id": "actor-b",
+      "tenant": "b",
+      "role": "member"
+    }
+  ],
+  "resources": [
+    {
+      "id": "resource-a",
+      "tenant": "a"
+    },
+    {
+      "id": "resource-b",
+      "tenant": "b"
+    }
+  ],
+  "expectations": [
+    {
+      "id": "own-a",
+      "actor": "actor-a",
+      "resource": "resource-a",
+      "expected": "allow"
+    },
+    {
+      "id": "own-b",
+      "actor": "actor-b",
+      "resource": "resource-b",
+      "expected": "allow"
+    },
+    {
+      "id": "cross-a-b",
+      "actor": "actor-a",
+      "resource": "resource-b",
+      "expected": "deny"
+    },
+    {
+      "id": "cross-b-a",
+      "actor": "actor-b",
+      "resource": "resource-a",
+      "expected": "deny"
+    }
+  ]
+}

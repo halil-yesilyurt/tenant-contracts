@@ -1,6 +1,6 @@
 # Candidate core API (M3-01)
 
-Private, pre-release, no stable API or target adapter yet. See [ADR 0002](adr/0002-owner-authorized-product-core.md).
+Private, pre-release, no stable API. The candidate core remains I/O-free; see [local adapter and CLI workflow](m3-adapters-cli.md) for the separate live runner. See [ADR 0002](adr/0002-owner-authorized-product-core.md).
 
 After npm run build, use the candidate dist/index.js entry point. defineContract accepts unknown input and returns an immutable sorted read-case snapshot. Every actor and resource must have an explicit own-tenant allow case. Each actor/resource pair occurs once; identifiers are limited to 64 ASCII alphanumeric, underscore or hyphen characters with an alphanumeric first character. Contracts contain 1–256 cases. No implicit permissions or coverage claim.
 
