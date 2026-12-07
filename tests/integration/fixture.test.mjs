@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateContract } from "../../dist/contract.js";
+import { classifyEvidence, validateContract } from "../../dist/contract.js";
 import { summarizeRun } from "../../dist/run-summary.js";
 import { withFixture } from "./fixture.mjs";
 import { compareBaseline, observeContract } from "./comparison.mjs";
@@ -55,7 +55,29 @@ test("secure fixture passes both layers and rejects privileged identity", async 
   const results = await withFixture("secure", async (fixture) => {
     t.diagnostic("PostgreSQL image ID: " + fixture.imageId);
     t.diagnostic("PostgreSQL registry digest: " + fixture.imageDigest);
-    assert.equal((await fixture.checkPrivilegedIdentity()).identityVerified, false);
+    const privileged = await fixture.checkPrivilegedIdentity();
+    assert.equal(privileged.identityVerified, false);
+    const privilegedResult = classifyEvidence(contract[0], "postgres", {
+      kind: "observed",
+      ...privileged,
+      fixtureVerified: true,
+      positiveControlPassed: true,
+    });
+    assert.equal(privilegedResult.status, "ERROR");
+    assert.equal(privilegedResult.reason, "identity-unverified");
+
+    const mismatched = validateContract([
+      {
+        ...contract.find((item) => item.id === "own-b"),
+        actor: "actor-a",
+      },
+    ]);
+    const wrongMapping = await observeContract(fixture, mismatched);
+    assert.equal(wrongMapping.results.length, 2);
+    for (const item of wrongMapping.results) {
+      assert.equal(item.status, "ERROR");
+      assert.equal(item.reason, "identity-unverified");
+    }
     return observe(fixture, (message) => t.diagnostic(message));
   });
   assert.equal(results.length, 8);
@@ -165,4 +187,56 @@ test("a real Docker cleanup command failure rejects an otherwise passing run", a
     /^Error: Docker fixture command failed: rm$/,
   );
   assert.equal(operationCompleted, true);
+});
+
+for (const mode of ["http-authentication-regression", "http-identity-regression"]) {
+  test(mode + " cannot become an authorization denial", async () => {
+    const results = await withFixture(mode, observe);
+    assert.equal(results.length, 8);
+    const http = new Map(
+      results.filter((item) => item.layer === "http").map((item) => [item.caseId, item]),
+    );
+    for (const id of ["cross-b-a", "own-b"]) {
+      assert.equal(http.get(id).status, "ERROR");
+      assert.equal(http.get(id).reason, "identity-unverified");
+    }
+    assert.equal(http.get("cross-a-b").status, "INCONCLUSIVE");
+    assert.equal(http.get("cross-a-b").reason, "positive-control-failed");
+    assert.equal(http.get("own-a").status, "PASS");
+    assert.ok(
+      results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
+    );
+    assert.equal(
+      summarizeRun(
+        results.map((item) => item.status),
+        "succeeded",
+      ).status,
+      "ERROR",
+    );
+  });
+}
+
+test("a loopback connection reset is an error rather than a denial", async () => {
+  const results = await withFixture("http-connection-reset", observe);
+  assert.equal(results.length, 8);
+  const http = new Map(
+    results.filter((item) => item.layer === "http").map((item) => [item.caseId, item]),
+  );
+  for (const id of ["cross-a-b", "own-b"]) {
+    assert.equal(http.get(id).status, "ERROR");
+    assert.equal(http.get(id).reason, "adapter-error");
+  }
+  assert.equal(http.get("cross-b-a").status, "INCONCLUSIVE");
+  assert.equal(http.get("cross-b-a").reason, "positive-control-failed");
+  assert.equal(http.get("own-a").status, "PASS");
+  assert.ok(
+    results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
+  );
+  assert.equal(
+    summarizeRun(
+      results.map((item) => item.status),
+      "succeeded",
+    ).status,
+    "ERROR",
+  );
 });

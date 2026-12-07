@@ -13,8 +13,11 @@ const baseline = [
   ["own-b", "actor-b", "b", "resource-b", "b", "allow"],
 ];
 
-async function read(fixture, layer, actor, resource, tenant) {
-  if (!fixture.fixtureVerified(resource, tenant)) {
+async function read(fixture, layer, actor, actorTenant, resource, resourceTenant) {
+  if (!fixture.actorVerified(actor, actorTenant)) {
+    return { kind: "observed", identityVerified: false, access: null, fixtureVerified: false };
+  }
+  if (!fixture.fixtureVerified(resource, resourceTenant)) {
     return { kind: "missing-fixture" };
   }
   try {
@@ -44,7 +47,14 @@ export async function observeContract(fixture, contract) {
     for (const item of contract) {
       observations.set(
         item.id,
-        await read(fixture, layer, item.actor, item.resource, item.resourceTenant),
+        await read(
+          fixture,
+          layer,
+          item.actor,
+          item.actorTenant,
+          item.resource,
+          item.resourceTenant,
+        ),
       );
     }
 
@@ -73,8 +83,8 @@ async function ordinaryTests(fixture) {
   const results = [];
   for (const layer of layers) {
     const observations = new Map();
-    for (const [id, actor, , resource, tenant] of baseline) {
-      observations.set(id, await read(fixture, layer, actor, resource, tenant));
+    for (const [id, actor, actorTenant, resource, tenant] of baseline) {
+      observations.set(id, await read(fixture, layer, actor, actorTenant, resource, tenant));
     }
 
     for (const [id, actor, actorTenant, resource, tenant, expected] of baseline) {

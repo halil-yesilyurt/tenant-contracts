@@ -185,11 +185,15 @@ async function openHttp(container, run, mode) {
     const actor = [...credentials].find(([, token]) => {
       return request.headers.authorization === "Bearer " + token;
     })?.[0];
-    if (!actor) {
+    if (!actor || (mode === "http-authentication-regression" && actor === "actor-b")) {
       response.writeHead(401).end();
       return;
     }
-    response.setHeader("x-fixture-actor", actor);
+    const observedActor =
+      mode === "http-identity-regression" && actor === "actor-b" && request.url !== "/identity"
+        ? "actor-a"
+        : actor;
+    response.setHeader("x-fixture-actor", observedActor);
     response.setHeader("x-fixture-run", run);
     if (request.method === "GET" && request.url === "/identity") {
       response.writeHead(200).end();
@@ -201,6 +205,10 @@ async function openHttp(container, run, mode) {
       return;
     }
     if (mode === "http-timeout" && resource === "resource-b") {
+      return;
+    }
+    if (mode === "http-connection-reset" && resource === "resource-b") {
+      request.socket.destroy();
       return;
     }
     try {
@@ -281,6 +289,9 @@ export async function withFixture(mode, operation) {
     "missing-resource",
     "http-timeout",
     "cleanup-failure",
+    "http-authentication-regression",
+    "http-identity-regression",
+    "http-connection-reset",
   ];
   if (!modes.includes(mode)) {
     throw new Error("Unsupported fixture mode.");
@@ -349,6 +360,7 @@ export async function withFixture(mode, operation) {
         return readDatabase(container, run, "actor_" + actors.get(actor), resource);
       },
       http: (actor, resource) => http.read(actor, resource),
+      actorVerified: (actor, tenant) => actors.get(actor) === tenant,
       fixtureVerified: (resource, tenant) => verifiedResources.get(resource) === tenant,
       checkPrivilegedIdentity: () => readDatabase(container, run, "postgres", "resource-a"),
     });
