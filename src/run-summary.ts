@@ -11,10 +11,7 @@ export interface RunSummary {
  * Aggregate already classified observations. This does not validate an adapter's
  * evidence, identity or fixtures; those are separate responsibilities.
  */
-export function summarizeRun(
-  results: readonly CaseStatus[],
-  cleanup: CleanupStatus,
-): RunSummary {
+export function summarizeRun(results: readonly CaseStatus[], cleanup: CleanupStatus): RunSummary {
   const counts: Record<CaseStatus, number> = {
     PASS: 0,
     FAIL: 0,
