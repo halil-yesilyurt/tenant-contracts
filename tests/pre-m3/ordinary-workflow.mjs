@@ -66,7 +66,9 @@ export function executeOrdinary(fixture, cases) {
   verifyInput(fixture, cases);
   const results = layers.flatMap((layer) => {
     const observed = observations(fixture, cases, layer);
-    return cases.map((item) => ordinaryClassify(item, layer, observed.get(item.id), controlPassed(cases, observed, item)));
+    return cases.map((item) =>
+      ordinaryClassify(item, layer, observed.get(item.id), controlPassed(cases, observed, item)),
+    );
   });
   const report = ordinaryReport(cases, results);
   const statuses = results.map((item) => item.status);
