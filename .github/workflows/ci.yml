@@ -65,3 +65,17 @@ jobs:
           ./node_modules/.bin/vitest --version
           ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
           ./node_modules/.bin/vitest run tests/experiments/producer-interop.test.mjs --environment node --maxWorkers 1
+      - name: Isolated pgrls-test and Playwright compatibility experiment
+        timeout-minutes: 5
+        run: |
+          set -eu
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$temp_dir"' EXIT
+          cp -R dist tests "$temp_dir/"
+          cp experiments/remaining-producers/package.json experiments/remaining-producers/package-lock.json "$temp_dir/"
+          cd "$temp_dir"
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          sha256sum package-lock.json
+          npm ls --all
+          node --test tests/experiments/remaining-producers.test.mjs
