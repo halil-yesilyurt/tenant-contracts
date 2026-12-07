@@ -410,4 +410,3 @@ export async function withFixture(mode, operation) {
     }
   }
 }
-
