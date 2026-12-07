@@ -13,6 +13,14 @@ export interface ReadCase {
   readonly expected: Access;
 }
 
+function isPositive(item: ReadCase): boolean {
+  return item.expected === "allow" && item.actorTenant === item.resourceTenant;
+}
+
+function isAccess(value: unknown): value is Access {
+  return value === "allow" || value === "deny";
+}
+
 const fields = ["id", "actor", "actorTenant", "resource", "resourceTenant"] as const;
 
 function isIdentifier(value: unknown): value is string {
@@ -71,13 +79,13 @@ export function validateContract(input: unknown): readonly ReadCase[] {
 
   // An own-tenant positive case must exist for every actor and resource.
   // The adapters must independently verify that these controls actually pass.
-  const positives = cases.filter(
-    (item) => item.expected === "allow" && item.actorTenant === item.resourceTenant,
-  );
+  const positives = cases.filter(isPositive);
   const positiveActors = new Set(positives.map((item) => item.actor));
   const positiveResources = new Set(positives.map((item) => item.resource));
-  if (cases.some((item) => !positiveActors.has(item.actor) || !positiveResources.has(item.resource))) {
-    throw new TypeError("Missing own-tenant positive control.");
+  for (const item of cases) {
+    if (!positiveActors.has(item.actor) || !positiveResources.has(item.resource)) {
+      throw new TypeError("Missing own-tenant positive control.");
+    }
   }
 
   return Object.freeze(cases.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
@@ -128,10 +136,7 @@ export function classifyEvidence(item: ReadCase, layer: Layer, evidence: unknown
   if (evidence.kind === "unsupported") {
     return result("INCONCLUSIVE", "unsupported-observation");
   }
-  if (
-    evidence.kind !== "observed" ||
-    (evidence.access !== "allow" && evidence.access !== "deny")
-  ) {
+  if (evidence.kind !== "observed" || !isAccess(evidence.access)) {
     return result("ERROR", "invalid-evidence");
   }
   if (evidence.identityVerified !== true) {
@@ -142,10 +147,7 @@ export function classifyEvidence(item: ReadCase, layer: Layer, evidence: unknown
   }
   // An own-tenant allow case is itself a positive control; a verified denial
   // of that case is a failure, not inconclusive evidence.
-  if (
-    evidence.positiveControlPassed !== true &&
-    !(item.expected === "allow" && item.actorTenant === item.resourceTenant)
-  ) {
+  if (evidence.positiveControlPassed !== true && !isPositive(item)) {
     return result("INCONCLUSIVE", "positive-control-failed");
   }
   return evidence.access === item.expected
