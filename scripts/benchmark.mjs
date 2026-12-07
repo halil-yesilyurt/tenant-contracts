@@ -98,7 +98,7 @@ async function live(size) {
   assert.equal(cleanup, true);
   assert.equal(compare(rows, initial, "succeeded"), "PASS");
   return { cases: rows.length, layerChecks: rows.length * 2, setupMs, cleanupMs, containerMetrics,
-    firstPair: samples[0], warmPairs: samples.slice(1), summary: summary(samples.slice(1)),
+    firstPairs: samples.slice(0, 2), warmPairs: samples.slice(2), summary: summary(samples.slice(2)),
     declarationBytes: Buffer.byteLength(JSON.stringify(declaration)),
     ordinarySharedRowsBytes: Buffer.byteLength(JSON.stringify(rows)),
     explicitExpectationsPerMethod: rows.length, duplicatedExpectationsPerMethod: 0,

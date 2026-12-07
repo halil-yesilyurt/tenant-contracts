@@ -1,6 +1,6 @@
 # Tenant Contracts
 
-A proposed contract-based testing toolkit for verifying tenant isolation across PostgreSQL and HTTP application boundaries.
+A private development candidate for contract-based testing for verifying tenant isolation across PostgreSQL and HTTP application boundaries.
 
 **Status:** owner-authorized M3 development / pre-release. Historical REVISE and independent validation gap (0/3) remain in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No published package or stable API. Release remains blocked.
 
@@ -22,6 +22,18 @@ node bin/tenant-contracts.mjs run contract.json --trusted-fixture examples/local
 
 The example creates and removes only its own synthetic disposable fixture. The candidate supports read-only access checks, explicit local endpoint mappings, bounded concurrency and evidence evaluation. It does not support arbitrary application targets or production systems. See [adapter and CLI guide](docs/m3-adapters-cli.md) for trust boundaries, exit codes and profiling.
 
+## Install the private candidate locally
+
+From an authorized checkout, build and create the local npm tarball (no registry publication):
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm pack --ignore-scripts
+```
+
+See [installation and clean consumer instructions](docs/installation.md), [API reference](docs/api.md), and [benchmark methodology](docs/benchmarks.md). The package remains private; the local name is provisional and not a published registry identity.
+
 ## Project documents
 
 - [Discovery and feasibility](docs/discovery.md)
@@ -37,6 +49,10 @@ The example creates and removes only its own synthetic disposable fixture. The c
 - [Reporting](docs/reporting.md)
 - [Evidence interoperability](docs/ecosystem.md)
 - [Security and quality gates](docs/quality-gates.md)
+- [Installation, platform support and troubleshooting](docs/installation.md)
+- [API reference](docs/api.md)
+- [Benchmark methodology](docs/benchmarks.md)
+- [Changelog](CHANGELOG.md)
 - [Roadmap](ROADMAP.md)
 - [Development](docs/development.md)
 - [Contributing](CONTRIBUTING.md)
