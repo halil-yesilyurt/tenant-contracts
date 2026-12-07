@@ -83,7 +83,10 @@ test("PostgreSQL malformed facts, identity failure and cleanup never imply denia
     { output: '{"verified":true,"rows":[{},{}]}', cleanupVerified: true },
     { output: "x".repeat(16385), cleanupVerified: true },
   ]) {
-    const observed = await collectPostgresObservations(cases, config(async () => response));
+    const observed = await collectPostgresObservations(
+      cases,
+      config(async () => response),
+    );
     assert.ok(observed.every((item) => item.evidence.kind === "error"));
     assert.ok(!JSON.stringify(observed).includes("secret-marker"));
   }
