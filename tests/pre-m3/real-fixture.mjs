@@ -59,25 +59,25 @@ async function seed(container, run, fixture, stage, fault) {
   );
   const rowsFor = (table) =>
     fixture.resources
-    .filter(
-      (resource) =>
-        tableFor(resource) === table &&
-        !(fault === "missing" && resource === fixture.resources[2]),
-    )
-    .map(
-      (resource) =>
-        "(" +
-        [
-          fixture.mappings.postgresResources.get(resource),
-          resource,
-          fixture.resourceTenant.get(resource),
-          fixture.owner.get(resource),
-          resource.endsWith("-added") ? "added" : "base",
-        ]
-          .map(literal)
-          .join(",") +
-        ")",
-    );
+      .filter(
+        (resource) =>
+          tableFor(resource) === table &&
+          !(fault === "missing" && resource === fixture.resources[2]),
+      )
+      .map(
+        (resource) =>
+          "(" +
+          [
+            fixture.mappings.postgresResources.get(resource),
+            resource,
+            fixture.resourceTenant.get(resource),
+            fixture.owner.get(resource),
+            resource.endsWith("-added") ? "added" : "base",
+          ]
+            .map(literal)
+            .join(",") +
+          ")",
+      );
   const first = literal(fixture.resources[0]);
   const other = literal(fixture.actors[2]);
   const ownResource = literal(fixture.resources[2]);
@@ -102,20 +102,32 @@ async function seed(container, run, fixture, stage, fault) {
   const tables = tablesFor(fixture);
   const tableStatements = tables.flatMap((table) => {
     const rows = rowsFor(table);
-    let tablePolicy = table === "study_base_items" ? policy : "(tenant = (SELECT tenant FROM study_actors WHERE role = current_user))";
+    let tablePolicy =
+      table === "study_base_items"
+        ? policy
+        : "(tenant = (SELECT tenant FROM study_actors WHERE role = current_user))";
     if (
       (fault === "postgres" && table === "study_base_items") ||
       (fault === "postgres-added" && table === "study_added_items")
     ) {
       const target = fault === "postgres" ? fixture.resources[0] : fixture.resources[3];
-      tablePolicy += " OR (logical = " + literal(target) + " AND current_user = " + literal(roles[2]) + ")";
+      tablePolicy +=
+        " OR (logical = " + literal(target) + " AND current_user = " + literal(roles[2]) + ")";
     }
     return [
-      "CREATE TABLE " + table + " (id text PRIMARY KEY, logical text UNIQUE, tenant text NOT NULL, owner text NOT NULL, kind text NOT NULL);",
+      "CREATE TABLE " +
+        table +
+        " (id text PRIMARY KEY, logical text UNIQUE, tenant text NOT NULL, owner text NOT NULL, kind text NOT NULL);",
       "INSERT INTO " + table + " VALUES " + rows.join(",") + ";",
       "ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY;",
       "ALTER TABLE " + table + " FORCE ROW LEVEL SECURITY;",
-      "CREATE POLICY study_read ON " + table + " FOR SELECT TO " + roles.join(",") + " USING (" + tablePolicy + ");",
+      "CREATE POLICY study_read ON " +
+        table +
+        " FOR SELECT TO " +
+        roles.join(",") +
+        " USING (" +
+        tablePolicy +
+        ");",
       "GRANT SELECT ON " + table + " TO " + roles.join(",") + ";",
     ];
   });
@@ -135,7 +147,11 @@ async function seed(container, run, fixture, stage, fault) {
   const actual = [];
   for (const table of tables) {
     const rows = JSON.parse(
-      await sql(container, "postgres", "SELECT json_agg(row_to_json(i) ORDER BY id) FROM " + table + " i;"),
+      await sql(
+        container,
+        "postgres",
+        "SELECT json_agg(row_to_json(i) ORDER BY id) FROM " + table + " i;",
+      ),
     );
     for (const row of rows) {
       if (tableFor(row.logical) !== table) throw new Error("Unexpected study resource table.");
@@ -264,7 +280,10 @@ async function openHttp(run, fixture, stage, fault, verified) {
     }
     let allowed = fixture.actorTenant.get(actor) === row.tenant;
     if (stage === 2 && resource === fixture.resources[0]) allowed = actor === row.owner;
-    if ((fault === "http" || fault === "http-added") && actor + "--" + resource === fixture.target) {
+    if (
+      (fault === "http" || fault === "http-added") &&
+      actor + "--" + resource === fixture.target
+    ) {
       allowed = true;
     }
     if (fault === "control" && actor === fixture.actors[2] && resource === fixture.resources[2]) {
@@ -378,7 +397,10 @@ export async function collectRealStudy(form, stage, fault, cases) {
       const sqlResults = new Map();
       for (const table of tablesFor(fixture)) {
         try {
-          sqlResults.set(table, await readPostgres(container, run, fixture, actor, verified, table));
+          sqlResults.set(
+            table,
+            await readPostgres(container, run, fixture, actor, verified, table),
+          );
         } catch {
           sqlResults.set(table, null);
         }
