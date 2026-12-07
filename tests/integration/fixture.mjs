@@ -52,8 +52,13 @@ function verifyMappings() {
       throw new Error("Incomplete or ambiguous fixture mapping.");
     }
   }
-  if ([...postgresActors.values()].some((role) => !roles.has(role))) {
-    throw new Error("Unsupported mapped database role.");
+  if (
+    [...postgresActors].some(([actor, role]) => role !== "actor_" + actors.get(actor)) ||
+    [...httpActors].some(([actor, identity]) => identity !== actor) ||
+    [...postgresResources.values()].some((id) => !resources.has(id)) ||
+    [...httpResources.values()].some((path) => !/^\/documents\/resource-[ab]$/.test(path))
+  ) {
+    throw new Error("Unsupported synthetic fixture mapping.");
   }
 }
 
@@ -401,6 +406,7 @@ export async function withFixture(mode, operation) {
     );
     if (
       seeded.length !== expectedResources.size ||
+      seededResources.size !== expectedResources.size ||
       verifiedResources.size !== expectedResources.size ||
       [...expectedResources].some(([id, tenant]) => verifiedResources.get(id) !== tenant)
     ) {
