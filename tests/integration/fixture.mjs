@@ -258,6 +258,19 @@ async function openHttp(container, run, mode) {
       request.socket.destroy();
       return;
     }
+    if (resource === "resource-b" && mode === "http-unexpected-404") {
+      response.writeHead(404).end();
+      return;
+    }
+    if (resource === "resource-b" && mode === "http-server-error") {
+      response.writeHead(500).end();
+      return;
+    }
+    if (resource === "resource-b" && mode === "http-wrong-resource") {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ id: "resource-a", tenant: "a" }));
+      return;
+    }
     try {
       const observed = await readDatabase(container, run, "fixture_service", resource);
       if (!observed.identityVerified || observed.access !== "allow") {
@@ -352,6 +365,9 @@ export async function withFixture(mode, operation) {
     "http-identity-regression",
     "http-connection-reset",
     "http-unavailable",
+    "http-unexpected-404",
+    "http-server-error",
+    "http-wrong-resource",
   ];
   if (!modes.includes(mode)) {
     throw new Error("Unsupported fixture mode.");
