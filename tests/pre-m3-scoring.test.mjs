@@ -111,46 +111,50 @@ for (const form of forms) {
     }
   });
 
-  test(form + ": missing fixture, identity, transport and positive control cannot false-pass", () => {
-    for (const fault of ["missing", "identity", "transport", "control", "cleanup"]) {
-      for (const workflow of workflows) {
-        const fixture = scenario(form, 2, fault);
-        const cases = expectations(fixture, 2);
-        const otherActor = fixture.actors[2];
-        const otherResource = fixture.resources[2];
-        const overrides = new Map();
-        for (const item of cases) {
-          for (const layer of ["postgres", "http"]) {
-            let override;
-            const actor = item.actor === otherActor;
-            const resource = item.resource === otherResource;
-            if (fault === "transport" && layer === "http") {
-              override = { status: "ERROR", reason: "adapter-error", observed: null };
-            } else if (fault === "missing" && resource) {
-              override = { status: "INCONCLUSIVE", reason: "fixture-unverified", observed: null };
-            } else if (fault === "identity" && actor) {
-              override = { status: "ERROR", reason: "identity-unverified", observed: null };
-            } else if (fault === "control" && actor && resource) {
-              override = { status: "FAIL", reason: "expectation-violated", observed: "deny" };
-            } else if (
-              (fault === "missing" && actor) ||
-              (fault === "identity" && resource) ||
-              (fault === "control" && (actor || resource))
-            ) {
-              override = {
-                status: "INCONCLUSIVE",
-                reason: "positive-control-failed",
-                observed: null,
-              };
+  test(
+    form + ": missing fixture, identity, transport and positive control cannot false-pass",
+    () => {
+      for (const fault of ["missing", "identity", "transport", "control", "cleanup"]) {
+        for (const workflow of workflows) {
+          const fixture = scenario(form, 2, fault);
+          const cases = expectations(fixture, 2);
+          const otherActor = fixture.actors[2];
+          const otherResource = fixture.resources[2];
+          const overrides = new Map();
+          for (const item of cases) {
+            for (const layer of ["postgres", "http"]) {
+              let override;
+              const actor = item.actor === otherActor;
+              const resource = item.resource === otherResource;
+              if (fault === "transport" && layer === "http") {
+                override = { status: "ERROR", reason: "adapter-error", observed: null };
+              } else if (fault === "missing" && resource) {
+                override = { status: "INCONCLUSIVE", reason: "fixture-unverified", observed: null };
+              } else if (fault === "identity" && actor) {
+                override = { status: "ERROR", reason: "identity-unverified", observed: null };
+              } else if (fault === "control" && actor && resource) {
+                override = { status: "FAIL", reason: "expectation-violated", observed: "deny" };
+              } else if (
+                (fault === "missing" && actor) ||
+                (fault === "identity" && resource) ||
+                (fault === "control" && (actor || resource))
+              ) {
+                override = {
+                  status: "INCONCLUSIVE",
+                  reason: "positive-control-failed",
+                  observed: null,
+                };
+              }
+              if (override) overrides.set(faultKey(item, layer), override);
             }
-            if (override) overrides.set(faultKey(item, layer), override);
           }
+          const overall =
+            fault === "missing" ? "INCONCLUSIVE" : fault === "control" ? "FAIL" : "ERROR";
+          score(executeStudy(fixture, cases, workflow), cases, overrides, overall);
         }
-        const overall = fault === "missing" ? "INCONCLUSIVE" : fault === "control" ? "FAIL" : "ERROR";
-        score(executeStudy(fixture, cases, workflow), cases, overrides, overall);
       }
-    }
-  });
+    },
+  );
 
   test(form + ": invalid inputs are rejected before observation in either workflow", () => {
     for (const workflow of workflows) {
