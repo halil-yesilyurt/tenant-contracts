@@ -108,7 +108,14 @@ async function httpObservations(fault) {
   const contexts = new Map();
   try {
     for (const actor of ["a", "b"]) {
-      contexts.set(actor, await request.newContext({ baseURL: base, extraHTTPHeaders: { authorization: "Bearer " + tokens.get(actor) }, timeout: 3000 }));
+      contexts.set(
+        actor,
+        await request.newContext({
+          baseURL: base,
+          extraHTTPHeaders: { authorization: "Bearer " + tokens.get(actor) },
+          timeout: 3000,
+        }),
+      );
     }
     if (fault === "transport") await close();
     for (const item of cases) {
@@ -129,7 +136,8 @@ async function httpObservations(fault) {
       }
       const verified = (value) =>
         value.headers()["x-run"] === marker && value.headers()["x-actor"] === item.actor;
-      const identityVerified = identity.status() === 200 && verified(identity) && verified(response);
+      const identityVerified =
+        identity.status() === 200 && verified(identity) && verified(response);
       if (!identityVerified) {
         await response.dispose();
         observations.set(item.id, {
@@ -166,7 +174,9 @@ async function httpObservations(fault) {
     }
   } finally {
     try {
-      const disposed = await Promise.allSettled([...contexts.values()].map((context) => context.dispose()));
+      const disposed = await Promise.allSettled(
+        [...contexts.values()].map((context) => context.dispose()),
+      );
       assert.ok(disposed.every((item) => item.status === "fulfilled"));
     } finally {
       await close();
@@ -197,29 +207,55 @@ function classify(layer, raw) {
   );
 }
 
-test("pgrls-test and Playwright actual producer observations retain verified evidence semantics", { timeout: 240000 }, async () => {
-  const secureSql = await pgrlsObservations("none");
-  const faultySql = await pgrlsObservations("postgres");
-  const missingSql = await pgrlsObservations("missing");
-  const controlSql = await pgrlsObservations("control");
-  const secureHttp = await httpObservations("none");
-  const scenarios = [
-    [secureSql, secureHttp, "PASS", []],
-    [faultySql, secureHttp, "FAIL", ["a-cross:postgres", "b-cross:postgres"]],
-    [secureSql, await httpObservations("http"), "FAIL", ["a-cross:http", "b-cross:http"]],
-    [missingSql, await httpObservations("missing"), "INCONCLUSIVE", []],
-    [controlSql, await httpObservations("control"), "FAIL", ["b-own:postgres", "b-own:http"]],
-    [secureSql, await httpObservations("identity"), "ERROR", []],
-    [secureSql, await httpObservations("transport"), "ERROR", []],
-  ];
-  for (const [sql, http, status, expectedFailures] of scenarios) {
-    const rows = [...classify("postgres", sql), ...classify("http", http)];
-    assert.equal(summarizeRun(rows.map((row) => row.status), "succeeded").status, status);
-    assert.equal(reportEvidence(cases, rows).length, 4);
-    assert.deepEqual(rows.filter((row) => row.status === "FAIL").map((row) => row.caseId + ":" + row.layer).sort(), [...expectedFailures].sort());
-    assert.ok(rows.filter((row) => row.status === "ERROR" || row.status === "INCONCLUSIVE").every((row) => row.observed === null));
-    assert.throws(() => reportEvidence(cases, rows.slice(1)));
-    assert.throws(() => reportEvidence(cases, [...rows.slice(1), rows[1]]));
-    assert.equal(summarizeRun(rows.map((row) => row.status), "not-verified").status, "ERROR");
-  }
-});
+test(
+  "pgrls-test and Playwright actual producer observations retain verified evidence semantics",
+  { timeout: 240000 },
+  async () => {
+    const secureSql = await pgrlsObservations("none");
+    const faultySql = await pgrlsObservations("postgres");
+    const missingSql = await pgrlsObservations("missing");
+    const controlSql = await pgrlsObservations("control");
+    const secureHttp = await httpObservations("none");
+    const scenarios = [
+      [secureSql, secureHttp, "PASS", []],
+      [faultySql, secureHttp, "FAIL", ["a-cross:postgres", "b-cross:postgres"]],
+      [secureSql, await httpObservations("http"), "FAIL", ["a-cross:http", "b-cross:http"]],
+      [missingSql, await httpObservations("missing"), "INCONCLUSIVE", []],
+      [controlSql, await httpObservations("control"), "FAIL", ["b-own:postgres", "b-own:http"]],
+      [secureSql, await httpObservations("identity"), "ERROR", []],
+      [secureSql, await httpObservations("transport"), "ERROR", []],
+    ];
+    for (const [sql, http, status, expectedFailures] of scenarios) {
+      const rows = [...classify("postgres", sql), ...classify("http", http)];
+      assert.equal(
+        summarizeRun(
+          rows.map((row) => row.status),
+          "succeeded",
+        ).status,
+        status,
+      );
+      assert.equal(reportEvidence(cases, rows).length, 4);
+      assert.deepEqual(
+        rows
+          .filter((row) => row.status === "FAIL")
+          .map((row) => row.caseId + ":" + row.layer)
+          .sort(),
+        [...expectedFailures].sort(),
+      );
+      assert.ok(
+        rows
+          .filter((row) => row.status === "ERROR" || row.status === "INCONCLUSIVE")
+          .every((row) => row.observed === null),
+      );
+      assert.throws(() => reportEvidence(cases, rows.slice(1)));
+      assert.throws(() => reportEvidence(cases, [...rows.slice(1), rows[1]]));
+      assert.equal(
+        summarizeRun(
+          rows.map((row) => row.status),
+          "not-verified",
+        ).status,
+        "ERROR",
+      );
+    }
+  },
+);
