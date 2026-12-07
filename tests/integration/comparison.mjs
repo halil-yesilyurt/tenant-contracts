@@ -90,14 +90,23 @@ async function ordinaryTests(fixture) {
     for (const [id, actor, actorTenant, resource, tenant, expected] of baseline) {
       const actual = observations.get(id);
       let status;
+      let reason;
+      let observed = null;
       if (actual.kind === "missing-fixture") {
         status = "INCONCLUSIVE";
+        reason = "fixture-unverified";
+      } else if (actual.kind === "error") {
+        status = "ERROR";
+        reason = "adapter-error";
+      } else if (actual.kind === "observed" && actual.identityVerified !== true) {
+        status = "ERROR";
+        reason = "identity-unverified";
       } else if (
         actual.kind !== "observed" ||
-        actual.identityVerified !== true ||
         (actual.access !== "allow" && actual.access !== "deny")
       ) {
         status = "ERROR";
+        reason = "invalid-evidence";
       } else {
         const own = actorTenant === tenant && expected === "allow";
         const controls = baseline.filter((row) => {
@@ -107,16 +116,20 @@ async function ordinaryTests(fixture) {
         const resourceControl = controls.some((row) => row[3] === resource);
         if (!own && (!actorControl || !resourceControl)) {
           status = "INCONCLUSIVE";
+          reason = "positive-control-failed";
         } else {
+          observed = actual.access;
           try {
             assert.equal(actual.access, expected);
             status = "PASS";
+            reason = "expectation-matched";
           } catch {
             status = "FAIL";
+            reason = "expectation-violated";
           }
         }
       }
-      results.push({ layer, caseId: id, status });
+      results.push({ caseId: id, layer, expected, observed, status, reason });
     }
   }
   return results;
@@ -126,15 +139,14 @@ export async function compareBaseline(fixture, contractRun) {
   const started = performance.now();
   const ordinary = await ordinaryTests(fixture);
   const baselineMs = performance.now() - started;
-  const contract = contractRun.results.map(({ layer, caseId, status }) => {
-    return { layer, caseId, status };
-  });
+  const contract = contractRun.results;
   assert.deepEqual(contract, ordinary);
   return {
     contractExpectations: new Set(contract.map((item) => item.caseId)).size,
     baselineExpectations: baseline.length,
     layerChecks: ordinary.length,
     outcomesMatch: true,
+    diagnosticsMatch: true,
     contractExecutionMs: Math.round(contractRun.elapsedMs),
     baselineExecutionMs: Math.round(baselineMs),
   };
