@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import process from "node:process";
-import { docker, waitForDatabase, verifyContainer, image, label } from "../integration/docker-fixture.mjs";
+import {
+  docker,
+  waitForDatabase,
+  verifyContainer,
+  image,
+  label,
+} from "../integration/docker-fixture.mjs";
 import { studyModel, verifyInput } from "./study-common.mjs";
 
 // All SQL identifiers and values are generated from a closed synthetic model.
@@ -352,7 +358,19 @@ async function openHttp(run, fixture, stage, fault, verified) {
 // Collect actual observations first, then expose only a sanitized synchronous
 // snapshot to the two existing classifiers. Cleanup must succeed before return.
 export async function collectRealStudy(form, stage, fault, cases) {
-  if (!["none", "postgres", "http", "missing", "identity", "transport", "control", "postgres-added", "http-added"].includes(fault)) {
+  if (
+    ![
+      "none",
+      "postgres",
+      "http",
+      "missing",
+      "identity",
+      "transport",
+      "control",
+      "postgres-added",
+      "http-added",
+    ].includes(fault)
+  ) {
     throw new TypeError("Unknown real study fault.");
   }
   const addedFault = fault === "postgres-added" || fault === "http-added";
