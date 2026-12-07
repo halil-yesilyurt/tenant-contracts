@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { performance } from "node:perf_hooks";
+import process from "node:process";
 import { classifyEvidence, validateContract } from "../../dist/contract.js";
 import { summarizeRun } from "../../dist/run-summary.js";
 import { reportEvidence } from "../../dist/evidence-report.js";
 import { withFixture } from "./fixture.mjs";
-import { compareBaseline, observeContract } from "./comparison.mjs";
+import { compareBaseline, comparePair, observeContract } from "./comparison.mjs";
 
 const contract = validateContract([
   {
@@ -258,5 +260,58 @@ test("a loopback connection reset is an error rather than a denial", async () =>
       "succeeded",
     ).status,
     "ERROR",
+  );
+});
+
+test("counterbalanced paired timing preserves equivalent secure observations", async (t) => {
+  const started = performance.now();
+  let teardownStarted;
+  const measurement = await withFixture("secure", async (fixture) => {
+    const setupMs = Math.round(performance.now() - started);
+    for (const first of ["contract", "baseline"]) {
+      const warmup = await comparePair(fixture, contract, first);
+      assert.ok(warmup.results.every((item) => item.status === "PASS"));
+    }
+
+    const samples = [];
+    for (const first of ["contract", "baseline", "contract", "baseline", "contract", "baseline"]) {
+      const { results, ...sample } = await comparePair(fixture, contract, first);
+      assert.equal(results.length, 8);
+      assert.ok(results.every((item) => item.status === "PASS"));
+      samples.push(sample);
+    }
+    assert.equal(samples.filter((sample) => sample.first === "contract").length, 3);
+    assert.equal(samples.filter((sample) => sample.first === "baseline").length, 3);
+
+    function summarize(key) {
+      const values = samples.map((sample) => sample[key]).sort((a, b) => a - b);
+      return {
+        medianMs: (values[2] + values[3]) / 2,
+        minMs: values[0],
+        maxMs: values[5],
+      };
+    }
+
+    const result = {
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      imageDigest: fixture.imageDigest,
+      warmupPairs: 2,
+      setupMs,
+      samples,
+      contract: summarize("contractExecutionMs"),
+      baseline: summarize("baselineExecutionMs"),
+    };
+    teardownStarted = performance.now();
+    return result;
+  });
+  t.diagnostic(
+    "paired-timing " +
+      JSON.stringify({
+        ...measurement,
+        teardownMs: Math.round(performance.now() - teardownStarted),
+        totalMs: Math.round(performance.now() - started),
+      }),
   );
 });
