@@ -1,4 +1,9 @@
-import { collectBounded, deadline, executionOptions, unverifiedIdentity } from "./adapter-runner.js";
+import {
+  collectBounded,
+  deadline,
+  executionOptions,
+  unverifiedIdentity,
+} from "./adapter-runner.js";
 import type { ExecutionOptions } from "./adapter-runner.js";
 import { defineContract, own } from "./product-core.js";
 import type { Evidence, Observation } from "./product-core.js";

@@ -1,4 +1,9 @@
-import { collectBounded, deadline, executionOptions, unverifiedIdentity } from "./adapter-runner.js";
+import {
+  collectBounded,
+  deadline,
+  executionOptions,
+  unverifiedIdentity,
+} from "./adapter-runner.js";
 import type { ExecutionOptions } from "./adapter-runner.js";
 import type { ReadCase } from "./contract.js";
 import { defineContract, own } from "./product-core.js";
@@ -118,7 +123,15 @@ function prepare(input: PostgresAdapterConfig, cases: readonly ReadCase[]) {
       return invalid();
     }
   }
-  return { container, run, database, timeoutMs, transport: transport as PostgresTransport, actors, resources };
+  return {
+    container,
+    run,
+    database,
+    timeoutMs,
+    transport: transport as PostgresTransport,
+    actors,
+    resources,
+  };
 }
 
 type Prepared = ReturnType<typeof prepare>;
@@ -153,7 +166,9 @@ function script(config: Prepared, role: string, resource: string): string {
     "\\if :verified",
     "SELECT json_build_object('verified', true, 'rows', COALESCE(json_agg(",
     "  json_build_object('id', id, 'tenant', tenant)), '[]'::json))",
-    "FROM (SELECT id, tenant FROM public.documents WHERE id = '" + resource + "' LIMIT 2) AS visible;",
+    "FROM (SELECT id, tenant FROM public.documents WHERE id = '" +
+      resource +
+      "' LIMIT 2) AS visible;",
     "\\else",
     "SELECT json_build_object('verified', false);",
     "\\endif",
@@ -233,5 +248,7 @@ export async function collectPostgresObservations(
   } catch {
     return invalid();
   }
-  return collectBounded(cases, "postgres", options, (item, signal) => observe(prepared, item, signal));
+  return collectBounded(cases, "postgres", options, (item, signal) =>
+    observe(prepared, item, signal),
+  );
 }

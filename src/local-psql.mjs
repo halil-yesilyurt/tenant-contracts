@@ -56,9 +56,12 @@ async function verify(request) {
       16384,
     ),
   );
-  if (!Array.isArray(digests) || !digests.some((digest) => {
-    return typeof digest === "string" && digest.endsWith(image.slice(image.indexOf("@")));
-  })) {
+  if (
+    !Array.isArray(digests) ||
+    !digests.some((digest) => {
+      return typeof digest === "string" && digest.endsWith(image.slice(image.indexOf("@")));
+    })
+  ) {
     throw new Error("Local PostgreSQL fixture image was not verified.");
   }
 }

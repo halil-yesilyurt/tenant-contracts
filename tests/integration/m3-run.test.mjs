@@ -4,9 +4,15 @@ import test from "node:test";
 import { runDeclaration } from "../../dist/index.js";
 import { createFixture } from "../../examples/local-fixture.mjs";
 
-const declaration = JSON.parse(await readFile(new globalThis.URL("../../examples/contract.json", import.meta.url), "utf8"));
+const declaration = JSON.parse(
+  await readFile(new globalThis.URL("../../examples/contract.json", import.meta.url), "utf8"),
+);
 
-for (const [mode, status] of [["secure", "PASS"], ["database-regression", "FAIL"], ["http-regression", "FAIL"]]) {
+for (const [mode, status] of [
+  ["secure", "PASS"],
+  ["database-regression", "FAIL"],
+  ["http-regression", "FAIL"],
+]) {
   test("M3 live adapter lifecycle: " + mode, async () => {
     const result = await runDeclaration(declaration, createFixture(mode), { concurrency: 2 });
     assert.equal(result.summary.cleanup, "succeeded");
