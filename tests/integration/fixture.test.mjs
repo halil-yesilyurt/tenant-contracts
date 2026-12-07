@@ -206,7 +206,13 @@ for (const mode of ["http-authentication-regression", "http-identity-regression"
     assert.ok(
       results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
     );
-    assert.equal(summarizeRun(results.map((item) => item.status), "succeeded").status, "ERROR");
+    assert.equal(
+      summarizeRun(
+        results.map((item) => item.status),
+        "succeeded",
+      ).status,
+      "ERROR",
+    );
   });
 }
 
@@ -226,5 +232,11 @@ test("a loopback connection reset is an error rather than a denial", async () =>
   assert.ok(
     results.filter((item) => item.layer === "postgres").every((item) => item.status === "PASS"),
   );
-  assert.equal(summarizeRun(results.map((item) => item.status), "succeeded").status, "ERROR");
+  assert.equal(
+    summarizeRun(
+      results.map((item) => item.status),
+      "succeeded",
+    ).status,
+    "ERROR",
+  );
 });
