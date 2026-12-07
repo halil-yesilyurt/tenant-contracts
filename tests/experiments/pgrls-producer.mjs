@@ -32,7 +32,7 @@ function seedSql(container, query) {
 }
 
 export async function pgrlsObservations(fault) {
-  assert.ok(["none", "postgres", "missing", "control"].includes(fault));
+  assert.ok(["none", "postgres", "missing", "control", "identity", "execution"].includes(fault));
   const run = randomUUID();
   const directory = "/tmp/tenant-producer-" + run;
   try {

@@ -5,7 +5,7 @@ import { PgrlsTestClient, PgrlsTestAssertionError, pgDriver } from "pgrls-test";
 
 // This file executes only inside the verified disposable database container.
 const [fault, marker] = process.argv.slice(2);
-assert.ok(["none", "postgres", "missing", "control"].includes(fault));
+assert.ok(["none", "postgres", "missing", "control", "identity", "execution"].includes(fault));
 assert.match(marker, /^[a-f0-9-]{36}$/);
 const pg = new Client({
   host: "/var/run/postgresql",
@@ -30,8 +30,23 @@ try {
         result.push([id, { kind: "missing-fixture" }]);
         continue;
       }
+      if (fault === "execution" && actor === "b") {
+        await assert.rejects(
+          client.transaction(async () => {
+            await client.asRole(role, { claims: { sub: actor } }, async () => {
+              await client.fetchAll("SELECT * FROM nonexistent_interop_relation");
+            });
+          }),
+          (error) => error.code === "42P01" || error.cause?.code === "42P01",
+        );
+        const [restored] = await client.fetchAll("SELECT current_user::text AS role");
+        assert.equal(restored.role, "study_runner");
+        result.push([id, { kind: "error" }]);
+        continue;
+      }
+      const actualRole = fault === "identity" && actor === "b" ? "actor_a" : role;
       await client.transaction(async () => {
-        await client.asRole(role, { claims: { sub: actor } }, async () => {
+        await client.asRole(actualRole, { claims: { sub: actor } }, async () => {
           const [fact] = await client.fetchAll(`
             SELECT current_user::text AS role, session_user::text AS session,
               NOT (rolsuper OR rolbypassrls) AS ordinary,

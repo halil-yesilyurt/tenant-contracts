@@ -215,7 +215,17 @@ test(
     const faultySql = await pgrlsObservations("postgres");
     const missingSql = await pgrlsObservations("missing");
     const controlSql = await pgrlsObservations("control");
+    const wrongIdentitySql = await pgrlsObservations("identity");
+    const executionErrorSql = await pgrlsObservations("execution");
     const secureHttp = await httpObservations("none");
+    for (const [raw, reason] of [
+      [wrongIdentitySql, "identity-unverified"],
+      [executionErrorSql, "adapter-error"],
+    ]) {
+      const affected = classify("postgres", raw).filter((row) => row.caseId.startsWith("b-"));
+      assert.equal(affected.length, 2);
+      assert.ok(affected.every((row) => row.status === "ERROR" && row.reason === reason && row.observed === null));
+    }
     const scenarios = [
       [secureSql, secureHttp, "PASS", []],
       [faultySql, secureHttp, "FAIL", ["a-cross:postgres", "b-cross:postgres"]],
@@ -224,6 +234,8 @@ test(
       [controlSql, await httpObservations("control"), "FAIL", ["b-own:postgres", "b-own:http"]],
       [secureSql, await httpObservations("identity"), "ERROR", []],
       [secureSql, await httpObservations("transport"), "ERROR", []],
+      [wrongIdentitySql, secureHttp, "ERROR", []],
+      [executionErrorSql, secureHttp, "ERROR", []],
     ];
     for (const [sql, http, status, expectedFailures] of scenarios) {
       const rows = [...classify("postgres", sql), ...classify("http", http)];
