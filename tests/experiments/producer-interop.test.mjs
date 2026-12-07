@@ -195,7 +195,21 @@ test("independently executed pgTAP and HTTP assertions retain verified evidence 
   const faultySql = await pgTapObservations("postgres", cases);
   const missingSql = await pgTapObservations("missing", cases);
   const controlSql = await pgTapObservations("control", cases);
+  const wrongIdentitySql = await pgTapObservations("identity", cases);
+  const executionErrorSql = await pgTapObservations("execution", cases);
   const secureHttp = await httpObservations("none");
+  for (const [raw, reason] of [
+    [wrongIdentitySql, "identity-unverified"],
+    [executionErrorSql, "adapter-error"],
+  ]) {
+    const affected = classify("postgres", raw).filter((row) => row.caseId.startsWith("b-"));
+    expect(affected).toHaveLength(2);
+    expect(
+      affected.every(
+        (row) => row.status === "ERROR" && row.reason === reason && row.observed === null,
+      ),
+    ).toBe(true);
+  }
   const scenarios = [
     [secureSql, secureHttp, "PASS", []],
     [faultySql, secureHttp, "FAIL", ["a-cross:postgres", "b-cross:postgres"]],
@@ -204,6 +218,8 @@ test("independently executed pgTAP and HTTP assertions retain verified evidence 
     [controlSql, await httpObservations("control"), "FAIL", ["b-own:postgres", "b-own:http"]],
     [secureSql, await httpObservations("identity"), "ERROR", []],
     [secureSql, await httpObservations("transport"), "ERROR", []],
+    [wrongIdentitySql, secureHttp, "ERROR", []],
+    [executionErrorSql, secureHttp, "ERROR", []],
   ];
   for (const [sql, http, status, expectedFailures] of scenarios) {
     const rows = [...classify("postgres", sql), ...classify("http", http)];

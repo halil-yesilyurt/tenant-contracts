@@ -80,7 +80,7 @@ async function installExtension(container, run, directory) {
 // Emit explicit facts from the same SQL transaction and check the TAP assertion
 // separately; never interpret arbitrary TAP output as access evidence.
 export async function pgTapObservations(fault, cases) {
-  assert.ok(["none", "postgres", "missing", "control"].includes(fault));
+  assert.ok(["none", "postgres", "missing", "control", "identity", "execution"].includes(fault));
   assert.equal(cases.length, 4);
   for (const item of cases) {
     assert.ok(["a", "b"].includes(item.actor));
@@ -169,9 +169,10 @@ export async function pgTapObservations(fault, cases) {
         const expected = item.expected === "allow";
         const raw = await sql(
           container,
-          role,
+          fault === "identity" && item.actor === "b" ? "actor_a" : role,
           `
           BEGIN;
+          ${fault === "execution" && item.actor === "b" ? "SELECT * FROM nonexistent_interop_relation;" : ""}
           SELECT plan(1);
           CREATE TEMP TABLE observed_fact AS SELECT
             current_user::text AS role, session_user::text AS session,

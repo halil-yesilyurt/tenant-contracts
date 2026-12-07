@@ -1,6 +1,6 @@
 # External producer experiment (P3-03)
 
-Related to #19 and the [pre-M3 protocol](pre-m3-validation.md). This is private test-only work, not an adapter or public API. Until the exact-head run completes, the experiment is **unverified**.
+Related to #19 and the [pre-M3 protocol](pre-m3-validation.md). This is private test-only work, not an adapter or public API. The initial pgTAP/Vitest experiment passed [CI 47871645644](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47871645644) and merged in PR #25. The remaining-producer experiment in PR #28 requires its own successful exact-head CI.
 
 ## Selected producer artifacts
 
@@ -16,8 +16,22 @@ pgTAP executes a normal plan/ok/finish assertion as the ordinary role and emits 
 
 Scenarios: secure, SQL regression, HTTP regression, missing fixture, failed positive control, invalid HTTP identity and stopped listener. Incomplete/duplicate evidence and unverified cleanup fail closed. This tests a narrow evidence mapping, not ease of integrating existing third-party reports or a reusable adapter. Runtime is not human maintenance time.
 
-## Other alternatives and blockers
+## Remaining producers (PR #28)
 
-- [pgrls-test](https://github.com/pgrls/pgrls) documents a TypeScript client with pg/postgres.js adapters and transaction-scoped role switching (upstream documentation describes ts-v0.6.3). The existing Docker fixture does not publish or mount a database socket. Its psql-over-docker-exec approach is not a persistent driver session. A supported driver experiment needs its own reviewed lock, artifact/notice audit and a reviewed connection topology. The agent runtime has no Docker or npm registry connectivity; exact package metadata and tarball could not be independently retrieved there. Do not claim execution or compatibility. Do not relax target isolation merely to run another tool.
-- [Playwright APIRequestContext](https://playwright.dev/docs/api/class-apirequestcontext) is another independent HTTP producer candidate; the already locked Vitest experiment avoids additional dependencies and browser binaries. Playwright is not installed or run; no compatibility claim.
-- Independent external SQL and HTTP producer executions are required for a positive decision. A code commit alone is not proof. Record CI results and any provisioning failures before evaluating the gate.
+- [pgrls-test 0.6.3](https://github.com/pgrls/pgrls), MIT, with [pg 8.23.1](https://github.com/brianc/node-postgres), MIT; [Playwright Core 1.65.2](https://playwright.dev/docs/api/class-apirequestcontext), Apache-2.0. The npm registry resolved the isolated lock in [CI 47875041066](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47875041066), without lifecycle scripts. Sixteen resolved dependency entries all have SHA-512 integrity, npm registry URLs and MIT/ISC/Apache-2.0 declarations; registry audit reported zero findings at resolution. This is a metadata/license review, not legal clearance for redistributing the packages. No runtime dependency or root/Vitest lockfile changes. The temporary lock resolver workflow is removed.
+- The actual pgrls-test client runs in the existing pinned PostgreSQL disposable container as the postgres OS user with the CI Node binary and locked temporary dependencies copied into a uniquely named directory. It uses a Unix socket and an ordinary NOINHERIT, NOSUPERUSER, NOBYPASSRLS session role with explicit membership, switches role using the documented client and checks current/session role, privileges, forced RLS, fixture marker, claims and rollback role restoration. Fixture owner checks and identity checks are independent of the library's visible/invisible assertions. The synthetic container is the trust boundary: the postgres OS user is not a sandbox from that disposable database. No real data, external sockets, host bind mounts, published ports or network inside the container.
+- Playwright uses isolated APIRequestContext instances per synthetic actor, with explicit credentials, no redirects or retries and bounded timeout. It validates identity and row body and disposes contexts and the loopback service. No browser downloads or browser UI coverage.
+- The second experiment runs via the isolated CI step using npm ci --ignore-scripts, npm audit, lock hash and npm ls, followed by node --test tests/experiments/remaining-producers.test.mjs. The two producer pairs exercise secure own/cross assertions, actual SQL/HTTP regressions, missing rows, failed controls, HTTP identity and transport errors, and SQL wrong-role and query-execution errors. Both also verify incomplete/duplicate records and unverified cleanup fail closed. Only explicit observation fields enter the candidate model; arbitrary TAP, JUnit, traces, skipped or retried tests are not accepted as evidence.
+
+## Adoption comparison and scope
+
+| Tool | Keep using for | Extra mapping/setup in experiment |
+| --- | --- | --- |
+| pgTAP | SQL-native assertions | Pinned extension installation; explicit fact projection |
+| pgrls-test | Driver-based role and transaction-scoped assertions | Locked driver, synthetic session/role mapping and fact projection |
+| Vitest | Existing JS runner and assertions | Loopback HTTP fixture and explicit case mapping |
+| Playwright Core | Independent request contexts | Locked library, context identity and response verification |
+
+The candidate correlates explicitly verified SQL/HTTP evidence; it does not replace the four tools or make ordinary shared helpers obsolete. The setup in the experiments is disposable-fixture setup, not a proposed production installation method. The tested APIs are read-only and bounded; no claim of other drivers, arbitrary reports, other OS/architectures, general compatibility, or human maintenance savings. pgrls-test's package has a small maintainer base and is pre-1.0; pin exact versions, review changes before upgrades. Playwright has a larger mature ecosystem but the browser-free experiment covers only APIRequestContext. No production adapter, CLI, scanner or runtime dependency is authorized.
+
+Record the exact successful run and its counts in #19 before marking this remaining experiment verified. P3-04 human demand and timing remain a separate gate.
