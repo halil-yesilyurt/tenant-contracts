@@ -27,9 +27,14 @@ function observations(layer, facts) {
   assert.equal(facts.size, cases.length);
   const positives = cases.filter((item) => {
     const fact = facts.get(item.id);
-    return item.expected === "allow" && item.actorTenant === item.resourceTenant &&
-      fact?.kind === "observed" && fact.identityVerified === true &&
-      fact.fixtureVerified === true && fact.access === "allow";
+    return (
+      item.expected === "allow" &&
+      item.actorTenant === item.resourceTenant &&
+      fact?.kind === "observed" &&
+      fact.identityVerified === true &&
+      fact.fixtureVerified === true &&
+      fact.access === "allow"
+    );
   });
   return cases.map((item) => {
     const fact = facts.get(item.id);
@@ -37,11 +42,15 @@ function observations(layer, facts) {
     return {
       caseId: item.id,
       layer,
-      evidence: fact.kind === "observed" ? {
-        ...fact,
-        positiveControlPassed: positives.some((control) => control.actor === item.actor) &&
-          positives.some((control) => control.resource === item.resource),
-      } : fact,
+      evidence:
+        fact.kind === "observed"
+          ? {
+              ...fact,
+              positiveControlPassed:
+                positives.some((control) => control.actor === item.actor) &&
+                positives.some((control) => control.resource === item.resource),
+            }
+          : fact,
     };
   });
 }
@@ -56,7 +65,9 @@ export function checkProduct(sql, http, expected, cleanup = "succeeded") {
   assert.equal(report.cases.length, 4);
   assert.equal(exitCode(evaluated), { PASS: 0, FAIL: 1, INCONCLUSIVE: 2, ERROR: 3 }[expected]);
   assert.throws(() => evaluateDeclaration(declaration, evidence.slice(1), cleanup));
-  assert.throws(() => evaluateDeclaration(declaration, [...evidence.slice(1), evidence[1]], cleanup));
+  assert.throws(() =>
+    evaluateDeclaration(declaration, [...evidence.slice(1), evidence[1]], cleanup),
+  );
   assert.equal(evaluateDeclaration(declaration, evidence, "not-verified").summary.status, "ERROR");
   return report;
 }

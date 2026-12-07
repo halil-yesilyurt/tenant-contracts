@@ -84,13 +84,13 @@ export function defineContract(input: unknown): readonly ReadCase[] {
         throw new ContractError("INVALID_CONTRACT");
       }
       return {
-      id: own(entry, "id"),
-      actor: own(entry, "actor"),
-      actorTenant: own(entry, "actorTenant"),
-      resource: own(entry, "resource"),
-      resourceTenant: own(entry, "resourceTenant"),
-      action: own(entry, "action"),
-      expected: own(entry, "expected"),
+        id: own(entry, "id"),
+        actor: own(entry, "actor"),
+        actorTenant: own(entry, "actorTenant"),
+        resource: own(entry, "resource"),
+        resourceTenant: own(entry, "resourceTenant"),
+        action: own(entry, "action"),
+        expected: own(entry, "expected"),
       };
     });
     const contract = validateContract(entries);

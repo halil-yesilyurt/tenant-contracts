@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compileContract, createReport, evaluateDeclaration, exitCode, formatReport } from "../dist/index.js";
+import {
+  compileContract,
+  createReport,
+  evaluateDeclaration,
+  exitCode,
+  formatReport,
+} from "../dist/index.js";
 
 const declaration = {
   tenants: ["b", "a"],
@@ -124,7 +130,11 @@ test("report cannot serialize a forged evaluation or invoke its getters", () => 
     { ...real },
     JSON.parse(JSON.stringify(real)),
     Object.create(real),
-    { get cases() { assert.fail("getter executed"); } },
+    {
+      get cases() {
+        assert.fail("getter executed");
+      },
+    },
     null,
   ]) {
     assert.throws(() => createReport(value), /original declaration evaluation/);

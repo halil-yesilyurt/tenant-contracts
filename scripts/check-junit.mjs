@@ -15,7 +15,12 @@ try {
   const contract = join(dir, "contract.json");
   const input = join(dir, "evidence.json");
   await writeFile(contract, JSON.stringify(declaration));
-  for (const [mode, code] of [["secure", 0], ["leak", 1], ["missing", 2], ["cleanup", 3]]) {
+  for (const [mode, code] of [
+    ["secure", 0],
+    ["leak", 1],
+    ["missing", 2],
+    ["cleanup", 3],
+  ]) {
     const observations = compileContract(declaration).cases.flatMap((item) =>
       ["postgres", "http"].map((layer) => ({
         caseId: item.id,
@@ -33,11 +38,22 @@ try {
     const cross = observations.find((item) => item.caseId === "cross-a-b");
     if (mode === "leak") cross.evidence.access = "allow";
     if (mode === "missing") cross.evidence = { kind: "missing-fixture" };
-    await writeFile(input, JSON.stringify({ observations, cleanup: mode === "cleanup" ? "failed" : "succeeded" }));
-    const result = spawnSync(process.execPath, ["bin/tenant-contracts.mjs", "evaluate", contract, input, "--junit"], { encoding: "utf8", timeout: 10000 });
+    await writeFile(
+      input,
+      JSON.stringify({ observations, cleanup: mode === "cleanup" ? "failed" : "succeeded" }),
+    );
+    const result = spawnSync(
+      process.execPath,
+      ["bin/tenant-contracts.mjs", "evaluate", contract, input, "--junit"],
+      { encoding: "utf8", timeout: 10000 },
+    );
     assert.equal(result.status, code);
     assert.ok(!result.stdout.includes("secret-marker"));
-    const parsed = spawnSync("python3", ["-c", `
+    const parsed = spawnSync(
+      "python3",
+      [
+        "-c",
+        `
 import sys, xml.etree.ElementTree as ET
 root = ET.fromstring(sys.stdin.read())
 code = int(sys.argv[1])
@@ -47,7 +63,11 @@ assert int(root.attrib['failures']) == len(root.findall('.//failure')) == (1 if 
 assert int(root.attrib['errors']) == len(root.findall('.//error')) == (1 if code in (2, 3) else 0)
 assert root.attrib['skipped'] == '0' and not root.findall('.//skipped')
 assert root.find("testcase[@name='cleanup']") is not None
-`, String(code)], { input: result.stdout, encoding: "utf8", timeout: 10000 });
+`,
+        String(code),
+      ],
+      { input: result.stdout, encoding: "utf8", timeout: 10000 },
+    );
     assert.equal(parsed.status, 0, parsed.stderr);
     process.stdout.write("JUnit XML and CLI exit verified: " + mode + "\n");
   }

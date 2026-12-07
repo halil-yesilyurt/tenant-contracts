@@ -85,10 +85,20 @@ export type ReportFormat = "terminal" | "json" | "junit";
 function terminal(report: ReportV1): string {
   const { summary, coverage } = report;
   const lines = [
-    summary.status + " | declared coverage " + coverage.declaredPairs + "/" + coverage.possiblePairs,
+    summary.status +
+      " | declared coverage " +
+      coverage.declaredPairs +
+      "/" +
+      coverage.possiblePairs,
     "Cleanup: " + summary.cleanup,
-    "PASS=" + summary.counts.PASS + " FAIL=" + summary.counts.FAIL +
-      " INCONCLUSIVE=" + summary.counts.INCONCLUSIVE + " ERROR=" + summary.counts.ERROR,
+    "PASS=" +
+      summary.counts.PASS +
+      " FAIL=" +
+      summary.counts.FAIL +
+      " INCONCLUSIVE=" +
+      summary.counts.INCONCLUSIVE +
+      " ERROR=" +
+      summary.counts.ERROR,
   ];
   if (!coverage.complete) {
     lines.push("Coverage gaps: " + coverage.gaps.length + " (not tested; no access claim).");
@@ -101,14 +111,30 @@ function terminal(report: ReportV1): string {
   }
   for (const row of report.cases) {
     lines.push(
-      row.caseId + " actor=" + row.actor + " tenant=" + row.actorTenant +
-        " role=" + row.role + " resource=" + row.resource + " tenant=" + row.resourceTenant +
-        " expected=" + row.expected,
+      row.caseId +
+        " actor=" +
+        row.actor +
+        " tenant=" +
+        row.actorTenant +
+        " role=" +
+        row.role +
+        " resource=" +
+        row.resource +
+        " tenant=" +
+        row.resourceTenant +
+        " expected=" +
+        row.expected,
     );
     for (const result of [row.postgres, row.http]) {
       lines.push(
-        "  " + result.layer + " " + result.status + " observed=" +
-          (result.observed ?? "unknown") + " reason=" + result.reason,
+        "  " +
+          result.layer +
+          " " +
+          result.status +
+          " observed=" +
+          (result.observed ?? "unknown") +
+          " reason=" +
+          result.reason,
       );
       if (result.status !== "PASS") {
         lines.push("    " + guidance[result.reason]);
@@ -138,8 +164,13 @@ function junit(report: ReportV1): string {
   const errors = counts.ERROR + counts.INCONCLUSIVE + (cleanup === "succeeded" ? 0 : 1);
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<testsuite name="tenant-contracts" tests="' + (report.cases.length * 2 + 1) +
-      '" failures="' + counts.FAIL + '" errors="' + errors + '" skipped="0">',
+    '<testsuite name="tenant-contracts" tests="' +
+      (report.cases.length * 2 + 1) +
+      '" failures="' +
+      counts.FAIL +
+      '" errors="' +
+      errors +
+      '" skipped="0">',
     "  <properties>",
     '    <property name="schemaVersion" value="1"/>',
     '    <property name="coverageComplete" value="' + report.coverage.complete + '"/>',
@@ -150,14 +181,26 @@ function junit(report: ReportV1): string {
   for (const row of report.cases) {
     for (const result of [row.postgres, row.http]) {
       lines.push(
-        '  <testcase classname="' + xml("tenant-contracts." + result.layer) +
-          '" name="' + xml(row.caseId) + '">',
+        '  <testcase classname="' +
+          xml("tenant-contracts." + result.layer) +
+          '" name="' +
+          xml(row.caseId) +
+          '">',
       );
       if (result.status !== "PASS") {
         const tag = result.status === "FAIL" ? "failure" : "error";
         lines.push(
-          "    <" + tag + ' type="' + xml(result.status) + '" message="' +
-            xml(result.reason) + '">' + xml(guidance[result.reason]) + "</" + tag + ">",
+          "    <" +
+            tag +
+            ' type="' +
+            xml(result.status) +
+            '" message="' +
+            xml(result.reason) +
+            '">' +
+            xml(guidance[result.reason]) +
+            "</" +
+            tag +
+            ">",
         );
       }
       lines.push("  </testcase>");

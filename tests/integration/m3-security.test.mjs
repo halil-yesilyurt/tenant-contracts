@@ -8,9 +8,17 @@ const declaration = JSON.parse(
   await readFile(new globalThis.URL("../../examples/contract.json", import.meta.url), "utf8"),
 );
 
-for (const mode of ["privileged-role", "owner-role", "rls-disabled", "wrong-run", "http-authentication"]) {
+for (const mode of [
+  "privileged-role",
+  "owner-role",
+  "rls-disabled",
+  "wrong-run",
+  "http-authentication",
+]) {
   test("M3 actual product rejects " + mode, async () => {
-    const result = createReport(await runDeclaration(declaration, createFixture(mode), { concurrency: 2 }));
+    const result = createReport(
+      await runDeclaration(declaration, createFixture(mode), { concurrency: 2 }),
+    );
     assert.equal(result.summary.cleanup, "succeeded");
     assert.equal(result.summary.status, "ERROR");
     const layer = mode === "http-authentication" ? "http" : "postgres";

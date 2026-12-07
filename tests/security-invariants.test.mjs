@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compileContract, defineContract, evaluateDeclaration, runDeclaration } from "../dist/index.js";
+import {
+  compileContract,
+  defineContract,
+  evaluateDeclaration,
+  runDeclaration,
+} from "../dist/index.js";
 
 function matrix(size) {
   const tenants = Array.from({ length: size }, (_, index) => "t" + index);
@@ -40,31 +45,53 @@ test("generated full matrices remain fail-closed for corrupted evidence and clea
   }
   for (const size of [2, 4, 8, 16]) {
     const { declaration, observations } = matrix(size);
-    assert.equal(evaluateDeclaration(declaration, observations, "succeeded").summary.status, "PASS");
+    assert.equal(
+      evaluateDeclaration(declaration, observations, "succeeded").summary.status,
+      "PASS",
+    );
     for (let iteration = 0; iteration < 24; iteration += 1) {
       const changed = globalThis.structuredClone(observations);
       const target = changed[next() % changed.length];
       switch (iteration % 6) {
-        case 0: target.evidence.identityVerified = false; break;
-        case 1: target.evidence.fixtureVerified = false; break;
-        case 2: target.evidence.access = target.evidence.access === "allow" ? "deny" : "allow"; break;
-        case 3: target.evidence.identityVerified = "true"; break;
-        case 4: target.evidence = { kind: "error" }; break;
-        default: target.evidence = { kind: "missing-fixture" };
+        case 0:
+          target.evidence.identityVerified = false;
+          break;
+        case 1:
+          target.evidence.fixtureVerified = false;
+          break;
+        case 2:
+          target.evidence.access = target.evidence.access === "allow" ? "deny" : "allow";
+          break;
+        case 3:
+          target.evidence.identityVerified = "true";
+          break;
+        case 4:
+          target.evidence = { kind: "error" };
+          break;
+        default:
+          target.evidence = { kind: "missing-fixture" };
       }
       const result = evaluateDeclaration(declaration, changed, "succeeded");
       assert.notEqual(result.summary.status, "PASS");
       assert.equal(evaluateDeclaration(declaration, changed, "failed").summary.status, "ERROR");
     }
     assert.throws(() => evaluateDeclaration(declaration, observations.slice(1), "succeeded"));
-    assert.throws(() => evaluateDeclaration(declaration, [...observations.slice(1), observations[1]], "succeeded"));
+    assert.throws(() =>
+      evaluateDeclaration(declaration, [...observations.slice(1), observations[1]], "succeeded"),
+    );
   }
 });
 
 test("arrays disguised as records and injected identifiers do not enter trusted matrix", () => {
   const { declaration, cases, observations } = matrix(2);
   assert.throws(() => defineContract([Object.assign([], cases[0]), ...cases.slice(1)]));
-  assert.throws(() => evaluateDeclaration(declaration, [Object.assign([], observations[0]), ...observations.slice(1)], "succeeded"));
+  assert.throws(() =>
+    evaluateDeclaration(
+      declaration,
+      [Object.assign([], observations[0]), ...observations.slice(1)],
+      "succeeded",
+    ),
+  );
   for (const id of ["<xml>", "x\n", "x\r", "a/b", "x y", "x;drop", "x".repeat(65)]) {
     const bad = globalThis.structuredClone(declaration);
     bad.expectations[0].id = id;
@@ -95,7 +122,11 @@ test("both layer configurations preflight before any observation or network work
     async open() {
       return {
         postgres,
-        http: { authorization: "local-disposable-synthetic", run, origin: "https://example.invalid" },
+        http: {
+          authorization: "local-disposable-synthetic",
+          run,
+          origin: "https://example.invalid",
+        },
       };
     },
     async close() {

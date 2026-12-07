@@ -8,10 +8,14 @@ import { cases } from "./product-bridge.mjs";
 export async function productHttp(client, mode = "secure") {
   const run = randomUUID();
   const tokens = new Map(["a", "b"].map((actor) => [actor, randomUUID()]));
-  const resources = new Map([["ra", "a"], ["rb", "b"]]);
+  const resources = new Map([
+    ["ra", "a"],
+    ["rb", "b"],
+  ]);
   const server = createServer((request, response) => {
-    const actor = [...tokens].find(([, token]) =>
-      request.headers.authorization === "Bearer " + token)?.[0];
+    const actor = [...tokens].find(
+      ([, token]) => request.headers.authorization === "Bearer " + token,
+    )?.[0];
     if (!actor || (mode === "identity" && actor === "b")) {
       response.writeHead(401).end();
       return;

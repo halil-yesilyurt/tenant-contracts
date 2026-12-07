@@ -28,6 +28,7 @@ test("M3 product API accepts real pgTAP and Vitest producer facts", async () => 
   const faulty = await pgTapObservations("postgres", cases);
   const leak = checkProduct(faulty, http, "FAIL");
   expect(leak.cases.filter((row) => row.accessDisagreement)).toHaveLength(2);
-  expect(checkProduct(sql, await productHttp(client, "identity"), "ERROR").summary.counts.ERROR)
-    .toBe(2);
+  expect(
+    checkProduct(sql, await productHttp(client, "identity"), "ERROR").summary.counts.ERROR,
+  ).toBe(2);
 }, 120000);

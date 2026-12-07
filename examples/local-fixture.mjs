@@ -48,10 +48,20 @@ function admin(container, query) {
 
 /** Self-contained synthetic example; never accepts external targets. */
 export function createFixture(mode = "secure") {
-  if (![
-    "secure", "database-regression", "http-regression", "privileged-role",
-    "owner-role", "rls-disabled", "wrong-run", "http-authentication", "cleanup-failure", "missing-resource",
-  ].includes(mode)) {
+  if (
+    ![
+      "secure",
+      "database-regression",
+      "http-regression",
+      "privileged-role",
+      "owner-role",
+      "rls-disabled",
+      "wrong-run",
+      "http-authentication",
+      "cleanup-failure",
+      "missing-resource",
+    ].includes(mode)
+  ) {
     throw new Error("Unsupported synthetic fixture mode.");
   }
   const run = randomUUID();
@@ -128,7 +138,10 @@ export function createFixture(mode = "secure") {
       signal.throwIfAborted();
       const predicate =
         mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
-      const seededRows = mode === "missing-resource" ? "('resource-a', 'a')" : "('resource-a', 'a'), ('resource-b', 'b')";
+      const seededRows =
+        mode === "missing-resource"
+          ? "('resource-a', 'a')"
+          : "('resource-a', 'a'), ('resource-b', 'b')";
       await admin(
         container,
         `
@@ -305,7 +318,9 @@ export function createFixture(mode = "secure") {
           throw new Error("Disposable cleanup was not verified.");
         }
         if (mode === "cleanup-failure" && container) {
-          throw new Error(cleanupFault ? "Cleanup fault recovered." : "Unexpected cleanup fault result.");
+          throw new Error(
+            cleanupFault ? "Cleanup fault recovered." : "Unexpected cleanup fault result.",
+          );
         }
       }
       closed = true;
