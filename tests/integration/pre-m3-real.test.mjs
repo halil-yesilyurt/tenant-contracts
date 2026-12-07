@@ -70,6 +70,22 @@ for (const form of ["A", "B"]) {
       }
     }
   });
+  test(form + ": added SQL table and HTTP route have independent authorization boundaries", async () => {
+    for (const layer of ["postgres", "http"]) {
+      const cases = expectations(scenario(form, 2), 2);
+      const snapshot = await collectRealStudy(form, 2, layer + "-added", cases);
+      const target = snapshot.actors[2] + "--" + snapshot.resources[3];
+      assert.equal(snapshot.target, target);
+      const overrides = new Map([
+        [
+          target + ":" + layer,
+          { status: "FAIL", observed: "allow", reason: "expectation-violated" },
+        ],
+      ]);
+      verify(snapshot, cases, "FAIL", overrides);
+    }
+  });
+
 }
 
 test("actual missing fixture, identity failure, unavailable listener and failed control", async () => {
