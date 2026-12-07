@@ -174,8 +174,10 @@ export function createFixture(mode = "secure", size = 2) {
       if (
         !Array.isArray(resources) ||
         resources.length !== expectedResources.length ||
-        resources.some((row, index) =>
-          row.id !== expectedResources[index].id || row.tenant !== expectedResources[index].tenant
+        resources.some(
+          (row, index) =>
+            row.id !== expectedResources[index].id ||
+            row.tenant !== expectedResources[index].tenant,
         )
       ) {
         throw new Error("Independent fixture inventory did not match.");
@@ -244,7 +246,10 @@ export function createFixture(mode = "secure", size = 2) {
           actors: actors.map(({ id, tenant, token }) => ({ id, tenant, token })),
           endpoints: {
             identityPath: "/identity",
-            resources: tenants.map((tenant) => ({ id: "resource-" + tenant, path: "/documents/resource-" + tenant })),
+            resources: tenants.map((tenant) => ({
+              id: "resource-" + tenant,
+              path: "/documents/resource-" + tenant,
+            })),
           },
           fixture: { origin, run, resources },
           timeoutMs: 5000,
