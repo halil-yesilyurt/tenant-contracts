@@ -1,6 +1,6 @@
 # Prototype specification
 
-Status: proposed. This is an experiment, not a public API commitment.
+Status: implemented as a bounded comparative experiment. See [M2 evidence and decision](m2-evidence.md). This is not a public API commitment.
 
 ## Scope
 
