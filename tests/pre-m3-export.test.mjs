@@ -45,7 +45,10 @@ for (const form of ["A", "B"]) {
         const pack = JSON.parse(await readFile(join(target, "submission.json"), "utf8"));
         assert.equal(pack.cases.length, 9);
         assert.equal(pack.actors[0][0], form === "A" ? "a1" : "x1");
-        assert.equal(JSON.parse(await readFile(join(target, "package.json"), "utf8")).private, true);
+        assert.equal(
+          JSON.parse(await readFile(join(target, "package.json"), "utf8")).private,
+          true,
+        );
         const all = await Promise.all(files.map((path) => readFile(join(target, path), "utf8")));
         assert.ok(all.every((value) => !value.includes("halil-yesilyurt/tenant-contracts")));
       } finally {
@@ -58,11 +61,23 @@ test("independent diagnostic rubric distinguishes verified access and unknown ev
   for (const form of ["A", "B"]) {
     for (const layer of ["postgres", "http"]) {
       const { regression, missing } = diagnosticReference(form, layer);
-      assert.deepEqual(scoreDiagnostic(regression, regression), { points: 6, criticalFailure: false });
+      assert.deepEqual(scoreDiagnostic(regression, regression), {
+        points: 6,
+        criticalFailure: false,
+      });
       assert.deepEqual(scoreDiagnostic(missing, missing), { points: 6, criticalFailure: false });
-      assert.equal(scoreDiagnostic({ ...missing, observed: "deny" }, missing).criticalFailure, true);
-      assert.equal(scoreDiagnostic({ ...regression, status: "PASS" }, regression).criticalFailure, true);
-      assert.equal(scoreDiagnostic({ ...regression, inspect: "fixture-existence" }, regression).points, 5);
+      assert.equal(
+        scoreDiagnostic({ ...missing, observed: "deny" }, missing).criticalFailure,
+        true,
+      );
+      assert.equal(
+        scoreDiagnostic({ ...regression, status: "PASS" }, regression).criticalFailure,
+        true,
+      );
+      assert.equal(
+        scoreDiagnostic({ ...regression, inspect: "fixture-existence" }, regression).points,
+        5,
+      );
     }
   }
 });
