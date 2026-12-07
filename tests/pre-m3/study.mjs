@@ -237,7 +237,9 @@ function ordinaryReport(cases, results) {
         http,
         statusDisagreement: postgres.status !== http.status,
         accessDisagreement:
-          postgres.observed !== null && http.observed !== null && postgres.observed !== http.observed,
+          postgres.observed !== null &&
+          http.observed !== null &&
+          postgres.observed !== http.observed,
       };
     });
 }
@@ -256,8 +258,7 @@ export function executeStudy(fixture, input, workflow) {
         : ordinaryClassify(item, layer, value, passed);
     });
   });
-  const report =
-    workflow === "E" ? reportEvidence(cases, results) : ordinaryReport(cases, results);
+  const report = workflow === "E" ? reportEvidence(cases, results) : ordinaryReport(cases, results);
   const statuses = results.map((item) => item.status);
   const overall =
     workflow === "E"
