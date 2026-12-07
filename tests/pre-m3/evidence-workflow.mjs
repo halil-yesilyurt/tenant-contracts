@@ -9,8 +9,17 @@ export function executeEvidence(fixture, input) {
   const results = layers.flatMap((layer) => {
     const observed = observations(fixture, cases, layer);
     return cases.map((item) =>
-      classifyEvidence(item, layer, { ...observed.get(item.id), positiveControlPassed: controlPassed(cases, observed, item) }),
+      classifyEvidence(item, layer, {
+        ...observed.get(item.id),
+        positiveControlPassed: controlPassed(cases, observed, item),
+      }),
     );
   });
-  return { report: reportEvidence(cases, results), overall: summarizeRun(results.map((item) => item.status), fixture.cleanup).status };
+  return {
+    report: reportEvidence(cases, results),
+    overall: summarizeRun(
+      results.map((item) => item.status),
+      fixture.cleanup,
+    ).status,
+  };
 }
