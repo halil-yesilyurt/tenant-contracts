@@ -1,0 +1,28 @@
+# Release readiness
+
+Review date: 2026-12-07. Status: blocked pending evidence. No publishing automation is enabled.
+
+## Policy and naming
+
+- GitHub's [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) permit legitimate security research; they do not provide advance approval of this repository.
+- npm's [dual-use policy](https://docs.npmjs.com/policies/dual-use/) permits legitimate dual-use packages with additional requirements. Conservatively plan for this classification and reassess against actual capabilities before release. If applicable, include contentPolicy.class = dual-use in package.json and DISCLOSURE at the root of the shipped tarball. Retain the declaration in later versions unless npm approves removal.
+- For dual-use packages, direct unattended OIDC publishing is not permitted; use interactive 2FA or [staged publishing](https://docs.npmjs.com/staged-publishing/) with 2FA approval. Never bypass review. Confirm support for first-time scoped publication before configuring trusted publishing.
+- Repository name is provisional. Proposed npm identity: @halil-yesilyurt/tenant-contracts, conditional on verified scope ownership. A [scope](https://docs.npmjs.com/getting-started/scoped-packages/) separates package namespaces but does not grant trademark rights.
+- Registry availability, scope ownership and trademark searches (WIPO, EUIPO/TMview, USPTO, TÜRKPATENT) remain unverified. Record dated results before release. Do not claim clearance from search-engine silence.
+
+## Release gates
+
+- [ ] Prototype comparison supports proceeding; scope and non-goals accepted.
+- [ ] Supported runtime/platform matrix validated; documented install and first-use instructions tested in clean environments.
+- [ ] Positive and negative controls, failure semantics, fixture teardown and integration tests pass.
+- [ ] Independent developer feedback and authorized pilot results recorded.
+- [ ] Dependency licenses, notices, lockfile, vulnerability findings and package contents reviewed.
+- [ ] Verify npm scope, package name, trademark searches and policy classification.
+- [ ] Review entire Git history, branches, issues, PRs, logs and artifacts for sensitive data before making repository public. GitHub notes that Actions history and logs become visible after a private-to-public change.
+- [ ] Review branch rules, minimum CI permissions, vulnerability reporting and repository settings available under the account's plan.
+- [ ] Inspect packed tarball and install it in an isolated clean project; no private code, secrets or unrelated files included.
+- [ ] Explicit owner approval for public visibility and first release; verify current policy and complete 2FA when required.
+
+No mandatory hosted runtime is planned. Private-repository CI consumes plan allowances; verify quotas before expanding matrices. GitHub Releases can distribute reviewed artifacts separately, but are not a way to evade npm policy.
+
+References: [visibility changes](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility), [secure Actions](https://docs.github.com/en/actions/reference/security/secure-use), [npm name guidelines](https://docs.npmjs.com/package-name-guidelines/).
