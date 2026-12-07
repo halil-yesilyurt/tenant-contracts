@@ -27,15 +27,18 @@ const declaration = {
 test("compiles explicit role, owner-only, cross-tenant and exception expectations", () => {
   const compiled = compileContract(declaration);
   assert.equal(compiled.cases.length, 6);
-  assert.deepEqual(compiled.cases.find((item) => item.id === "bob-exception"), {
-    id: "bob-exception",
-    actor: "bob",
-    actorTenant: "b",
-    resource: "shared-a",
-    resourceTenant: "a",
-    action: "read",
-    expected: "allow",
-  });
+  assert.deepEqual(
+    compiled.cases.find((item) => item.id === "bob-exception"),
+    {
+      id: "bob-exception",
+      actor: "bob",
+      actorTenant: "b",
+      resource: "shared-a",
+      resourceTenant: "a",
+      action: "read",
+      expected: "allow",
+    },
+  );
   assert.equal(compiled.cases.find((item) => item.id === "amy-denied").expected, "deny");
   assert.deepEqual(compiled.coverage, {
     possiblePairs: 9,

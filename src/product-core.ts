@@ -5,10 +5,7 @@ import { summarizeRun } from "./run-summary.js";
 import type { CleanupStatus, RunSummary } from "./run-summary.js";
 
 export type ContractErrorCode =
-  | "INVALID_CONTRACT"
-  | "INVALID_MATRIX"
-  | "INVALID_CLEANUP"
-  | "INVALID_DECLARATION";
+  "INVALID_CONTRACT" | "INVALID_MATRIX" | "INVALID_CLEANUP" | "INVALID_DECLARATION";
 
 const messages: Record<ContractErrorCode, string> = {
   INVALID_CONTRACT: "Invalid read contract.",
