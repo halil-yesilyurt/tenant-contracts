@@ -14,7 +14,14 @@ const own = {
 };
 const contract = validateContract([
   own,
-  { ...own, id: "own-b", actor: "actor-b", actorTenant: "b", resource: "resource-b", resourceTenant: "b" },
+  {
+    ...own,
+    id: "own-b",
+    actor: "actor-b",
+    actorTenant: "b",
+    resource: "resource-b",
+    resourceTenant: "b",
+  },
 ]);
 
 function result(item, layer, access) {
@@ -35,14 +42,20 @@ const matrix = contract.flatMap((item) => [
 test("reports cross-layer access and status disagreement in stable case order", () => {
   const report = reportEvidence(contract, matrix);
   assert.deepEqual(reportEvidence([...contract].reverse(), [...matrix].reverse()), report);
-  assert.equal(JSON.stringify(reportEvidence(contract, [...matrix].reverse())), JSON.stringify(report));
+  assert.equal(
+    JSON.stringify(reportEvidence(contract, [...matrix].reverse())),
+    JSON.stringify(report),
+  );
   assert.deepEqual(
     report.map(({ caseId, statusDisagreement, accessDisagreement }) => [
       caseId,
       statusDisagreement,
       accessDisagreement,
     ]),
-    [["own-a", true, true], ["own-b", false, false]],
+    [
+      ["own-a", true, true],
+      ["own-b", false, false],
+    ],
   );
 });
 
