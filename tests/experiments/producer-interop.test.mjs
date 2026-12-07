@@ -204,7 +204,11 @@ test("independently executed pgTAP and HTTP assertions retain verified evidence 
   ]) {
     const affected = classify("postgres", raw).filter((row) => row.caseId.startsWith("b-"));
     expect(affected).toHaveLength(2);
-    expect(affected.every((row) => row.status === "ERROR" && row.reason === reason && row.observed === null)).toBe(true);
+    expect(
+      affected.every(
+        (row) => row.status === "ERROR" && row.reason === reason && row.observed === null,
+      ),
+    ).toBe(true);
   }
   const scenarios = [
     [secureSql, secureHttp, "PASS", []],

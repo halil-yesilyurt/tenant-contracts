@@ -224,7 +224,11 @@ test(
     ]) {
       const affected = classify("postgres", raw).filter((row) => row.caseId.startsWith("b-"));
       assert.equal(affected.length, 2);
-      assert.ok(affected.every((row) => row.status === "ERROR" && row.reason === reason && row.observed === null));
+      assert.ok(
+        affected.every(
+          (row) => row.status === "ERROR" && row.reason === reason && row.observed === null,
+        ),
+      );
     }
     const scenarios = [
       [secureSql, secureHttp, "PASS", []],
