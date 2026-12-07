@@ -82,8 +82,8 @@ async function verifyContainer(container, run) {
 }
 
 async function seed(container, run, mode) {
-  const predicate =
-    mode === "database-regression" ? "true" : "current_user::text = 'actor_' || tenant";
+  const tenantPredicate = "current_user::text = 'actor_' || tenant";
+  const predicate = mode === "database-regression" ? "true" : tenantPredicate;
   await sql(
     container,
     "postgres",
@@ -279,16 +279,19 @@ export async function withFixture(mode, operation) {
         "SELECT json_agg(json_build_object('id', id, 'tenant', tenant) ORDER BY id) FROM documents;",
       ),
     );
-    if (
-      seeded.length !== resources.size ||
-      seeded.some((row) => resources.get(row.id) !== row.tenant)
-    ) {
+    const ownersMatch = seeded.every((row) => resources.get(row.id) === row.tenant);
+    if (seeded.length !== resources.size || !ownersMatch) {
       throw new Error("Fixture ownership was not established.");
     }
     http = await openHttp(container, run, mode);
     return await operation({
       imageId,
-      postgres: (actor, resource) => readDatabase(container, run, actor.replace("-", "_"), resource),
+      postgres: (actor, resource) => {
+        if (!actors.has(actor)) {
+          throw new Error("Unsupported fixture actor.");
+        }
+        return readDatabase(container, run, "actor_" + actors.get(actor), resource);
+      },
       http: (actor, resource) => http.read(actor, resource),
       fixtureVerified: (resource, tenant) => resources.get(resource) === tenant,
       checkPrivilegedIdentity: () => readDatabase(container, run, "postgres", "resource-a"),
