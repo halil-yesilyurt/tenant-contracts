@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyEvidence, validateContract } from "../../dist/contract.js";
+import { validateContract } from "../../dist/contract.js";
 import { summarizeRun } from "../../dist/run-summary.js";
 import { withFixture } from "./fixture.mjs";
+import { compareBaseline, observeContract } from "./comparison.mjs";
 
 const contract = validateContract([
   {
@@ -43,33 +44,18 @@ const contract = validateContract([
   },
 ]);
 
-async function observe(fixture) {
-  const results = [];
-  for (const layer of ["postgres", "http"]) {
-    const positives = new Map();
-    for (const item of contract.filter((entry) => entry.expected === "allow")) {
-      const observation = await fixture[layer](item.actor, item.resource);
-      positives.set(item.actor, observation.identityVerified && observation.access === "allow");
-    }
-    for (const item of contract) {
-      const observation = await fixture[layer](item.actor, item.resource);
-      const evidence = {
-        kind: "observed",
-        ...observation,
-        fixtureVerified: fixture.fixtureVerified(item.resource, item.resourceTenant),
-        positiveControlPassed: positives.get(item.actor) === true,
-      };
-      results.push(classifyEvidence(item, layer, evidence));
-    }
-  }
-  return results;
+async function observe(fixture, diagnostic = () => {}) {
+  const results = await observeContract(fixture, contract);
+  const comparison = await compareBaseline(fixture, results);
+  diagnostic(JSON.stringify(comparison));
+  return results.results;
 }
 
 test("secure fixture passes both layers and rejects privileged identity", async (t) => {
   const results = await withFixture("secure", async (fixture) => {
     t.diagnostic("PostgreSQL image ID: " + fixture.imageId);
     assert.equal((await fixture.checkPrivilegedIdentity()).identityVerified, false);
-    return observe(fixture);
+    return observe(fixture, (message) => t.diagnostic(message));
   });
   assert.equal(results.length, 8);
   const statuses = results.map((item) => item.status);
@@ -80,8 +66,10 @@ for (const [mode, layer] of [
   ["database-regression", "postgres"],
   ["http-regression", "http"],
 ]) {
-  test(mode + " fails only the affected layer", async () => {
-    const results = await withFixture(mode, observe);
+  test(mode + " fails only the affected layer", async (t) => {
+    const results = await withFixture(mode, (fixture) => {
+      return observe(fixture, (message) => t.diagnostic(message));
+    });
     const failures = results.filter((item) => item.status === "FAIL");
     assert.deepEqual(
       failures.map((item) => [item.layer, item.caseId]),
@@ -95,3 +83,43 @@ for (const [mode, layer] of [
     assert.equal(summarizeRun(statuses, "succeeded").status, "FAIL");
   });
 }
+
+test("a missing resource is inconclusive rather than a successful denial", async () => {
+  const results = await withFixture("missing-resource", observe);
+  for (const item of results.filter((result) => result.caseId === "cross-a-b")) {
+    assert.equal(item.status, "INCONCLUSIVE");
+    assert.equal(item.reason, "fixture-unverified");
+  }
+  const statuses = results.map((item) => item.status);
+  assert.equal(summarizeRun(statuses, "succeeded").status, "INCONCLUSIVE");
+});
+
+test("an HTTP timeout is an error rather than a successful denial", async () => {
+  const results = await withFixture("http-timeout", observe);
+  const target = results.find((item) => item.layer === "http" && item.caseId === "cross-a-b");
+  assert.equal(target.status, "ERROR");
+  assert.equal(target.reason, "adapter-error");
+  const statuses = results.map((item) => item.status);
+  assert.equal(summarizeRun(statuses, "succeeded").status, "ERROR");
+});
+
+test("a failed owner control blocks dependent denials", async () => {
+  const results = await withFixture("positive-control-regression", observe);
+  const postgres = new Map(
+    results.filter((item) => item.layer === "postgres").map((item) => [item.caseId, item]),
+  );
+  assert.equal(postgres.get("own-b").status, "FAIL");
+  assert.equal(postgres.get("cross-a-b").status, "INCONCLUSIVE");
+  assert.equal(postgres.get("cross-b-a").status, "INCONCLUSIVE");
+  const statuses = results.map((item) => item.status);
+  assert.equal(summarizeRun(statuses, "succeeded").status, "FAIL");
+});
+
+test("operation failure propagates after verified fixture teardown", async () => {
+  await assert.rejects(
+    withFixture("secure", async () => {
+      throw new Error("Synthetic operation failure.");
+    }),
+    /^Error: Synthetic operation failure\.$/,
+  );
+});

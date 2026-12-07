@@ -83,7 +83,14 @@ async function verifyContainer(container, run) {
 
 async function seed(container, run, mode) {
   const tenantPredicate = "current_user::text = 'actor_' || tenant";
-  const predicate = mode === "database-regression" ? "true" : tenantPredicate;
+  let predicate = tenantPredicate;
+  if (mode === "database-regression") {
+    predicate = "true";
+  } else if (mode === "positive-control-regression") {
+    predicate = tenantPredicate + " AND tenant <> 'b'";
+  }
+  const allRows = "('resource-a', 'a'), ('resource-b', 'b')";
+  const rows = mode === "missing-resource" ? "('resource-a', 'a')" : allRows;
   await sql(
     container,
     "postgres",
@@ -94,7 +101,7 @@ async function seed(container, run, mode) {
     CREATE TABLE fixture_marker (run text PRIMARY KEY);
     INSERT INTO fixture_marker VALUES ('${run}');
     CREATE TABLE documents (id text PRIMARY KEY, tenant text NOT NULL);
-    INSERT INTO documents VALUES ('resource-a', 'a'), ('resource-b', 'b');
+    INSERT INTO documents VALUES (${rows});
     ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
     ALTER TABLE documents FORCE ROW LEVEL SECURITY;
     CREATE POLICY tenant_read ON documents FOR SELECT TO actor_a, actor_b USING (${predicate});
@@ -174,6 +181,9 @@ async function openHttp(container, run, mode) {
       response.writeHead(404).end();
       return;
     }
+    if (mode === "http-timeout" && resource === "resource-b") {
+      return;
+    }
     try {
       const observed = await readDatabase(container, run, "fixture_service", resource);
       if (!observed.identityVerified || observed.access !== "allow") {
@@ -197,10 +207,11 @@ async function openHttp(container, run, mode) {
   const base = "http://127.0.0.1:" + server.address().port;
 
   async function request(actor, path) {
+    const timeout = mode === "http-timeout" && path === "/documents/resource-b" ? 100 : 10000;
     const response = await globalThis.fetch(base + path, {
       headers: { authorization: "Bearer " + credentials.get(actor) },
       redirect: "error",
-      signal: globalThis.AbortSignal.timeout(10000),
+      signal: globalThis.AbortSignal.timeout(timeout),
     });
     return response;
   }
@@ -243,7 +254,15 @@ async function openHttp(container, run, mode) {
 }
 
 export async function withFixture(mode, operation) {
-  if (!["secure", "database-regression", "http-regression"].includes(mode)) {
+  const modes = [
+    "secure",
+    "database-regression",
+    "http-regression",
+    "positive-control-regression",
+    "missing-resource",
+    "http-timeout",
+  ];
+  if (!modes.includes(mode)) {
     throw new Error("Unsupported fixture mode.");
   }
   const run = randomUUID();
@@ -280,9 +299,11 @@ export async function withFixture(mode, operation) {
       ),
     );
     const ownersMatch = seeded.every((row) => resources.get(row.id) === row.tenant);
-    if (seeded.length !== resources.size || !ownersMatch) {
+    const expectedSize = mode === "missing-resource" ? 1 : resources.size;
+    if (seeded.length !== expectedSize || !ownersMatch) {
       throw new Error("Fixture ownership was not established.");
     }
+    const verifiedResources = new Map(seeded.map((row) => [row.id, row.tenant]));
     http = await openHttp(container, run, mode);
     return await operation({
       imageId,
@@ -293,7 +314,7 @@ export async function withFixture(mode, operation) {
         return readDatabase(container, run, "actor_" + actors.get(actor), resource);
       },
       http: (actor, resource) => http.read(actor, resource),
-      fixtureVerified: (resource, tenant) => resources.get(resource) === tenant,
+      fixtureVerified: (resource, tenant) => verifiedResources.get(resource) === tenant,
       checkPrivilegedIdentity: () => readDatabase(container, run, "postgres", "resource-a"),
     });
   } finally {
