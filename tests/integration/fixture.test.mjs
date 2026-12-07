@@ -315,3 +315,23 @@ test("counterbalanced paired timing preserves equivalent secure observations", a
       }),
   );
 });
+
+test("a stopped HTTP listener cannot become an authorization denial", async () => {
+  const results = await withFixture("http-unavailable", async (fixture) => {
+    await assert.rejects(fixture.http("actor-a", "resource-a"), (error) => {
+      return error.cause?.code === "ECONNREFUSED";
+    });
+    return observe(fixture);
+  });
+  assert.equal(results.length, 8);
+  const http = results.filter((item) => item.layer === "http");
+  const postgres = results.filter((item) => item.layer === "postgres");
+  assert.equal(http.length, 4);
+  assert.equal(postgres.length, 4);
+  assert.ok(http.every((item) => item.status === "ERROR" && item.reason === "adapter-error"));
+  assert.ok(postgres.every((item) => item.status === "PASS"));
+  const statuses = results.map((item) => item.status);
+  assert.equal(summarizeRun(statuses, "succeeded").status, "ERROR");
+  const report = reportEvidence(contract, results);
+  assert.ok(report.every((item) => item.statusDisagreement && !item.accessDisagreement));
+});
