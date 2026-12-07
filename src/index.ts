@@ -19,3 +19,10 @@ export type {
 } from "./declaration.js";
 export type { Access, CaseResult, Layer, ReadCase, Reason } from "./contract.js";
 export type { CaseStatus, CleanupStatus, RunSummary } from "./run-summary.js";
+export { collectHttpObservations } from "./http-adapter.js";
+export type {
+  HttpActor,
+  HttpAdapterConfig,
+  HttpFixtureInventory,
+  HttpFixtureResource,
+} from "./http-adapter.js";
