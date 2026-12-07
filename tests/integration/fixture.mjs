@@ -243,6 +243,22 @@ async function openHttp(container, run, mode) {
     return response;
   }
 
+  let closed = false;
+  async function close() {
+    if (closed) {
+      return;
+    }
+    await new Promise((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+      server.closeAllConnections();
+    });
+    closed = true;
+  }
+
+  if (mode === "http-unavailable") {
+    await close();
+  }
+
   return {
     async read(actor, resource) {
       if (!actors.has(actor) || !resources.has(resource)) {
@@ -271,12 +287,7 @@ async function openHttp(container, run, mode) {
       }
       return { identityVerified: true, access: "allow" };
     },
-    async close() {
-      await new Promise((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-        server.closeAllConnections();
-      });
-    },
+    close,
   };
 }
 
@@ -292,6 +303,7 @@ export async function withFixture(mode, operation) {
     "http-authentication-regression",
     "http-identity-regression",
     "http-connection-reset",
+    "http-unavailable",
   ];
   if (!modes.includes(mode)) {
     throw new Error("Unsupported fixture mode.");
