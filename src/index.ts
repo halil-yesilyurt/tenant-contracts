@@ -1,5 +1,11 @@
 export { ContractError, defineContract, evaluateContract } from "./product-core.js";
-export type { CaseReport, ContractErrorCode, Evaluation, Evidence, Observation } from "./product-core.js";
+export type {
+  CaseReport,
+  ContractErrorCode,
+  Evaluation,
+  Evidence,
+  Observation,
+} from "./product-core.js";
 export { compileContract, evaluateDeclaration } from "./declaration.js";
 export type {
   ActorDeclaration,

@@ -100,7 +100,7 @@ test("complete explicit matrix has no gaps", () => {
   assert.deepEqual(coverage, { possiblePairs: 9, declaredPairs: 9, complete: true, gaps: [] });
 });
 
-test("rejects invalid references, duplicate declarations, expectations and missing controls", () => {
+test("rejects invalid references, duplicates and missing controls", () => {
   for (const patch of [
     { tenants: ["a", "a"] },
     { tenants: ["a"] },
