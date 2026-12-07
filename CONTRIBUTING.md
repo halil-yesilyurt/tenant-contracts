@@ -21,7 +21,7 @@ Do not include private application code, credentials, customer data or sensitive
 
 ## Verification
 
-No executable toolkit is available yet. For documentation-only changes, check relative links, accuracy, consistency with the threat model and whitespace. Runtime setup and commands will be added when the engineering foundation is implemented; do not report checks as passing unless they ran.
+No executable toolkit is available yet. Follow the [development instructions](docs/development.md) for setup and runtime checks. For documentation-only changes, check relative links, accuracy, consistency with the threat model and whitespace. Do not report checks as passing unless they ran.
 
 Prefer a regression test for every behavioral fix. Use synthetic fixtures, explicit positive controls, deterministic failure evidence and bounded local execution. Changes to identity, target selection or cleanup require threat-model review.
 
