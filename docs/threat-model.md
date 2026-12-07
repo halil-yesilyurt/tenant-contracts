@@ -25,3 +25,7 @@ SQL rollback cannot undo separate HTTP transactions. Mutation coverage requires 
 The tool can only attest to observed cases, not the absence of vulnerabilities. Review this document when target selection, identity or mutation capabilities change.
 
 Reference: [PostgreSQL row security](https://www.postgresql.org/docs/18/ddl-rowsecurity.html), [OWASP authorization regression testing](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Regression_Testing_Cheat_Sheet.html).
+
+## M3-01 boundary update
+
+The candidate programmatic core accepts bounded explicit declarations and raw observations from trusted producers; it does not access any target. It validates matrix completeness, classifies facts internally, checks actual same-layer controls, and gates overall PASS on cleanup. This is not authentication of producer statements or a sandbox for malicious in-process code. Do not pass secrets as identifiers. Revisit target authorization, credentials, timeouts and adapter lifecycle before M3-03.
