@@ -1,4 +1,6 @@
-# Install and first run (private candidate)
+# Install and first run (experimental preview)
+
+After registry publication, use `npm install tenant-contracts@0.1.0-alpha.1` or `npm install tenant-contracts@next`. The first preview is not a stable release. The source-based offline instructions below also work before publication.
 
 Prerequisites: authorized source checkout, Node 24 (see .nvmrc), npm, Linux x64 with a trusted local Docker daemon at /var/run/docker.sock for live fixtures. No npm account, token or remote database is necessary.
 
@@ -49,4 +51,4 @@ init prints a declaration; validate prints coverage; run requires an explicit tr
 - Module resolution: use ESM, Node 24 and the root package export. Build before pack. Do not import unpublished private internals.
 - Credentials: do not put secrets in IDs or output logs; never run untrusted fixture modules.
 
-Run npm run pack:check in the source checkout to reproduce isolated installation, content allowlist, TypeScript compile, runtime and installed CLI checks. This verifies the private candidate, not release approval.
+Run npm run pack:check in the source checkout to reproduce isolated installation, content allowlist, TypeScript compile, runtime and installed CLI checks. This verifies the candidate artifact, not release approval.

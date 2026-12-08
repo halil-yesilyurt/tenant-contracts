@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha.1 — proposed experimental preview (unreleased)
+## 0.1.0-alpha.1 — experimental preview (registry publication pending)
 
 - Explicit read contracts, bounded declarations and coverage.
 - Verified local synthetic PostgreSQL/HTTP collectors, bounded execution and teardown.
