@@ -1,0 +1,846 @@
+{
+  "commit": "e8383290bfca04ab7fa494f2df520a1c231257f6",
+  "workflowRun": 47918185944,
+  "job": 146973902819,
+  "source": "https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/47918185944",
+  "observed": "2026-12-07",
+  "benchmark": {
+    "schemaVersion": 1,
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "scope": "shared verified transport, independent evaluators; no competitor speed claim; RSS cumulative, p95 descriptive",
+    "core": [
+      {
+        "cases": 4,
+        "firstPairs": [
+          {
+            "first": "product",
+            "productMs": 0.032057999999999254,
+            "ordinaryMs": 0.015152999999997974
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.008673000000001707,
+            "productMs": 0.026499999999998636
+          }
+        ],
+        "warmPairs": [
+          {
+            "first": "product",
+            "productMs": 0.029724000000001638,
+            "ordinaryMs": 0.02226399999999984
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.011347000000000662,
+            "productMs": 0.045268000000000086
+          },
+          {
+            "first": "product",
+            "productMs": 0.04066100000000006,
+            "ordinaryMs": 0.013210000000000832
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.011487999999999943,
+            "productMs": 0.04097099999999898
+          },
+          {
+            "first": "product",
+            "productMs": 0.0648169999999979,
+            "ordinaryMs": 0.021892999999998608
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.01221899999999465,
+            "productMs": 0.03994000000000142
+          },
+          {
+            "first": "product",
+            "productMs": 0.06674999999999898,
+            "ordinaryMs": 0.019458999999997673
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.020090000000003272,
+            "productMs": 0.07053599999999705
+          },
+          {
+            "first": "product",
+            "productMs": 0.037065999999995825,
+            "ordinaryMs": 0.012489000000002193
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.01475200000000143,
+            "productMs": 0.03465200000000124
+          },
+          {
+            "first": "product",
+            "productMs": 0.034290999999996075,
+            "ordinaryMs": 0.01098700000000008
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.010945999999997014,
+            "productMs": 0.03475300000000203
+          },
+          {
+            "first": "product",
+            "productMs": 0.03757699999999886,
+            "ordinaryMs": 0.010785999999995965
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.010815999999998382,
+            "productMs": 0.03377100000000155
+          },
+          {
+            "first": "product",
+            "productMs": 0.034762000000000626,
+            "ordinaryMs": 0.013930999999999472
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.010947000000001594,
+            "productMs": 0.03439199999999687
+          },
+          {
+            "first": "product",
+            "productMs": 0.12269400000000275,
+            "ordinaryMs": 0.022744000000002984
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.020431000000002086,
+            "productMs": 0.0658990000000017
+          },
+          {
+            "first": "product",
+            "productMs": 0.08383599999999802,
+            "ordinaryMs": 0.021631999999996765
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.021802999999998462,
+            "productMs": 0.06964500000000129
+          },
+          {
+            "first": "product",
+            "productMs": 0.06370600000000337,
+            "ordinaryMs": 0.021281999999999357
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.031067000000000178,
+            "productMs": 0.05208799999999769
+          },
+          {
+            "first": "product",
+            "productMs": 0.035243000000001246,
+            "ordinaryMs": 0.011407000000005496
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.010846999999998275,
+            "productMs": 0.8077320000000014
+          },
+          {
+            "first": "product",
+            "productMs": 0.08648999999999774,
+            "ordinaryMs": 0.02794200000000302
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.02153200000000055,
+            "productMs": 0.05385100000000165
+          },
+          {
+            "first": "product",
+            "productMs": 0.05199800000000465,
+            "ordinaryMs": 0.015782999999998992
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.014261000000004742,
+            "productMs": 0.04661999999999722
+          },
+          {
+            "first": "product",
+            "productMs": 0.032568999999995185,
+            "ordinaryMs": 0.010394999999995491
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.007460999999999274,
+            "productMs": 0.021291999999995426
+          }
+        ],
+        "summary": {
+          "product": {
+            "n": 30,
+            "medianMs": 0.04311949999999953,
+            "p95Ms": 0.12269400000000275,
+            "minMs": 0.021291999999995426,
+            "maxMs": 0.8077320000000014,
+            "varianceMs2": 0.01891927197071567
+          },
+          "ordinary": {
+            "n": 30,
+            "medianMs": 0.014096000000002107,
+            "p95Ms": 0.02794200000000302,
+            "minMs": 0.007460999999999274,
+            "maxMs": 0.031067000000000178,
+            "varianceMs2": 0.00003425267776556136
+          }
+        },
+        "equivalentDiagnostics": true
+      },
+      {
+        "cases": 64,
+        "firstPairs": [
+          {
+            "first": "product",
+            "productMs": 0.528293000000005,
+            "ordinaryMs": 0.19837800000000527
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.171087,
+            "productMs": 0.42512800000000084
+          }
+        ],
+        "warmPairs": [
+          {
+            "first": "product",
+            "productMs": 0.44740199999999675,
+            "ordinaryMs": 0.1713579999999979
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.40305399999999736,
+            "productMs": 0.454031999999998
+          },
+          {
+            "first": "product",
+            "productMs": 0.4645670000000024,
+            "ordinaryMs": 0.17572400000000243
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.19848799999999756,
+            "productMs": 0.4706160000000068
+          },
+          {
+            "first": "product",
+            "productMs": 0.9056190000000015,
+            "ordinaryMs": 0.08996500000000651
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.08849299999999971,
+            "productMs": 0.40826300000000515
+          },
+          {
+            "first": "product",
+            "productMs": 0.379249999999999,
+            "ordinaryMs": 0.08794199999999819
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.08688000000000784,
+            "productMs": 0.4029650000000089
+          },
+          {
+            "first": "product",
+            "productMs": 0.5920879999999897,
+            "ordinaryMs": 0.13981000000001131
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.1433850000000092,
+            "productMs": 0.6387689999999964
+          },
+          {
+            "first": "product",
+            "productMs": 0.5981670000000037,
+            "ordinaryMs": 0.14676000000000045
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.14148199999999633,
+            "productMs": 0.5409120000000058
+          },
+          {
+            "first": "product",
+            "productMs": 0.17543299999999817,
+            "ordinaryMs": 0.05877800000000377
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.05615499999998974,
+            "productMs": 0.1681419999999889
+          },
+          {
+            "first": "product",
+            "productMs": 0.1896950000000004,
+            "ordinaryMs": 0.05633499999999003
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.048421999999987975,
+            "productMs": 0.21002500000000168
+          },
+          {
+            "first": "product",
+            "productMs": 0.5058489999999978,
+            "ordinaryMs": 0.14142300000000319
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.1378569999999968,
+            "productMs": 0.33558299999999974
+          },
+          {
+            "first": "product",
+            "productMs": 0.3315379999999948,
+            "ordinaryMs": 0.09872800000000836
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.09759600000001001,
+            "productMs": 0.41004600000000835
+          },
+          {
+            "first": "product",
+            "productMs": 0.16988499999999362,
+            "ordinaryMs": 0.05789699999999698
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.06116199999999594,
+            "productMs": 0.18019099999999355
+          },
+          {
+            "first": "product",
+            "productMs": 0.16718099999999936,
+            "ordinaryMs": 0.05744699999999625
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.05838800000000788,
+            "productMs": 0.30745199999999784
+          },
+          {
+            "first": "product",
+            "productMs": 0.31476299999999924,
+            "ordinaryMs": 0.08879299999999546
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.08957499999999641,
+            "productMs": 0.31751699999999516
+          },
+          {
+            "first": "product",
+            "productMs": 0.2895549999999929,
+            "ordinaryMs": 0.09094600000000241
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.08909300000000542,
+            "productMs": 0.2636349999999936
+          },
+          {
+            "first": "product",
+            "productMs": 0.16858299999999815,
+            "ordinaryMs": 0.05728600000000483
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.052718999999996186,
+            "productMs": 0.16781199999999785
+          }
+        ],
+        "summary": {
+          "product": {
+            "n": 30,
+            "medianMs": 0.33356049999999726,
+            "p95Ms": 0.6387689999999964,
+            "minMs": 0.16718099999999936,
+            "maxMs": 0.9056190000000015,
+            "varianceMs2": 0.030318181603006072
+          },
+          "ordinary": {
+            "n": 30,
+            "medianMs": 0.08933400000000091,
+            "p95Ms": 0.19848799999999756,
+            "minMs": 0.048421999999987975,
+            "maxMs": 0.40305399999999736,
+            "varianceMs2": 0.004683038843410059
+          }
+        },
+        "equivalentDiagnostics": true
+      },
+      {
+        "cases": 256,
+        "firstPairs": [
+          {
+            "first": "product",
+            "productMs": 0.7293650000000014,
+            "ordinaryMs": 0.2235550000000046
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.24294500000000596,
+            "productMs": 0.7944119999999941
+          }
+        ],
+        "warmPairs": [
+          {
+            "first": "product",
+            "productMs": 0.6321790000000078,
+            "ordinaryMs": 0.23452199999999834
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.21933900000000506,
+            "productMs": 0.7979279999999989
+          },
+          {
+            "first": "product",
+            "productMs": 0.654633000000004,
+            "ordinaryMs": 0.2254080000000016
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.27033600000000035,
+            "productMs": 1.1404909999999973
+          },
+          {
+            "first": "product",
+            "productMs": 1.1421840000000003,
+            "ordinaryMs": 0.3538509999999917
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.22580899999999815,
+            "productMs": 0.8054490000000101
+          },
+          {
+            "first": "product",
+            "productMs": 0.6499049999999897,
+            "ordinaryMs": 0.22674100000000408
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.226428999999996,
+            "productMs": 1.0147730000000053
+          },
+          {
+            "first": "product",
+            "productMs": 1.145109000000005,
+            "ordinaryMs": 0.35152800000000184
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.3376169999999945,
+            "productMs": 0.7884440000000126
+          },
+          {
+            "first": "product",
+            "productMs": 0.6199299999999965,
+            "ordinaryMs": 0.24161199999998928
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.22457699999999647,
+            "productMs": 0.7716879999999975
+          },
+          {
+            "first": "product",
+            "productMs": 0.6340509999999995,
+            "ordinaryMs": 0.22377600000000086
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.22132200000000068,
+            "productMs": 0.8351529999999912
+          },
+          {
+            "first": "product",
+            "productMs": 0.6397899999999908,
+            "ordinaryMs": 0.2215530000000001
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.2262799999999885,
+            "productMs": 0.7729499999999945
+          },
+          {
+            "first": "product",
+            "productMs": 0.6145420000000001,
+            "ordinaryMs": 0.2626640000000009
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.22448699999999633,
+            "productMs": 0.787312
+          },
+          {
+            "first": "product",
+            "productMs": 0.6386189999999914,
+            "ordinaryMs": 0.2215530000000001
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.22425699999999438,
+            "productMs": 0.7784079999999989
+          },
+          {
+            "first": "product",
+            "productMs": 0.6381069999999909,
+            "ordinaryMs": 0.22381599999999935
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.2338009999999997,
+            "productMs": 0.7533000000000243
+          },
+          {
+            "first": "product",
+            "productMs": 1.1081330000000094,
+            "ordinaryMs": 0.3541319999999928
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.37392099999999573,
+            "productMs": 3.1143029999999783
+          },
+          {
+            "first": "product",
+            "productMs": 0.7335510000000056,
+            "ordinaryMs": 0.3452580000000012
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.3525989999999979,
+            "productMs": 0.9359140000000252
+          },
+          {
+            "first": "product",
+            "productMs": 0.6336109999999735,
+            "ordinaryMs": 0.22396599999999012
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.2309269999999799,
+            "productMs": 0.7756140000000187
+          },
+          {
+            "first": "product",
+            "productMs": 0.6241170000000125,
+            "ordinaryMs": 0.2197400000000016
+          },
+          {
+            "first": "ordinary",
+            "ordinaryMs": 0.2200499999999863,
+            "productMs": 0.7736109999999883
+          }
+        ],
+        "summary": {
+          "product": {
+            "n": 30,
+            "medianMs": 0.7732804999999914,
+            "p95Ms": 1.145109000000005,
+            "minMs": 0.6145420000000001,
+            "maxMs": 3.1143029999999783,
+            "varianceMs2": 0.20181996192669638
+          },
+          "ordinary": {
+            "n": 30,
+            "medianMs": 0.22635449999999224,
+            "p95Ms": 0.3541319999999928,
+            "minMs": 0.21933900000000506,
+            "maxMs": 0.37392099999999573,
+            "varianceMs2": 0.0028728025963655423
+          }
+        },
+        "equivalentDiagnostics": true
+      }
+    ],
+    "live": [
+      {
+        "cases": 4,
+        "layerChecks": 8,
+        "setupMs": 2518.931123,
+        "cleanupMs": 308.7862329999989,
+        "containerMetrics": {
+          "memoryPeakBytes": 82812928,
+          "memoryCurrentBytes": 72138752,
+          "cpuUsageMicroseconds": 4281878
+        },
+        "firstPairs": [
+          {
+            "first": "product",
+            "productMs": 490.9903059999997,
+            "ordinaryMs": 492.95780799999966
+          },
+          {
+            "first": "ordinary",
+            "productMs": 459.53619000000026,
+            "ordinaryMs": 413.93964400000004
+          }
+        ],
+        "warmPairs": [
+          {
+            "first": "ordinary",
+            "productMs": 542.6189789999999,
+            "ordinaryMs": 456.5135389999996
+          },
+          {
+            "first": "product",
+            "productMs": 426.9914630000003,
+            "ordinaryMs": 410.6228689999998
+          },
+          {
+            "first": "product",
+            "productMs": 456.25779200000034,
+            "ordinaryMs": 412.80560700000024
+          },
+          {
+            "first": "ordinary",
+            "productMs": 422.01805499999955,
+            "ordinaryMs": 414.30777300000045
+          }
+        ],
+        "summary": {
+          "product": {
+            "n": 4,
+            "medianMs": 441.6246275000003,
+            "p95Ms": 542.6189789999999,
+            "minMs": 422.01805499999955,
+            "maxMs": 542.6189789999999,
+            "varianceMs2": 2339.1357710083016
+          },
+          "ordinary": {
+            "n": 4,
+            "medianMs": 413.55669000000034,
+            "p95Ms": 456.5135389999996,
+            "minMs": 410.6228689999998,
+            "maxMs": 456.5135389999996,
+            "varianceMs2": 363.64143511059694
+          }
+        },
+        "declarationBytes": 515,
+        "ordinarySharedRowsBytes": 515,
+        "explicitExpectationsPerMethod": 4,
+        "duplicatedExpectationsPerMethod": 0,
+        "equivalentFacts": true,
+        "equivalentDiagnostics": true,
+        "faultComparisons": 6
+      },
+      {
+        "cases": 16,
+        "layerChecks": 32,
+        "setupMs": 2083.388637,
+        "cleanupMs": 279.02699799999755,
+        "containerMetrics": {
+          "memoryPeakBytes": 82382848,
+          "memoryCurrentBytes": 72192000,
+          "cpuUsageMicroseconds": 13733520
+        },
+        "firstPairs": [
+          {
+            "first": "product",
+            "productMs": 1776.8494470000005,
+            "ordinaryMs": 1640.3438760000008
+          },
+          {
+            "first": "ordinary",
+            "productMs": 1783.3665750000018,
+            "ordinaryMs": 1697.799461999999
+          }
+        ],
+        "warmPairs": [
+          {
+            "first": "ordinary",
+            "productMs": 1689.2608590000018,
+            "ordinaryMs": 1712.5254539999987
+          },
+          {
+            "first": "product",
+            "productMs": 1688.3986899999982,
+            "ordinaryMs": 1722.1077729999997
+          },
+          {
+            "first": "product",
+            "productMs": 1704.025207999999,
+            "ordinaryMs": 1697.6031079999993
+          },
+          {
+            "first": "ordinary",
+            "productMs": 1791.112165999999,
+            "ordinaryMs": 1716.380065999998
+          }
+        ],
+        "summary": {
+          "product": {
+            "n": 4,
+            "medianMs": 1696.6430335000005,
+            "p95Ms": 1791.112165999999,
+            "minMs": 1688.3986899999982,
+            "maxMs": 1791.112165999999,
+            "varianceMs2": 1810.675159055425
+          },
+          "ordinary": {
+            "n": 4,
+            "medianMs": 1714.4527599999983,
+            "p95Ms": 1722.1077729999997,
+            "minMs": 1697.6031079999993,
+            "maxMs": 1722.1077729999997,
+            "varianceMs2": 82.20091670036496
+          }
+        },
+        "declarationBytes": 1559,
+        "ordinarySharedRowsBytes": 2053,
+        "explicitExpectationsPerMethod": 16,
+        "duplicatedExpectationsPerMethod": 0,
+        "equivalentFacts": true,
+        "equivalentDiagnostics": true,
+        "faultComparisons": 6
+      },
+      {
+        "cases": 64,
+        "layerChecks": 128,
+        "setupMs": 1928.144744000001,
+        "cleanupMs": 280.21385899999586,
+        "containerMetrics": {
+          "memoryPeakBytes": 85651456,
+          "memoryCurrentBytes": 74981376,
+          "cpuUsageMicroseconds": 53032735
+        },
+        "firstPairs": [
+          {
+            "first": "product",
+            "productMs": 7289.565754000003,
+            "ordinaryMs": 6987.209874
+          },
+          {
+            "first": "ordinary",
+            "productMs": 7098.032360999998,
+            "ordinaryMs": 6973.346486000002
+          }
+        ],
+        "warmPairs": [
+          {
+            "first": "ordinary",
+            "productMs": 6471.390948999993,
+            "ordinaryMs": 7093.874935999993
+          },
+          {
+            "first": "product",
+            "productMs": 6683.226639,
+            "ordinaryMs": 6612.4948129999975
+          },
+          {
+            "first": "product",
+            "productMs": 6463.975210000004,
+            "ordinaryMs": 6516.253792999996
+          },
+          {
+            "first": "ordinary",
+            "productMs": 6975.311281000002,
+            "ordinaryMs": 6482.508063999994
+          }
+        ],
+        "summary": {
+          "product": {
+            "n": 4,
+            "medianMs": 6577.308793999997,
+            "p95Ms": 6975.311281000002,
+            "minMs": 6463.975210000004,
+            "maxMs": 6975.311281000002,
+            "varianceMs2": 43357.14115388866
+          },
+          "ordinary": {
+            "n": 4,
+            "medianMs": 6564.374302999997,
+            "p95Ms": 7093.874935999993,
+            "minMs": 6482.508063999994,
+            "maxMs": 7093.874935999993,
+            "varianceMs2": 60402.50768194676
+          }
+        },
+        "declarationBytes": 5399,
+        "ordinarySharedRowsBytes": 8201,
+        "explicitExpectationsPerMethod": 64,
+        "duplicatedExpectationsPerMethod": 0,
+        "equivalentFacts": true,
+        "equivalentDiagnostics": true,
+        "faultComparisons": 6
+      }
+    ],
+    "processPeakRssKiB": 154412
+  },
+  "package": {
+    "package": "tenant-contracts",
+    "version": "0.0.0",
+    "private": true,
+    "runtimeDependencies": 0,
+    "files": [
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "DISCLOSURE",
+      "LICENSE",
+      "README.md",
+      "SECURITY.md",
+      "bin/tenant-contracts.mjs",
+      "dist/adapter-runner.d.ts",
+      "dist/adapter-runner.js",
+      "dist/contract.d.ts",
+      "dist/contract.js",
+      "dist/declaration.d.ts",
+      "dist/declaration.js",
+      "dist/evidence-report.d.ts",
+      "dist/evidence-report.js",
+      "dist/http-adapter.d.ts",
+      "dist/http-adapter.js",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/postgres-adapter.d.ts",
+      "dist/postgres-adapter.js",
+      "dist/product-core.d.ts",
+      "dist/product-core.js",
+      "dist/report.d.ts",
+      "dist/report.js",
+      "dist/run-declaration.d.ts",
+      "dist/run-declaration.js",
+      "dist/run-summary.d.ts",
+      "dist/run-summary.js",
+      "docs/api.md",
+      "docs/benchmarks.md",
+      "docs/ecosystem.md",
+      "docs/http-adapter.md",
+      "docs/installation.md",
+      "docs/m3-adapters-cli.md",
+      "docs/quality-gates.md",
+      "docs/report-v1.schema.json",
+      "docs/reporting.md",
+      "examples/contract.json",
+      "examples/local-fixture.mjs",
+      "package.json",
+      "src/local-psql.mjs"
+    ],
+    "packedBytes": 34880,
+    "unpackedBytes": 127159,
+    "sha256": "8d2512d189690613c0983d2f5f7160896b27e043d88dc63aacd0cd1843f19f6a",
+    "packageMs": 354.159452,
+    "installMs": 357.18864800000006,
+    "cleanConsumer": "PASS",
+    "installedCli": "PASS",
+    "liveObservations": 8,
+    "cleanup": "succeeded"
+  }
+}
