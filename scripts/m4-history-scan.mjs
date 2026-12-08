@@ -16,7 +16,10 @@ const rules = [
   ["slack-token", /\bxox[baprs]-[A-Za-z0-9-]{20,255}\b/],
   ["stripe-live", /\b(?:sk|rk)_live_[A-Za-z0-9]{16,255}\b/],
   ["google-api-key", /\bAIza[A-Za-z0-9_-]{35}\b/],
-  ["credential-url", /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|https?):\/\/[^/\s:@]+:[^/\s@]+@/i],
+  [
+    "credential-url",
+    /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|https?):\/\/[^/\s:@]+:[^/\s@]+@/i,
+  ],
   [
     "credential-assignment",
     /\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password|passwd|authorization)\s*[:=]\s*["'][A-Za-z0-9_./+=-]{24,512}["']/i,
@@ -32,9 +35,12 @@ assert.ok(matches("-----BEGIN " + "PRIVATE KEY-----").includes("private-key"));
 assert.ok(matches("postgres" + "://user:example@localhost/db").includes("credential-url"));
 assert.ok(matches('password="' + "a".repeat(24) + '"').includes("credential-assignment"));
 
-const refs = git(["for-each-ref", "--format=%(objectname)", "refs/heads", "refs/remotes", "refs/tags"], {
-  encoding: "utf8",
-})
+const refs = git(
+  ["for-each-ref", "--format=%(objectname)", "refs/heads", "refs/remotes", "refs/tags"],
+  {
+    encoding: "utf8",
+  },
+)
   .trim()
   .split("\n")
   .filter(Boolean);
@@ -78,7 +84,8 @@ process.stdout.write(
       objects: ids.length,
       counts,
       findings,
-      scope: "reachable fetched refs; bounded heuristic rules; no raw matches; not a security guarantee",
+      scope:
+        "reachable fetched refs; bounded heuristic rules; no raw matches; not a security guarantee",
     }) +
     "\n",
 );
