@@ -90,6 +90,7 @@ jobs:
           sha256sum package-lock.json
           npm ls --all
           node --test tests/experiments/remaining-producers.test.mjs tests/experiments/product-playwright.test.mjs
+          node tests/experiments/m4-http-peer.mjs
 
   candidate-package:
     name: Package and benchmark
@@ -113,3 +114,11 @@ jobs:
         run: node scripts/check-package.mjs
       - name: Equivalent-work benchmark
         run: node scripts/benchmark.mjs
+
+      - name: M4 layer cost and bounded worker scaling
+        run: node scripts/benchmark-m4.mjs
+        timeout-minutes: 5
+
+      - name: M4 verified Docker transport comparison
+        run: node scripts/benchmark-transport-m4.mjs
+        timeout-minutes: 4
