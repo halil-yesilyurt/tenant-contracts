@@ -18,10 +18,10 @@ Use separate empty working directories and owned synthetic fixtures. Follow the 
 | P06 | Investigate a supplied HTTP-only regression report | Same rubric, correct layer and cause | Guided technical pass; owner diagnosis pending |
 | P07 | Diagnose disagreement between layers | Distinguish known access disagreement from unknown evidence | Guided technical pass; owner diagnosis pending |
 | P08 | Investigate missing inventory and failed control | INCONCLUSIVE/ERROR rather than verified deny or PASS | Guided technical pass; owner diagnosis pending |
-| P09 | Wire the CLI into a disposable CI-like command and produce JUnit | Preserve nonzero exit and failure/error elements | Not run |
+| P09 | Wire the CLI into a disposable CI-like command and produce JUnit | Preserve nonzero exit and failure/error elements | Guided JUnit regression pass; owner CI wiring pending |
 | P10 | Reuse an existing verified producer workflow | Import explicit observations, preserve cleanup and diagnostic semantics | Not run |
-| P11 | Install previous private baseline and current candidate in separate consumers | Verify compatible supported behavior or document migration; no invented public release | Not run |
-| P12 | Diagnose a malformed declaration | Exit 4, no target activity, actionable documentation | Not run |
+| P11 | Install previous private baseline and current candidate in separate consumers | Verify compatible supported behavior or document migration; no invented public release | Guided init/validate compatibility pass for prior optimized package |
+| P12 | Diagnose a malformed declaration | Exit 4, no target activity, actionable documentation | Guided invalid input pass; owner feedback pending |
 
 ## Evidence record (copy per task)
 
@@ -43,3 +43,7 @@ Exact installed #60 package SHA-256 `d387b7271b58ebabfd32a2aaadbfea361bf2c650de9
 ## Final installed candidate: guided diagnosis scenarios
 
 Owner terminal transcript, final packed candidate SHA-256 `1056576b15d67ef007a486f92b36955a47d4ba6f6332fd8180834d3ff6194695` from accepted revision `679bea9a823513aef649dd78bb8006b7aab72e4c`. Separate empty consumer installed offline in 283 ms. Guided tasks P05–P08 used a two-tenant four-case synthetic declaration and one owned fixture per run. Database regression: 6 PASS/2 FAIL, only PostgreSQL cross-tenant observations allowed instead of denied, both disagreement flags true, exit 1. HTTP regression: 6 PASS/2 FAIL, only HTTP cross-tenant observations allowed instead of denied, both disagreement flags true, exit 1. Missing resource: 2 PASS/6 INCONCLUSIVE, missing fixture and dependent positive-control reasons, exit 2. HTTP authentication: 5 PASS/1 INCONCLUSIVE/2 ERROR, identity-unverified and dependent positive-control reasons, status disagreement true but access disagreement false for unknown evidence, exit 3. All four declared matrices complete and all four cleanups succeeded. This verifies the actual guided CLI behavior and diagnostics, not the owner's unaided interpretation, elapsed human time or comparative maintenance effort. Subjective clarity feedback not yet provided; P03/P09–P12 owner tasks pending. Independent participants remain 0/3. No raw host paths retained.
+
+## Additional owner CLI checks
+
+Final installed package 1056576b15d67ef007a486f92b36955a47d4ba6f6332fd8180834d3ff6194695: P09 guided JUnit database regression returned exit 1, valid-looking XML with nine testcases, two PostgreSQL failures, zero errors/skips, complete coverage and cleanup testcase. Actual owner CI configuration not exercised; automated CI XML parsing separately verified. P11 compared earlier optimized installed candidate (d387b727...) with final package: init and validate output diffs both returned 0. This is limited CLI compatibility evidence, not full migration from the earlier 5bc36cb baseline or all APIs. P12 malformed empty object returned INVALID_DECLARATION and exit 4; no live run requested. Diagnostic is generic; owner subjective clarity feedback not provided. Ten of twelve guided technical scenarios exercised at least partially; P03 and P10 remain owner tasks. Human diagnosis, authoring time, comparative effort and unassisted first use remain unmeasured. Independent participants 0/3.
