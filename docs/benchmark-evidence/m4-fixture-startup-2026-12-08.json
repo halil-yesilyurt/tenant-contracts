@@ -1,0 +1,313 @@
+{
+  "source": {
+    "run": 48085701360,
+    "job": 147545661486,
+    "head": "2f83e1d65c6154abed78f486f1d0f33bdd903005"
+  },
+  "node": "v24.22.3",
+  "scope": "warm pinned image, fresh owned container each run; same full pre-setup verification",
+  "workloads": [
+    {
+      "size": 2,
+      "cases": 4,
+      "pairs": [
+        {
+          "order": [
+            "always",
+            "missing"
+          ],
+          "always": {
+            "setupMs": 2164.68564,
+            "observationMs": 159.55819699999938,
+            "cleanupMs": 99.0011999999997,
+            "totalMs": 2423.2668340000005
+          },
+          "missing": {
+            "setupMs": 1490.812014,
+            "observationMs": 146.59674199999972,
+            "cleanupMs": 97.79781899999944,
+            "totalMs": 1735.23949
+          }
+        },
+        {
+          "order": [
+            "missing",
+            "always"
+          ],
+          "missing": {
+            "setupMs": 1534.4093060000005,
+            "observationMs": 147.95430399999896,
+            "cleanupMs": 103.6941110000007,
+            "totalMs": 1786.0803339999993
+          },
+          "always": {
+            "setupMs": 1666.0572769999999,
+            "observationMs": 146.63273899999876,
+            "cleanupMs": 106.5135879999998,
+            "totalMs": 1919.2128479999992
+          }
+        },
+        {
+          "order": [
+            "always",
+            "missing"
+          ],
+          "always": {
+            "setupMs": 1651.5664730000008,
+            "observationMs": 175.74077100000068,
+            "cleanupMs": 102.70180199999959,
+            "totalMs": 1930.018180000001
+          },
+          "missing": {
+            "setupMs": 1514.1381439999986,
+            "observationMs": 149.34099799999967,
+            "cleanupMs": 107.84369700000025,
+            "totalMs": 1771.3316379999997
+          }
+        },
+        {
+          "order": [
+            "missing",
+            "always"
+          ],
+          "missing": {
+            "setupMs": 1489.861465,
+            "observationMs": 150.88074699999925,
+            "cleanupMs": 100.70576900000015,
+            "totalMs": 1741.4597400000002
+          },
+          "always": {
+            "setupMs": 1682.1244109999989,
+            "observationMs": 180.31752700000288,
+            "cleanupMs": 105.44869699999981,
+            "totalMs": 1967.9049329999998
+          }
+        },
+        {
+          "order": [
+            "always",
+            "missing"
+          ],
+          "always": {
+            "setupMs": 1658.1274410000005,
+            "observationMs": 178.2108249999983,
+            "cleanupMs": 100.93385099999796,
+            "totalMs": 1937.281049000001
+          },
+          "missing": {
+            "setupMs": 1470.1060810000017,
+            "observationMs": 145.4489500000018,
+            "cleanupMs": 108.01195599999846,
+            "totalMs": 1723.5765140000003
+          }
+        },
+        {
+          "order": [
+            "missing",
+            "always"
+          ],
+          "missing": {
+            "setupMs": 977.6667699999998,
+            "observationMs": 192.27933199999825,
+            "cleanupMs": 101.6040929999981,
+            "totalMs": 1271.5596800000021
+          },
+          "always": {
+            "setupMs": 2166.697551000001,
+            "observationMs": 145.19466300000204,
+            "cleanupMs": 100.20668099999966,
+            "totalMs": 2412.1378939999995
+          }
+        }
+      ],
+      "summary": {
+        "always": {
+          "setup": {
+            "n": 6,
+            "medianMs": 1674.0908439999994,
+            "p95Ms": 2166.697551000001
+          },
+          "total": {
+            "n": 6,
+            "medianMs": 1952.5929910000004,
+            "p95Ms": 2423.2668340000005
+          }
+        },
+        "missing": {
+          "setup": {
+            "n": 6,
+            "medianMs": 1490.3367395,
+            "p95Ms": 1534.4093060000005
+          },
+          "total": {
+            "n": 6,
+            "medianMs": 1738.349615,
+            "p95Ms": 1786.0803339999993
+          }
+        }
+      }
+    },
+    {
+      "size": 4,
+      "cases": 16,
+      "pairs": [
+        {
+          "order": [
+            "always",
+            "missing"
+          ],
+          "always": {
+            "setupMs": 1668.4975599999998,
+            "observationMs": 338.83532299999933,
+            "cleanupMs": 95.935765000002,
+            "totalMs": 2103.303716000002
+          },
+          "missing": {
+            "setupMs": 1498.6976809999978,
+            "observationMs": 312.0615450000005,
+            "cleanupMs": 101.18508599999768,
+            "totalMs": 1911.964434999998
+          }
+        },
+        {
+          "order": [
+            "missing",
+            "always"
+          ],
+          "missing": {
+            "setupMs": 979.8645369999977,
+            "observationMs": 326.3670290000009,
+            "cleanupMs": 107.57852300000013,
+            "totalMs": 1413.839348999998
+          },
+          "always": {
+            "setupMs": 2164.1051119999975,
+            "observationMs": 323.7122840000011,
+            "cleanupMs": 101.80093800000031,
+            "totalMs": 2589.6483819999994
+          }
+        },
+        {
+          "order": [
+            "always",
+            "missing"
+          ],
+          "always": {
+            "setupMs": 1639.2789809999958,
+            "observationMs": 304.3311440000034,
+            "cleanupMs": 100.32889099999738,
+            "totalMs": 2043.9802060000002
+          },
+          "missing": {
+            "setupMs": 973.0860079999984,
+            "observationMs": 313.4777959999992,
+            "cleanupMs": 96.9258439999976,
+            "totalMs": 1383.519266999996
+          }
+        },
+        {
+          "order": [
+            "missing",
+            "always"
+          ],
+          "missing": {
+            "setupMs": 997.6868650000033,
+            "observationMs": 345.5161730000036,
+            "cleanupMs": 99.96835199999623,
+            "totalMs": 1443.1928460000054
+          },
+          "always": {
+            "setupMs": 1623.9397690000042,
+            "observationMs": 305.6563460000034,
+            "cleanupMs": 97.98131799999828,
+            "totalMs": 2027.6043649999992
+          }
+        },
+        {
+          "order": [
+            "always",
+            "missing"
+          ],
+          "always": {
+            "setupMs": 1612.8698240000012,
+            "observationMs": 300.6899009999979,
+            "cleanupMs": 99.82122299999901,
+            "totalMs": 2013.40279
+          },
+          "missing": {
+            "setupMs": 972.7345060000007,
+            "observationMs": 321.72741099999985,
+            "cleanupMs": 100.6871039999969,
+            "totalMs": 1395.177886999998
+          }
+        },
+        {
+          "order": [
+            "missing",
+            "always"
+          ],
+          "missing": {
+            "setupMs": 989.6809109999958,
+            "observationMs": 310.279042999995,
+            "cleanupMs": 99.97452599999815,
+            "totalMs": 1399.956779
+          },
+          "always": {
+            "setupMs": 1639.8730150000047,
+            "observationMs": 339.3032569999996,
+            "cleanupMs": 100.6445290000047,
+            "totalMs": 2079.844450000004
+          }
+        }
+      ],
+      "summary": {
+        "always": {
+          "setup": {
+            "n": 6,
+            "medianMs": 1639.5759980000003,
+            "p95Ms": 2164.1051119999975
+          },
+          "total": {
+            "n": 6,
+            "medianMs": 2061.912328000002,
+            "p95Ms": 2589.6483819999994
+          }
+        },
+        "missing": {
+          "setup": {
+            "n": 6,
+            "medianMs": 984.7727239999967,
+            "p95Ms": 1498.6976809999978
+          },
+          "total": {
+            "n": 6,
+            "medianMs": 1406.898063999999,
+            "p95Ms": 1911.964434999998
+          }
+        }
+      }
+    }
+  ],
+  "faultModes": [
+    {
+      "mode": "database-regression",
+      "parity": true,
+      "cleanup": "succeeded"
+    },
+    {
+      "mode": "http-regression",
+      "parity": true,
+      "cleanup": "succeeded"
+    },
+    {
+      "mode": "missing-resource",
+      "parity": true,
+      "cleanup": "succeeded"
+    },
+    {
+      "mode": "wrong-run",
+      "parity": true,
+      "cleanup": "succeeded"
+    }
+  ]
+}
