@@ -113,3 +113,7 @@ jobs:
         run: node scripts/check-package.mjs
       - name: Equivalent-work benchmark
         run: node scripts/benchmark.mjs
+
+      - name: M4 layer cost and bounded worker scaling
+        run: node scripts/benchmark-m4.mjs
+        timeout-minutes: 5
