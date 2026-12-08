@@ -28,42 +28,43 @@ function execute(args, signal, input, maxBuffer) {
   });
 }
 
-async function verify(request) {
-  const raw = await execute(["inspect", request.container], request.signal, "", 1024 * 1024);
-  const [record] = JSON.parse(raw);
+// Validate both independent Docker objects from one bounded inspection. The
+// full container ID and pinned image reference are requested on every session.
+export function verifyLocalInspection(records, request) {
+  if (!Array.isArray(records) || records.length !== 2) {
+    throw new Error("Local PostgreSQL fixture identity was not verified.");
+  }
+  const [record, inspectedImage] = records;
   if (
     !record ||
     record.Id !== request.container ||
-    record.Config.Labels?.[label] !== request.run ||
-    record.Config.Image !== image ||
-    record.State.Running !== true ||
-    record.HostConfig.NetworkMode !== "none" ||
-    record.HostConfig.Privileged !== false ||
-    record.HostConfig.Memory !== 536870912 ||
-    record.HostConfig.MemorySwap !== 536870912 ||
-    record.HostConfig.NanoCpus !== 1000000000 ||
-    record.HostConfig.PidsLimit !== 128 ||
-    Object.keys(record.HostConfig.PortBindings ?? {}).length !== 0 ||
-    record.Mounts.some((mount) => mount.Type === "bind")
+    record.Config?.Labels?.[label] !== request.run ||
+    record.Config?.Image !== image ||
+    record.State?.Running !== true ||
+    record.HostConfig?.NetworkMode !== "none" ||
+    record.HostConfig?.Privileged !== false ||
+    record.HostConfig?.Memory !== 536870912 ||
+    record.HostConfig?.MemorySwap !== 536870912 ||
+    record.HostConfig?.NanoCpus !== 1000000000 ||
+    record.HostConfig?.PidsLimit !== 128 ||
+    Object.keys(record.HostConfig?.PortBindings ?? {}).length !== 0 ||
+    !Array.isArray(record.Mounts) ||
+    record.Mounts.some((mount) => mount.Type === "bind") ||
+    typeof record.Image !== "string" ||
+    !/^sha256:[a-f0-9]{64}$/.test(record.Image) ||
+    inspectedImage?.Id !== record.Image ||
+    !Array.isArray(inspectedImage.RepoDigests) ||
+    !inspectedImage.RepoDigests.some(
+      (digest) => typeof digest === "string" && digest.endsWith(image.slice(image.indexOf("@"))),
+    )
   ) {
     throw new Error("Local PostgreSQL fixture identity was not verified.");
   }
-  const digests = JSON.parse(
-    await execute(
-      ["image", "inspect", "--format", "{{json .RepoDigests}}", record.Image],
-      request.signal,
-      "",
-      16384,
-    ),
-  );
-  if (
-    !Array.isArray(digests) ||
-    !digests.some((digest) => {
-      return typeof digest === "string" && digest.endsWith(image.slice(image.indexOf("@")));
-    })
-  ) {
-    throw new Error("Local PostgreSQL fixture image was not verified.");
-  }
+}
+
+async function verify(request) {
+  const raw = await execute(["inspect", request.container, image], request.signal, "", 1024 * 1024);
+  verifyLocalInspection(JSON.parse(raw), request);
 }
 
 /** Trusted transport for the candidate's fixed scripts, not a public SQL execution API. */
