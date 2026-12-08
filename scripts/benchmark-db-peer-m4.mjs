@@ -79,9 +79,7 @@ function peerScript(config, actor, rows) {
         row.id +
         "', 'rows', COALESCE(json_agg(row_to_json(v)), '[]'::json)) AS fact" +
         index,
-      "FROM (SELECT id, tenant FROM public.documents WHERE id = '" +
-        row.resource +
-        "' LIMIT 2) v",
+      "FROM (SELECT id, tenant FROM public.documents WHERE id = '" + row.resource + "' LIMIT 2) v",
       "\\gset",
       "\\echo FACT :fact" + index,
     ]),
@@ -164,8 +162,7 @@ async function peer(rows, config) {
       entries: rows
         .map((row, index) => ({ row, index }))
         .filter(
-          ({ row }) =>
-            row.actor === actor.id && inventory.get(row.resource) === row.resourceTenant,
+          ({ row }) => row.actor === actor.id && inventory.get(row.resource) === row.resourceTenant,
         ),
     }))
     .filter(({ entries }) => entries.length);
