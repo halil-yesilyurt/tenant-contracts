@@ -1,0 +1,558 @@
+{
+  "source": {
+    "run": 48062578174,
+    "job": 147464377210,
+    "head": "0ee0c4c45eb91de1e64d50006bf0c9428e05a004"
+  },
+  "schemaVersion": 1,
+  "node": "v24.22.3",
+  "pgTap": "1.3.4",
+  "scope": "Independent pgTAP collector, common verified Docker transport, same read-only target facts, extra TAP assertion bookkeeping; not a standalone transport or framework ranking.",
+  "workloads": [
+    {
+      "cases": 4,
+      "mode": "secure",
+      "setupMs": 2298.4563350000003,
+      "extensionSetupMs": 1257.7156189999996,
+      "cleanupMs": 284.7875990000002,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 245.77294500000016,
+          "candidateCpuUs": 11757,
+          "candidateRssBefore": 66301952,
+          "candidateRssAfter": 66433024,
+          "candidateSessions": 2,
+          "pgtapMs": 288.70408599999973,
+          "pgtapCpuUs": 14463,
+          "pgtapRssBefore": 66433024,
+          "pgtapRssAfter": 66957312,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 280.63432900000043,
+          "pgtapCpuUs": 10085,
+          "pgtapRssBefore": 66957312,
+          "pgtapRssAfter": 67088384,
+          "pgtapSessions": 2,
+          "candidateMs": 288.9420739999996,
+          "candidateCpuUs": 10907,
+          "candidateRssBefore": 67088384,
+          "candidateRssAfter": 67219456,
+          "candidateSessions": 2
+        }
+      ],
+      "warmPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 244.19250700000066,
+          "candidateCpuUs": 11182,
+          "candidateRssBefore": 67219456,
+          "candidateRssAfter": 67481600,
+          "candidateSessions": 2,
+          "pgtapMs": 285.77707499999997,
+          "pgtapCpuUs": 10770,
+          "pgtapRssBefore": 67481600,
+          "pgtapRssAfter": 67743744,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 288.24474100000043,
+          "pgtapCpuUs": 10311,
+          "pgtapRssBefore": 67743744,
+          "pgtapRssAfter": 72843264,
+          "pgtapSessions": 2,
+          "candidateMs": 285.118109,
+          "candidateCpuUs": 8710,
+          "candidateRssBefore": 72843264,
+          "candidateRssAfter": 72843264,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 230.07193199999983,
+          "candidateCpuUs": 9322,
+          "candidateRssBefore": 72843264,
+          "candidateRssAfter": 73105408,
+          "candidateSessions": 2,
+          "pgtapMs": 295.95288299999993,
+          "pgtapCpuUs": 11904,
+          "pgtapRssBefore": 73105408,
+          "pgtapRssAfter": 73236480,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 289.116497,
+          "pgtapCpuUs": 9549,
+          "pgtapRssBefore": 73236480,
+          "pgtapRssAfter": 73236480,
+          "pgtapSessions": 2,
+          "candidateMs": 277.95534299999963,
+          "candidateCpuUs": 8799,
+          "candidateRssBefore": 73236480,
+          "candidateRssAfter": 73367552,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 235.67754700000023,
+          "candidateCpuUs": 8604,
+          "candidateRssBefore": 73367552,
+          "candidateRssAfter": 73367552,
+          "candidateSessions": 2,
+          "pgtapMs": 289.78791,
+          "pgtapCpuUs": 10535,
+          "pgtapRssBefore": 73367552,
+          "pgtapRssAfter": 73367552,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 304.19054400000005,
+          "pgtapCpuUs": 9463,
+          "pgtapRssBefore": 73367552,
+          "pgtapRssAfter": 73498624,
+          "pgtapSessions": 2,
+          "candidateMs": 280.68623800000023,
+          "candidateCpuUs": 7924,
+          "candidateRssBefore": 73498624,
+          "candidateRssAfter": 73498624,
+          "candidateSessions": 2
+        }
+      ],
+      "summary": {
+        "candidate": {
+          "n": 6,
+          "medianMs": 261.07392500000014,
+          "p95Ms": 285.118109,
+          "varianceMs2": 518.6284188004781
+        },
+        "pgtap": {
+          "n": 6,
+          "medianMs": 289.4522035,
+          "p95Ms": 304.19054400000005,
+          "varianceMs2": 38.34644210094794
+        }
+      },
+      "exactObservationParity": true
+    },
+    {
+      "cases": 16,
+      "mode": "secure",
+      "setupMs": 2274.582248999999,
+      "extensionSetupMs": 699.8467820000005,
+      "cleanupMs": 267.82422399999996,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 516.7361769999989,
+          "candidateCpuUs": 17543,
+          "candidateRssBefore": 74649600,
+          "candidateRssAfter": 74649600,
+          "candidateSessions": 4,
+          "pgtapMs": 593.6655989999999,
+          "pgtapCpuUs": 18520,
+          "pgtapRssBefore": 74649600,
+          "pgtapRssAfter": 74780672,
+          "pgtapSessions": 4
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 611.6491349999997,
+          "pgtapCpuUs": 21072,
+          "pgtapRssBefore": 74780672,
+          "pgtapRssAfter": 74780672,
+          "pgtapSessions": 4,
+          "candidateMs": 561.5164499999992,
+          "candidateCpuUs": 16920,
+          "candidateRssBefore": 74780672,
+          "candidateRssAfter": 75042816,
+          "candidateSessions": 4
+        }
+      ],
+      "warmPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 510.0704919999989,
+          "candidateCpuUs": 19318,
+          "candidateRssBefore": 75042816,
+          "candidateRssAfter": 75304960,
+          "candidateSessions": 4,
+          "pgtapMs": 600.0516619999999,
+          "pgtapCpuUs": 20853,
+          "pgtapRssBefore": 75304960,
+          "pgtapRssAfter": 75304960,
+          "pgtapSessions": 4
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 547.2820150000007,
+          "pgtapCpuUs": 23280,
+          "pgtapRssBefore": 75304960,
+          "pgtapRssAfter": 75567104,
+          "pgtapSessions": 4,
+          "candidateMs": 569.1151950000003,
+          "candidateCpuUs": 25850,
+          "candidateRssBefore": 75567104,
+          "candidateRssAfter": 76615680,
+          "candidateSessions": 4
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 529.6503840000005,
+          "candidateCpuUs": 19646,
+          "candidateRssBefore": 76615680,
+          "candidateRssAfter": 76615680,
+          "candidateSessions": 4,
+          "pgtapMs": 581.7038979999998,
+          "pgtapCpuUs": 19880,
+          "pgtapRssBefore": 76615680,
+          "pgtapRssAfter": 77271040,
+          "pgtapSessions": 4
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 592.8109999999979,
+          "pgtapCpuUs": 24663,
+          "pgtapRssBefore": 77271040,
+          "pgtapRssAfter": 78712832,
+          "pgtapSessions": 4,
+          "candidateMs": 573.5348879999983,
+          "candidateCpuUs": 21133,
+          "candidateRssBefore": 78712832,
+          "candidateRssAfter": 78712832,
+          "candidateSessions": 4
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 528.3553439999996,
+          "candidateCpuUs": 17888,
+          "candidateRssBefore": 78712832,
+          "candidateRssAfter": 79237120,
+          "candidateSessions": 4,
+          "pgtapMs": 600.5808679999973,
+          "pgtapCpuUs": 22140,
+          "pgtapRssBefore": 79237120,
+          "pgtapRssAfter": 80678912,
+          "pgtapSessions": 4
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 586.024099000002,
+          "pgtapCpuUs": 16301,
+          "pgtapRssBefore": 80678912,
+          "pgtapRssAfter": 80678912,
+          "pgtapSessions": 4,
+          "candidateMs": 504.2182069999981,
+          "candidateCpuUs": 15873,
+          "candidateRssBefore": 80678912,
+          "candidateRssAfter": 80678912,
+          "candidateSessions": 4
+        }
+      ],
+      "summary": {
+        "candidate": {
+          "n": 6,
+          "medianMs": 529.002864,
+          "p95Ms": 573.5348879999983,
+          "varianceMs2": 714.4130701099992
+        },
+        "pgtap": {
+          "n": 6,
+          "medianMs": 589.4175495,
+          "p95Ms": 600.5808679999973,
+          "varianceMs2": 327.4147614146057
+        }
+      },
+      "exactObservationParity": true
+    },
+    {
+      "cases": 64,
+      "mode": "secure",
+      "setupMs": 2336.059491,
+      "extensionSetupMs": 703.0630590000001,
+      "cleanupMs": 276.78965400000016,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 1042.701807999998,
+          "candidateCpuUs": 37881,
+          "candidateRssBefore": 81465344,
+          "candidateRssAfter": 81465344,
+          "candidateSessions": 8,
+          "pgtapMs": 1177.239486999999,
+          "pgtapCpuUs": 41795,
+          "pgtapRssBefore": 81465344,
+          "pgtapRssAfter": 81465344,
+          "pgtapSessions": 8
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 1231.861237000001,
+          "pgtapCpuUs": 42559,
+          "pgtapRssBefore": 81465344,
+          "pgtapRssAfter": 81465344,
+          "pgtapSessions": 8,
+          "candidateMs": 1163.3930839999994,
+          "candidateCpuUs": 41864,
+          "candidateRssBefore": 81465344,
+          "candidateRssAfter": 81465344,
+          "candidateSessions": 8
+        }
+      ],
+      "warmPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 1055.3136400000003,
+          "candidateCpuUs": 37470,
+          "candidateRssBefore": 81465344,
+          "candidateRssAfter": 81465344,
+          "candidateSessions": 8,
+          "pgtapMs": 1187.4751749999996,
+          "pgtapCpuUs": 42681,
+          "pgtapRssBefore": 81465344,
+          "pgtapRssAfter": 82382848,
+          "pgtapSessions": 8
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 1186.8286530000005,
+          "pgtapCpuUs": 43123,
+          "pgtapRssBefore": 82382848,
+          "pgtapRssAfter": 82382848,
+          "pgtapSessions": 8,
+          "candidateMs": 1078.6569540000019,
+          "candidateCpuUs": 34754,
+          "candidateRssBefore": 82382848,
+          "candidateRssAfter": 82382848,
+          "candidateSessions": 8
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 1027.4041329999964,
+          "candidateCpuUs": 34842,
+          "candidateRssBefore": 82382848,
+          "candidateRssAfter": 82382848,
+          "candidateSessions": 8,
+          "pgtapMs": 1188.0248869999996,
+          "pgtapCpuUs": 44893,
+          "pgtapRssBefore": 82382848,
+          "pgtapRssAfter": 82644992,
+          "pgtapSessions": 8
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 1189.5647129999998,
+          "pgtapCpuUs": 40283,
+          "pgtapRssBefore": 82644992,
+          "pgtapRssAfter": 82644992,
+          "pgtapSessions": 8,
+          "candidateMs": 1399.0873409999986,
+          "candidateCpuUs": 42624,
+          "candidateRssBefore": 82644992,
+          "candidateRssAfter": 82644992,
+          "candidateSessions": 8
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 1302.2713409999997,
+          "candidateCpuUs": 64047,
+          "candidateRssBefore": 82644992,
+          "candidateRssAfter": 82776064,
+          "candidateSessions": 8,
+          "pgtapMs": 1215.0239230000007,
+          "pgtapCpuUs": 43520,
+          "pgtapRssBefore": 82776064,
+          "pgtapRssAfter": 82776064,
+          "pgtapSessions": 8
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 1211.5743660000007,
+          "pgtapCpuUs": 50178,
+          "pgtapRssBefore": 82776064,
+          "pgtapRssAfter": 84815872,
+          "pgtapSessions": 8,
+          "candidateMs": 1094.516036000001,
+          "candidateCpuUs": 46532,
+          "candidateRssBefore": 84815872,
+          "candidateRssAfter": 85995520,
+          "candidateSessions": 8
+        }
+      ],
+      "summary": {
+        "candidate": {
+          "n": 6,
+          "medianMs": 1086.5864950000014,
+          "p95Ms": 1399.0873409999986,
+          "varianceMs2": 19474.728126693826
+        },
+        "pgtap": {
+          "n": 6,
+          "medianMs": 1188.7947999999997,
+          "p95Ms": 1215.0239230000007,
+          "varianceMs2": 144.2062233701273
+        }
+      },
+      "exactObservationParity": true
+    }
+  ],
+  "faultModes": [
+    {
+      "cases": 4,
+      "mode": "database-regression",
+      "setupMs": 2228.527725,
+      "extensionSetupMs": 714.4459470000002,
+      "cleanupMs": 267.0481540000037,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 280.1140130000058,
+          "candidateCpuUs": 8008,
+          "candidateRssBefore": 85995520,
+          "candidateRssAfter": 86257664,
+          "candidateSessions": 2,
+          "pgtapMs": 294.8298270000014,
+          "pgtapCpuUs": 11634,
+          "pgtapRssBefore": 86257664,
+          "pgtapRssAfter": 86913024,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 290.23303699999815,
+          "pgtapCpuUs": 8588,
+          "pgtapRssBefore": 86913024,
+          "pgtapRssAfter": 87306240,
+          "pgtapSessions": 2,
+          "candidateMs": 240.0236870000008,
+          "candidateCpuUs": 7996,
+          "candidateRssBefore": 87306240,
+          "candidateRssAfter": 87830528,
+          "candidateSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    },
+    {
+      "cases": 4,
+      "mode": "missing-resource",
+      "setupMs": 2216.5642389999994,
+      "extensionSetupMs": 742.4298359999957,
+      "cleanupMs": 277.8098969999992,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 258.2356279999949,
+          "candidateCpuUs": 7311,
+          "candidateRssBefore": 88616960,
+          "candidateRssAfter": 88616960,
+          "candidateSessions": 2,
+          "pgtapMs": 287.6433939999988,
+          "pgtapCpuUs": 8253,
+          "pgtapRssBefore": 88616960,
+          "pgtapRssAfter": 88616960,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 279.5382989999998,
+          "pgtapCpuUs": 7752,
+          "pgtapRssBefore": 88616960,
+          "pgtapRssAfter": 88616960,
+          "pgtapSessions": 2,
+          "candidateMs": 237.32295200000226,
+          "candidateCpuUs": 12618,
+          "candidateRssBefore": 88616960,
+          "candidateRssAfter": 89010176,
+          "candidateSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    },
+    {
+      "cases": 4,
+      "mode": "privileged-role",
+      "setupMs": 2309.5672909999994,
+      "extensionSetupMs": 699.8027740000034,
+      "cleanupMs": 282.9856349999973,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 243.05854700000054,
+          "candidateCpuUs": 9094,
+          "candidateRssBefore": 89010176,
+          "candidateRssAfter": 89010176,
+          "candidateSessions": 2,
+          "pgtapMs": 281.2327379999988,
+          "pgtapCpuUs": 11420,
+          "pgtapRssBefore": 89010176,
+          "pgtapRssAfter": 89010176,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 242.94403199999942,
+          "pgtapCpuUs": 7778,
+          "pgtapRssBefore": 89010176,
+          "pgtapRssAfter": 89010176,
+          "pgtapSessions": 2,
+          "candidateMs": 266.88215800000035,
+          "candidateCpuUs": 8184,
+          "candidateRssBefore": 89010176,
+          "candidateRssAfter": 89010176,
+          "candidateSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    },
+    {
+      "cases": 4,
+      "mode": "wrong-run",
+      "setupMs": 2297.4934760000033,
+      "extensionSetupMs": 692.6357400000052,
+      "cleanupMs": 257.79516400000284,
+      "firstPairs": [
+        {
+          "first": "candidate",
+          "candidateMs": 290.3900219999996,
+          "candidateCpuUs": 9226,
+          "candidateRssBefore": 89141248,
+          "candidateRssAfter": 89141248,
+          "candidateSessions": 2,
+          "pgtapMs": 228.55469399999856,
+          "pgtapCpuUs": 7407,
+          "pgtapRssBefore": 89141248,
+          "pgtapRssAfter": 89141248,
+          "pgtapSessions": 2
+        },
+        {
+          "first": "pgtap",
+          "pgtapMs": 281.8372440000021,
+          "pgtapCpuUs": 7263,
+          "pgtapRssBefore": 89141248,
+          "pgtapRssAfter": 89141248,
+          "pgtapSessions": 2,
+          "candidateMs": 232.2190050000063,
+          "candidateCpuUs": 11821,
+          "candidateRssBefore": 89141248,
+          "candidateRssAfter": 89141248,
+          "candidateSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    }
+  ],
+  "nodePeakRssKiB": 87052
+}
