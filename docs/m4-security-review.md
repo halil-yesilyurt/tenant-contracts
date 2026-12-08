@@ -1,0 +1,30 @@
+# M4 security and quality review — baseline
+
+Reviewed 2026-12-08 against main f3eeff851195e5afcba1f481bd022e2b79c9aefc, CI 48061925274. Refs #50, #5. Maintainer engineering review, not an independent security audit. Final candidate must be rechecked.
+
+## Implemented control mapping
+
+| Boundary | Reviewed evidence | Residual risk / disposition |
+| --- | --- | --- |
+| Declaration/evidence | Contract compilation, explicit cases, same-layer controls, fail-closed results; prior CI unit and live fixture tests | Trusted producers can lie; not proof of universal isolation |
+| PostgreSQL | Fixed read-only repeatable-read SQL, restricted identifiers, ordinary role and membership, forced active RLS, marker and target checks; batch never crosses actor; src/postgres-adapter.ts | Only fixed local synthetic schema; no general remote connection or arbitrary SQL |
+| Local transport | src/local-psql.mjs combined per-session Docker inspection checks exact container label, resource limits, network, no bind mount, image ID and digest; bounded subprocess and output | Trusted local daemon/CLI and process environment; no sandbox for arbitrary fixture modules; killed CLI is not proof of DB-side termination |
+| HTTP | src/http-adapter.ts literal IPv4 loopback, bounded paths and token syntax, no redirect, verified identity per case, bounded streamed JSON, timeout, resource body match | Trusted local fixture inventory and fetch/process configuration; GET is a protocol assumption, not proof arbitrary application is read-only |
+| Lifecycle | src/adapter-runner.ts and src/run-declaration.ts preflight both layers, bounded workers, settle before close, cancellation and cleanup gate overall PASS | Cooperative provider required; untrusted or indefinitely pending provider outside guarantee |
+| CLI | bin/tenant-contracts.mjs bounded regular UTF-8 JSON; no arbitrary SQL or target URL; stable exit and redacted error messages | Explicit trusted module executes local code; user must review module |
+| Reporting | Versioned output and JUnit tests; incomplete evidence and cleanup failures cannot pass | Logical IDs must not contain credentials |
+| CI/package | CI 48061925274 exact main success; pinned checkout/setup-node, contents: read, no persisted checkout credentials, locked installs with scripts disabled; allowlist and offline consumer | CI settings, runner trust and external extension supply chain require further review |
+
+## Dependency baseline
+
+Lockfile snapshot: main 111 non-root entries (23 MIT, 5 Apache-2.0, 2 BlueOak-1.0.0, 3 ISC, 78 no recorded license); Vitest 62 (46 MIT, 2 Apache-2.0, 12 MPL-2.0, 1 ISC, 1 BSD-3-Clause); remaining producers 16 (13 MIT, 2 ISC, 1 Apache-2.0). All non-root entries across the three locks have integrity and registry.npmjs.org resolution. Optional fsevents install script is declared in Vitest lock; install scripts disabled in CI. Missing lock metadata is not proof of missing licensing; inspect installed manifests and license files, and account for platform-skipped optional packages before closing. Root has zero runtime dependencies; experiment dependencies are not shipped. MIT project license reviewed; third-party notices and full history still pending. No vulnerability count beyond the exact CI audit scope.
+
+## Repository surface
+
+API snapshot returned 31 branch refs including main, Dependabot branches and historical prototype work, all reporting protected=false. Private visibility confirmed; allow_forking=true reported. Ruleset endpoint returned 403 with plan/visibility limitation. Actions permissions, Dependabot alert and secret scanning alert endpoints unavailable through connector. Do not infer zero alerts or branch protection from lack of access; verify in owner settings. No change to repository visibility, rules, history or branch deletion. Review each historical ref and PR/issue/log/artifact surface before publication, record redacted evidence only. No broad history or secret-scan completion claim.
+
+SECURITY.md describes private reporting and authorized use; CONTRIBUTING.md points to threat model and synthetic tests; LICENSE is MIT; DISCLOSURE describes defensive scope. Review final links and consistency with actual published package and policy after #51. No publication authorization.
+
+## Open gates
+
+Installed manifest license inventory, skipped optional dependencies and notices; historical secret and artifact review; PR/issue/log review; owner-only security settings and account controls; final candidate repeat. Treat an unresolved exposed secret as a blocker and rotate via owner, not history rewrite without approval. Do not close #50 until these dispositions are recorded.
