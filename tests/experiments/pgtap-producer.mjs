@@ -37,7 +37,7 @@ function sql(container, role, query) {
   ]);
 }
 
-async function installExtension(container, run, directory) {
+export async function installExtension(container, run, directory) {
   await docker(["pull", "--platform", "linux/amd64", extension], 120000);
   const source = await docker([
     "create",
