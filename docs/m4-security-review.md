@@ -28,3 +28,9 @@ SECURITY.md describes private reporting and authorized use; CONTRIBUTING.md poin
 ## Open gates
 
 Installed manifest license inventory, skipped optional dependencies and notices; historical secret and artifact review; PR/issue/log review; owner-only security settings and account controls; final candidate repeat. Treat an unresolved exposed secret as a blocker and rotate via owner, not history rewrite without approval. Do not close #50 until these dispositions are recorded.
+
+## Reachable history and hosted text review
+
+[History review CI 48074421376](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48074421376), head aacc13cf961e46e5337e9e4a791a4244a03f5cab: non-shallow checkout, 35 distinct refs, 1164 unique reachable objects (387 blobs, 215 commits, 562 trees), all scanned within the two-MiB per-object limit; no binary/oversize skips. Nine bounded heuristic rules, no raw match output. Thirty blob findings, all credential-assignment only; individually retrieved and checked all 30 blobs against the rule, all 32 matching assignments are the fixed authorization protocol discriminator `local-disposable-synthetic`, not credentials. No other matched rules. Do not infer absence of all secret types, dangling/unfetched objects, provider-specific patterns or deleted refs. Repeat against the final candidate.
+
+API snapshot: 33 PR titles/bodies, 59 issue/PR titles/bodies, 99 issue/PR conversation comments; five limited credential patterns checked with no matches. Actions artifact endpoint returned zero existing artifacts. Expired/deleted artifacts, inline review comments, job logs across all runs, inaccessible security settings and attachments remain outside this result. Retain only aggregated counts and redacted dispositions.
