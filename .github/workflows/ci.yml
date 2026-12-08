@@ -40,7 +40,9 @@ jobs:
             exit 1
           fi
       - name: Audit dependencies
-        run: npm audit --audit-level=high
+        run: |
+          npm audit --audit-level=high
+          node scripts/m4-license-inventory.mjs
       - name: Verify disposable PostgreSQL and HTTP fixture
         run: |
           if docker image inspect postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 >/dev/null 2>&1; then
@@ -67,10 +69,12 @@ jobs:
           temp_dir="$(mktemp -d)"
           trap 'rm -rf -- "$temp_dir"' EXIT
           cp -R dist tests "$temp_dir/"
+          cp scripts/m4-license-inventory.mjs "$temp_dir/"
           cp experiments/vitest/package.json experiments/vitest/package-lock.json "$temp_dir/"
           cd "$temp_dir"
           npm ci --ignore-scripts
           npm audit --audit-level=high
+          node m4-license-inventory.mjs
           sha256sum package-lock.json
           ./node_modules/.bin/vitest --version
           ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
@@ -83,10 +87,12 @@ jobs:
           temp_dir="$(mktemp -d)"
           trap 'rm -rf -- "$temp_dir"' EXIT
           cp -R dist tests "$temp_dir/"
+          cp scripts/m4-license-inventory.mjs "$temp_dir/"
           cp experiments/remaining-producers/package.json experiments/remaining-producers/package-lock.json "$temp_dir/"
           cd "$temp_dir"
           npm ci --ignore-scripts
           npm audit --audit-level=high
+          node m4-license-inventory.mjs
           sha256sum package-lock.json
           npm ls --all
           node --test tests/experiments/remaining-producers.test.mjs tests/experiments/product-playwright.test.mjs
