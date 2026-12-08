@@ -171,7 +171,10 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
       },
     })),
   );
-  await writeFile(join(dir, "evidence.json"), JSON.stringify({ observations, cleanup: "succeeded" }));
+  await writeFile(
+    join(dir, "evidence.json"),
+    JSON.stringify({ observations, cleanup: "succeeded" }),
+  );
   const terminal = command(cli, ["evaluate", "contract.json", "evidence.json"], dir);
   assert.match(terminal, /^PASS \| declared coverage 4\/4/);
   assert.match(terminal, /Cleanup: succeeded/);
