@@ -256,11 +256,14 @@ async function observe(
 function batchScript(config: Prepared, role: string, items: readonly ReadCase[]): string {
   return [
     ...gate(config, role),
-    ...items.map((item) =>
-      "SELECT json_build_object('verified', true, 'caseId', '" + item.id +
-      "', 'rows', COALESCE(json_agg(json_build_object('id', id, 'tenant', tenant)), '[]'::json)) " +
-      "FROM (SELECT id, tenant FROM public.documents WHERE id = '" + item.resource +
-      "' LIMIT 2) AS visible;"
+    ...items.map(
+      (item) =>
+        "SELECT json_build_object('verified', true, 'caseId', '" +
+        item.id +
+        "', 'rows', COALESCE(json_agg(json_build_object('id', id, 'tenant', tenant)), '[]'::json)) " +
+        "FROM (SELECT id, tenant FROM public.documents WHERE id = '" +
+        item.resource +
+        "' LIMIT 2) AS visible;",
     ),
     "\\else",
     "SELECT json_build_object('verified', false);",
@@ -290,12 +293,20 @@ async function observeBatch(
   const signal = deadline(config.timeoutMs, cancellation);
   try {
     const response = await config.transport({
-      container: config.container, run: config.run, database: config.database,
-      role: actor.role, script: batchScript(config, actor.role, items), signal,
+      container: config.container,
+      run: config.run,
+      database: config.database,
+      role: actor.role,
+      script: batchScript(config, actor.role, items),
+      signal,
     });
     const output = own(response, "output");
-    if (signal.aborted || own(response, "cleanupVerified") !== true ||
-      typeof output !== "string" || output.length > 16_384) {
+    if (
+      signal.aborted ||
+      own(response, "cleanupVerified") !== true ||
+      typeof output !== "string" ||
+      output.length > 16_384
+    ) {
       return batchFailure(items);
     }
     const lines = output.split("\n");
@@ -313,15 +324,22 @@ async function observeBatch(
     for (const [index, item] of items.entries()) {
       const result = results[index];
       const rows = own(result, "rows");
-      if (own(result, "verified") !== true || own(result, "caseId") !== item.id ||
-        !Array.isArray(rows) || rows.length > 1 ||
-        (rows.length === 1 && (own(rows[0], "id") !== item.resource ||
-          own(rows[0], "tenant") !== item.resourceTenant))) {
+      if (
+        own(result, "verified") !== true ||
+        own(result, "caseId") !== item.id ||
+        !Array.isArray(rows) ||
+        rows.length > 1 ||
+        (rows.length === 1 &&
+          (own(rows[0], "id") !== item.resource || own(rows[0], "tenant") !== item.resourceTenant))
+      ) {
         return batchFailure(items);
       }
       facts.push({
-        kind: "observed", access: rows.length === 0 ? "deny" : "allow",
-        identityVerified: true, fixtureVerified: true, positiveControlPassed: false,
+        kind: "observed",
+        access: rows.length === 0 ? "deny" : "allow",
+        identityVerified: true,
+        fixtureVerified: true,
+        positiveControlPassed: false,
       });
     }
     return facts;
@@ -357,8 +375,14 @@ async function collectBatches(
     return chunks;
   });
   const facts = await boundedMap(
-    batches, options,
-    (batch, signal) => observeBatch(config, batch.map(({ item }) => item), signal),
+    batches,
+    options,
+    (batch, signal) =>
+      observeBatch(
+        config,
+        batch.map(({ item }) => item),
+        signal,
+      ),
     (batch) => batchFailure(batch.map(({ item }) => item)),
   );
   for (const [index, batch] of batches.entries()) {
@@ -382,7 +406,9 @@ export function preparePostgresCollector(
   }
   return (options) =>
     prepared.batchSize === 1
-      ? collectBounded(cases, "postgres", options, (item, signal) => observe(prepared, item, signal))
+      ? collectBounded(cases, "postgres", options, (item, signal) =>
+          observe(prepared, item, signal),
+        )
       : collectBatches(cases, prepared, options);
 }
 
