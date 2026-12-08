@@ -1,0 +1,23 @@
+# M4 final candidate decision record
+
+Prepared 2026-12-08; **not a final frozen candidate**. Refs #46, #53, #5, #19. Current recommendation for public release: REVISE / hold private until outstanding gates are dispositioned. No owner decision inferred.
+
+| Gate | Evidence at preparation | Remaining |
+| --- | --- | --- |
+| M4-01 #47 | Earlier WSL2 baseline, optimized CI package and fault evidence | Final shipped-content hash, final owner clean install and documented first use |
+| M4-02 #48 | Closed; matched DB/HTTP/ordinary evidence, optimizations, main CI 48074112036 | Whole-tool superiority not established; no claim |
+| M4-03 #49 | Preregistered worksheet and guided runbook in #57 | Owner task records and friction, actual comparable human maintenance where feasible |
+| M4-04 #50 | #58 merged; reachable history, 189 dependency records, sampled hosted logs and exact-head CI | Eight license-notice exceptions, retained log review, inaccessible settings, final repeat |
+| M4-05 #51 | #59 merged; dated registry 404 evidence and policy review | Scope ownership, 2FA, official trademark searches, final identity and classification |
+| M4-06 #52 | #60 presentation draft with dated test and benchmark results | Exact-head and merged-main checks, copy/paste first use, review final links/metadata |
+| M4-07 #53 | This record and proposed ADR | Freeze revision/tree/package, complete prior gates, explicit GO/REVISE/STOP |
+
+## Final freeze fields (pending)
+
+- Exact main commit and tree; final CI run IDs, job results and test counts.
+- Manifest name/version/private flag; package content allowlist, packed/unpacked bytes, SHA-256, clean offline install, installed CLI/fault and JUnit results.
+- Owner WSL revision, package hash, Node/Docker versions, observed results and task dispositions.
+- Dated benchmark references and limits; security review coverage, license notices, settings and unresolved findings.
+- Dated name/scope/trademark/policy evidence; owner acceptance and explicit channel/visibility approval if relevant.
+
+Do not fill fields with planned or prior-revision results. Documentation changes alter the tarball hash; revalidate after any shipped-content change. Repeat relevant acceptance after runtime changes. #19 is historical and stays open; independent participants 0/3. No independent security audit. The [proposed ADR](adr/0004-proposed-experimental-preview.md) requires separate acceptance and is not an approval to distribute. Keep #5 open.
