@@ -1,0 +1,357 @@
+{
+  "source": {
+    "run": 48054721018,
+    "job": 147437207086,
+    "head": "c7e94b93843e6b662588f3e785341b800fd5c5fa"
+  },
+  "schemaVersion": 1,
+  "node": "v24.22.3",
+  "scope": "Same owned DB, batch size 16, concurrency 2, identical SQL and per-session checks",
+  "workloads": [
+    {
+      "cases": 4,
+      "mode": "secure",
+      "setupMs": 2088.1893109999996,
+      "cleanupMs": 240.86479400000007,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 315.56273599999986,
+          "referenceSessions": 2,
+          "candidateMs": 284.6755489999996,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 293.9054980000001,
+          "candidateSessions": 2,
+          "referenceMs": 311.9722780000002,
+          "referenceSessions": 2
+        }
+      ],
+      "warmPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 302.54837799999996,
+          "referenceSessions": 2,
+          "candidateMs": 278.94036800000003,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 241.96516699999984,
+          "candidateSessions": 2,
+          "referenceMs": 280.18526699999984,
+          "referenceSessions": 2
+        },
+        {
+          "first": "reference",
+          "referenceMs": 294.79635400000006,
+          "referenceSessions": 2,
+          "candidateMs": 283.39767200000006,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 236.32676100000026,
+          "candidateSessions": 2,
+          "referenceMs": 281.4380549999996,
+          "referenceSessions": 2
+        },
+        {
+          "first": "reference",
+          "referenceMs": 299.0336020000004,
+          "referenceSessions": 2,
+          "candidateMs": 275.0129229999993,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 238.48336199999994,
+          "candidateSessions": 2,
+          "referenceMs": 286.3925079999999,
+          "referenceSessions": 2
+        }
+      ],
+      "summary": {
+        "reference": {
+          "n": 6,
+          "medianMs": 290.594431,
+          "p95Ms": 302.54837799999996,
+          "varianceMs2": 73.58408981941953
+        },
+        "candidate": {
+          "n": 6,
+          "medianMs": 258.4890449999996,
+          "p95Ms": 283.39767200000006,
+          "varianceMs2": 412.41157637905013
+        }
+      },
+      "exactObservationParity": true
+    },
+    {
+      "cases": 16,
+      "mode": "secure",
+      "setupMs": 2042.7116139999998,
+      "cleanupMs": 230.69290600000022,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 613.8181989999994,
+          "referenceSessions": 4,
+          "candidateMs": 511.47627099999954,
+          "candidateSessions": 4
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 578.7900989999998,
+          "candidateSessions": 4,
+          "referenceMs": 611.7318160000013,
+          "referenceSessions": 4
+        }
+      ],
+      "warmPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 592.2601429999995,
+          "referenceSessions": 4,
+          "candidateMs": 522.4595449999997,
+          "candidateSessions": 4
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 568.2641540000004,
+          "candidateSessions": 4,
+          "referenceMs": 599.6861950000002,
+          "referenceSessions": 4
+        },
+        {
+          "first": "reference",
+          "referenceMs": 600.4369869999991,
+          "referenceSessions": 4,
+          "candidateMs": 531.3265690000007,
+          "candidateSessions": 4
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 566.2965980000008,
+          "candidateSessions": 4,
+          "referenceMs": 602.0060020000001,
+          "referenceSessions": 4
+        },
+        {
+          "first": "reference",
+          "referenceMs": 611.3492569999999,
+          "referenceSessions": 4,
+          "candidateMs": 575.4870630000005,
+          "candidateSessions": 4
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 523.3011809999989,
+          "candidateSessions": 4,
+          "referenceMs": 602.4943059999969,
+          "referenceSessions": 4
+        }
+      ],
+      "summary": {
+        "reference": {
+          "n": 6,
+          "medianMs": 601.2214944999996,
+          "p95Ms": 611.3492569999999,
+          "varianceMs2": 31.324885367052527
+        },
+        "candidate": {
+          "n": 6,
+          "medianMs": 548.8115835000008,
+          "p95Ms": 575.4870630000005,
+          "varianceMs2": 506.8608664228229
+        }
+      },
+      "exactObservationParity": true
+    },
+    {
+      "cases": 64,
+      "mode": "secure",
+      "setupMs": 2066.222316000003,
+      "cleanupMs": 227.93112799999653,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 1228.1558210000003,
+          "referenceSessions": 8,
+          "candidateMs": 1090.8667830000013,
+          "candidateSessions": 8
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 1095.3518719999993,
+          "candidateSessions": 8,
+          "referenceMs": 1223.377875000002,
+          "referenceSessions": 8
+        }
+      ],
+      "warmPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 1190.0954920000004,
+          "referenceSessions": 8,
+          "candidateMs": 1095.0767989999986,
+          "candidateSessions": 8
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 1085.5873690000008,
+          "candidateSessions": 8,
+          "referenceMs": 1225.9412649999977,
+          "referenceSessions": 8
+        },
+        {
+          "first": "reference",
+          "referenceMs": 1197.3666359999988,
+          "referenceSessions": 8,
+          "candidateMs": 1113.0958479999972,
+          "candidateSessions": 8
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 1154.2331300000005,
+          "candidateSessions": 8,
+          "referenceMs": 1242.058001999998,
+          "referenceSessions": 8
+        },
+        {
+          "first": "reference",
+          "referenceMs": 1188.5698269999993,
+          "referenceSessions": 8,
+          "candidateMs": 1191.8143520000012,
+          "candidateSessions": 8
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 1096.9575949999999,
+          "candidateSessions": 8,
+          "referenceMs": 1215.711218999997,
+          "referenceSessions": 8
+        }
+      ],
+      "summary": {
+        "reference": {
+          "n": 6,
+          "medianMs": 1206.538927499998,
+          "p95Ms": 1242.058001999998,
+          "varianceMs2": 388.2483379800112
+        },
+        "candidate": {
+          "n": 6,
+          "medianMs": 1105.0267214999985,
+          "p95Ms": 1191.8143520000012,
+          "varianceMs2": 1444.3964137242792
+        }
+      },
+      "exactObservationParity": true
+    }
+  ],
+  "faultModes": [
+    {
+      "cases": 4,
+      "mode": "database-regression",
+      "setupMs": 2063.2054789999966,
+      "cleanupMs": 229.9108569999953,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 298.6425240000026,
+          "referenceSessions": 2,
+          "candidateMs": 246.8755289999972,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 271.4702640000032,
+          "candidateSessions": 2,
+          "referenceMs": 299.8624189999973,
+          "referenceSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    },
+    {
+      "cases": 4,
+      "mode": "missing-resource",
+      "setupMs": 2089.367868000001,
+      "cleanupMs": 234.88670399999683,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 382.34105299999646,
+          "referenceSessions": 2,
+          "candidateMs": 364.75602400000207,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 370.00051600000006,
+          "candidateSessions": 2,
+          "referenceMs": 407.7985889999982,
+          "referenceSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    },
+    {
+      "cases": 4,
+      "mode": "privileged-role",
+      "setupMs": 2172.343055999998,
+      "cleanupMs": 236.12753299999895,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 322.97746700000425,
+          "referenceSessions": 2,
+          "candidateMs": 246.14469700000336,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 269.2169670000003,
+          "candidateSessions": 2,
+          "referenceMs": 298.3540739999953,
+          "referenceSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    },
+    {
+      "cases": 4,
+      "mode": "wrong-run",
+      "setupMs": 2158.161162000004,
+      "cleanupMs": 235.59748799999943,
+      "firstPairs": [
+        {
+          "first": "reference",
+          "referenceMs": 317.17472299999645,
+          "referenceSessions": 2,
+          "candidateMs": 286.6500559999986,
+          "candidateSessions": 2
+        },
+        {
+          "first": "candidate",
+          "candidateMs": 235.68876399999863,
+          "candidateSessions": 2,
+          "referenceMs": 280.0764629999976,
+          "referenceSessions": 2
+        }
+      ],
+      "warmPairs": [],
+      "summary": null,
+      "exactObservationParity": true
+    }
+  ]
+}
