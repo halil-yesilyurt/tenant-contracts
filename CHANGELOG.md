@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — private M4 candidate (0.0.0)
+## 0.1.0-alpha.1 — proposed experimental preview (unreleased)
 
 - Explicit read contracts, bounded declarations and coverage.
 - Verified local synthetic PostgreSQL/HTTP collectors, bounded execution and teardown.

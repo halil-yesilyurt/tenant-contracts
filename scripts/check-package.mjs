@@ -61,6 +61,35 @@ try {
   const installed = join(dir, "node_modules", "tenant-contracts");
   const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
   assert.equal(manifest.private, true);
+  assert.equal(manifest.name, "tenant-contracts");
+  assert.equal(manifest.version, "0.1.0-alpha.1");
+  assert.equal(manifest.contentPolicy.class, "dual-use");
+  assert.equal(manifest.publishConfig.registry, "https://registry.npmjs.org/");
+  assert.equal(manifest.publishConfig.tag, "next");
+  assert.equal(manifest.publishConfig.access, "public");
+  for (const hook of [
+    "preinstall",
+    "install",
+    "postinstall",
+    "prepare",
+    "prepack",
+    "postpack",
+    "prepublish",
+    "prepublishOnly",
+    "publish",
+    "postpublish",
+  ]) {
+    assert.equal(manifest.scripts?.[hook], undefined);
+  }
+  for (const field of [
+    "dependencies",
+    "optionalDependencies",
+    "peerDependencies",
+    "bundledDependencies",
+    "bundleDependencies",
+  ]) {
+    assert.equal(Object.keys(manifest[field] ?? {}).length, 0);
+  }
   assert.equal(Object.keys(manifest.dependencies ?? {}).length, 0);
   const consumer = `import { compileContract, evaluateDeclaration, createReport, formatReport, exitCode } from "tenant-contracts";
 import type { ContractDeclaration, Observation, ReportV1 } from "tenant-contracts";

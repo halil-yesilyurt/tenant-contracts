@@ -1,8 +1,8 @@
 {
   "name": "tenant-contracts",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.1",
   "private": true,
-  "description": "Private candidate for explicit PostgreSQL and HTTP tenant access contract verification.",
+  "description": "Explicit PostgreSQL and HTTP tenant read-access contract verification for authorized local synthetic fixtures.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -59,5 +59,30 @@
     "SECURITY.md",
     "CONTRIBUTING.md",
     "DISCLOSURE"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/halil-yesilyurt/tenant-contracts.git"
+  },
+  "homepage": "https://github.com/halil-yesilyurt/tenant-contracts#readme",
+  "bugs": {
+    "url": "https://github.com/halil-yesilyurt/tenant-contracts/issues"
+  },
+  "keywords": [
+    "tenant-isolation",
+    "postgresql",
+    "row-level-security",
+    "authorization",
+    "contract-testing",
+    "http",
+    "testing"
+  ],
+  "contentPolicy": {
+    "class": "dual-use"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "tag": "next"
+  }
 }
