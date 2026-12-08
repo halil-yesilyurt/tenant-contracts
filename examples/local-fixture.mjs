@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
-import { localDockerPsql } from "../src/local-psql.mjs";
+import { localDockerPsql, verifyLocalInspection } from "../src/local-psql.mjs";
 
 const execute = promisify(execFile);
 const socket = "unix:///var/run/docker.sock";
@@ -47,7 +47,10 @@ function admin(container, query) {
 }
 
 /** Self-contained synthetic example; never accepts external targets. */
-export function createFixture(mode = "secure", size = 2) {
+export function createFixture(mode = "secure", size = 2, pullPolicy = "missing") {
+  if (pullPolicy !== "missing" && pullPolicy !== "always") {
+    throw new Error("Unsupported pinned image pull policy.");
+  }
   if (
     ![
       "secure",
@@ -94,7 +97,7 @@ export function createFixture(mode = "secure", size = 2) {
         [
           "run",
           "--detach",
-          "--pull=always",
+          "--pull=" + pullPolicy,
           "--rm",
           "--name",
           "tenant-contracts-" + run,
@@ -120,18 +123,11 @@ export function createFixture(mode = "secure", size = 2) {
       if (!/^[a-f0-9]{64}$/.test(container)) {
         throw new Error("Invalid disposable container identifier.");
       }
-      const [record] = JSON.parse(await docker(["inspect", container]));
-      if (
-        record.Id !== container ||
-        record.Config.Labels[label] !== run ||
-        record.Config.Image !== image ||
-        record.HostConfig.NetworkMode !== "none" ||
-        record.HostConfig.Privileged ||
-        record.Mounts.some((mount) => mount.Type === "bind") ||
-        Object.keys(record.HostConfig.PortBindings ?? {}).length !== 0
-      ) {
-        throw new Error("Unsafe disposable container.");
-      }
+      // Verify the pinned image and full resource boundary before administrative setup.
+      verifyLocalInspection(JSON.parse(await docker(["inspect", container, image])), {
+        container,
+        run,
+      });
       for (let attempt = 0; ; attempt += 1) {
         signal.throwIfAborted();
         try {
