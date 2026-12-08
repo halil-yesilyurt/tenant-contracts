@@ -33,3 +33,7 @@ Raw machine-readable output prefixed M3_BENCHMARK in CI logs; archive exact run 
 ## Architecture optimization follow-up
 
 The initial M3 measurements are preserved in [benchmark evidence](benchmark-evidence/README.md). The optimized fixture enables bounded same-role PostgreSQL batches. In addition to shared-transport evaluator comparisons, benchmark.mjs now performs counterbalanced per-case (batchSize 1) versus batched (16) collection on the exact same fixture and worker limit, including unchanged HTTP collection. Each pair must produce identical observations; assert session counts (N vs number of actors). Report first pairs separately, four warm pairs, median/P95/variance and raw timings. This measures the actual implementation change, not general competitor superiority. The optimized core reuses only internally validated immutable contracts and uses indexed slots instead of redundant classification remapping; every new observation still undergoes own-data normalization, exact matrix coverage and control checks.
+
+## M4 evidence
+
+The December 8 M4 review adds matched HTTP and PostgreSQL collector comparisons, worker scaling and a verified per-session Docker transport optimization. See the [repository evidence and limitations](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-competitive-review.md). Raw results are retained in the source repository, not bundled in the npm tarball. These experiments do not establish whole-tool superiority; the ordinary shared-table baseline is competitive, and developer effort remains unmeasured.

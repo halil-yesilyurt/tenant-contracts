@@ -1,16 +1,27 @@
 # Tenant Contracts
 
-A private development candidate for contract-based testing for verifying tenant isolation across PostgreSQL and HTTP application boundaries.
+Define tenant access expectations once and verify them against PostgreSQL and HTTP with explicit, layer-specific evidence.
 
-**Status:** owner-authorized M3 development / pre-release. Historical REVISE and independent validation gap (0/3) remain in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No published package or stable API. Release remains blocked.
+Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
-Multi-tenant applications often enforce access at several layers. Tenant Contracts explores whether a shared authorization expectation can reduce duplicate test definitions while retaining layer-specific evidence and failure diagnostics.
+**Status:** private experimental candidate (0.0.0). No registry release or stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
-The initial experiment is read-only, uses disposable local fixtures, and compares the proposed workflow against ordinary SQL and HTTP tests. The project does not claim to certify an application as secure.
+## Why use a contract?
 
-## Try the private development candidate
+A multi-tenant application can enforce different permissions in its database and HTTP layer. A shared matrix makes the intended behavior explicit without treating a successful check in one layer as proof about the other.
 
-On Node 24 and a supported Linux/WSL host with local Docker:
+| Actor | Resource | Expected read |
+| --- | --- | --- |
+| Tenant A | Tenant A's resource | Allow |
+| Tenant A | Tenant B's resource | Deny |
+| Tenant B | Tenant A's resource | Deny |
+| Tenant B | Tenant B's resource | Allow |
+
+Each pair is checked independently in both layers. A verified unexpected allow or deny is a failure; missing fixture inventory or a failed positive control cannot be mistaken for a successful denial. Reports show the affected case, layer, expected and observed access, reason and cleanup status.
+
+## Quickstart
+
+From an authorized source checkout, with Node.js 24, npm and a trusted local Docker daemon on Linux x64 or WSL2 Ubuntu:
 
 ```sh
 npm ci --ignore-scripts
@@ -20,42 +31,70 @@ node bin/tenant-contracts.mjs validate contract.json
 node bin/tenant-contracts.mjs run contract.json --trusted-fixture examples/local-fixture.mjs
 ```
 
-The example creates and removes only its own synthetic disposable fixture. The candidate supports read-only access checks, explicit local endpoint mappings, bounded concurrency and evidence evaluation. It does not support arbitrary application targets or production systems. See [adapter and CLI guide](docs/m3-adapters-cli.md) for trust boundaries, exit codes and profiling.
+Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-## Install the private candidate locally
+For an isolated consumer, build a local tarball with `npm pack --ignore-scripts` and follow the [offline installation guide](docs/installation.md). No npm account or published package is required.
 
-From an authorized checkout, build and create the local npm tarball (no registry publication):
+## What is included
 
-```sh
-npm ci --ignore-scripts
-npm run build
-npm pack --ignore-scripts
-```
+- Explicit tenant, actor, role, resource and read expectation declarations, coverage gaps and positive controls.
+- PostgreSQL read-only identity/RLS/fixture checks and independently verified loopback HTTP observations.
+- Actor-isolated batching and bounded worker concurrency (1–8, default 1).
+- Typed ESM API, CLI, terminal/JSON/JUnit output and stable exit codes.
+- Real interoperability experiments with pgTAP, pgrls-test, Vitest and Playwright; trusted producers can supply explicit evidence without replacing their existing test runner.
+- Zero runtime dependencies.
 
-See [installation and clean consumer instructions](docs/installation.md), [API reference](docs/api.md), and [benchmark methodology](docs/benchmarks.md). The package remains private; the local name is provisional and not a published registry identity.
+## Verification
 
-## Project documents
+Dated engineering evidence (2026-12-08): [CI #48076719181](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48076719181), exact head `09a4ca9800536425737673e65e53ea5e4fd76697`. This is a historical verified snapshot, not a live status indicator or a certification.
 
-- [Discovery and feasibility](docs/discovery.md)
-- [M2 evidence and decision](docs/m2-evidence.md)
-- [Prototype specification](docs/prototype.md)
-- [Disposable fixture experiment](docs/fixture.md)
-- [Threat model](docs/threat-model.md)
-- [Release readiness](docs/release-readiness.md)
-- [Architecture decisions](docs/adr/0001-prototype-before-platform.md)
-- [Owner-authorized M3 and core ADR](docs/adr/0002-owner-authorized-product-core.md)
-- [Candidate core API](docs/product-core.md)
-- [Local adapters, performance and CLI](docs/m3-adapters-cli.md)
-- [Reporting](docs/reporting.md)
-- [Evidence interoperability](docs/ecosystem.md)
-- [Security and quality gates](docs/quality-gates.md)
-- [Installation, platform support and troubleshooting](docs/installation.md)
-- [API reference](docs/api.md)
-- [Benchmark methodology](docs/benchmarks.md)
-- [Changelog](CHANGELOG.md)
-- [Roadmap](ROADMAP.md)
-- [Development](docs/development.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security](SECURITY.md)
+| Check | Verified result |
+| --- | --- |
+| Unit tests | 85/85 passed |
+| Integration tests | 39/39 passed |
+| Additional isolated interoperability tests | 6/6 passed (4 Vitest, 2 Node) |
+| Formatting, lint, TypeScript, build | Passed |
+| Locked dependency audits | 0 vulnerabilities reported at test time |
+| Clean offline consumer, installed CLI, fault modes and JUnit | Passed |
+| Packed size / unpacked size | 37,151 / 136,704 bytes at that revision |
+| Runtime dependencies | 0 |
 
-Development is tracked in [issues](https://github.com/halil-yesilyurt/tenant-contracts/issues). The project is licensed under [MIT](LICENSE).
+The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final installed-candidate owner acceptance is separate. See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
+
+## Performance evidence
+
+Matched synthetic workloads, warm medians on Linux CI, milliseconds (lower is better):
+
+| Workload | Cases | Tenant Contracts | Comparison |
+| --- | ---: | ---: | ---: |
+| HTTP collector vs Playwright Core 1.65.2 | 4 | 3.87 | 11.05 |
+| HTTP collector vs Playwright Core 1.65.2 | 16 | 10.06 | 20.49 |
+| HTTP collector vs Playwright Core 1.65.2 | 64 | 24.55 | 57.25 |
+| PostgreSQL collector vs pgTAP 1.3.4 | 4 | 261.87 | 292.55 |
+| PostgreSQL collector vs pgTAP 1.3.4 | 16 | 582.92 | 597.03 |
+| PostgreSQL collector vs pgTAP 1.3.4 | 64 | 1122.48 | 1224.42 |
+
+Sources: [HTTP peer CI](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48049478565), [DB peer main CI](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48074112036). Exact observation parity and fault checks passed. These are collector-level comparisons, not whole-framework rankings: PostgreSQL uses a common verified transport and pgTAP includes TAP bookkeeping; HTTP compares bounded sequential loopback reads and context lifecycle. Startup and teardown are excluded from warm timings. Variability matters; a prior 64-case DB run had worse candidate P95. Other tools have broader capabilities. The ordinary shared-table cross-layer baseline remains competitive. No universal speed, safety or human-effort superiority claim.
+
+The optimized local PostgreSQL transport reduces process overhead without caching or skipping identity checks. See [benchmark methodology](docs/benchmarks.md) and [M4 results and raw evidence](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-competitive-review.md).
+
+## Scope and security
+
+This candidate is designed for explicitly authorized local synthetic read tests. It does not discover targets, generate arbitrary SQL, test mutations, certify isolation, or support production connections. The fixture provider, local Docker daemon, transport and process environment are trusted. Never execute untrusted fixture modules. Results concern only declared and verified cases.
+
+Linux x64/Node 24 is the CI target; WSL2 Ubuntu baseline acceptance is recorded. Native Windows, macOS, ARM64 and hosted Supabase/PostgREST are not verified. Read the [installation guide](docs/installation.md), [security policy](SECURITY.md) and [threat model](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/threat-model.md).
+
+## Documentation
+
+| Topic | Guide |
+| --- | --- |
+| Installation and troubleshooting | [Install](docs/installation.md) |
+| Declarations and typed API | [API](docs/api.md) |
+| Local adapters and CLI | [Adapters](docs/m3-adapters-cli.md), [HTTP](docs/http-adapter.md) |
+| Reports and existing test suites | [Reporting](docs/reporting.md), [Interop](docs/ecosystem.md) |
+| Validation and performance | [Quality gates](docs/quality-gates.md), [Benchmarks](docs/benchmarks.md) |
+| Changes and contributions | [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md) |
+
+Repository-only engineering records: [roadmap](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/ROADMAP.md), [M4 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/46), [security review](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-security-review.md), [release readiness](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/release-readiness.md). Historical research concluded REVISE; [independent validation](https://github.com/halil-yesilyurt/tenant-contracts/issues/19) remains 0/3. Release requires separate owner approval.
+
+Licensed under [MIT](LICENSE). See [security reporting](SECURITY.md).
