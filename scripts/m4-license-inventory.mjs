@@ -27,7 +27,9 @@ for (const [path, entry] of Object.entries(lock.packages)) {
   }
   assert.equal(manifest.version, entry.version);
   const files = await readdir(resolve(root, path));
-  const licenseFiles = files.filter((name) => /^(licen[cs]e|copying|notice)([._-].*)?$/i.test(name));
+  const licenseFiles = files.filter((name) =>
+    /^(licen[cs]e|copying|notice)([._-].*)?$/i.test(name),
+  );
   results.push({
     path,
     version: entry.version,
