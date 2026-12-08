@@ -128,3 +128,7 @@ jobs:
       - name: M4 verified Docker transport comparison
         run: node scripts/benchmark-transport-m4.mjs
         timeout-minutes: 4
+
+      - name: M4 matched pgTAP DB peer comparison
+        run: node scripts/benchmark-db-peer-m4.mjs
+        timeout-minutes: 5
