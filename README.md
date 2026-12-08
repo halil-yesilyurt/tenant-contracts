@@ -1,10 +1,28 @@
+<p align="center">
+  <img src=".github/assets/tenant-contracts-banner.svg" alt="Tenant Contracts — Define access once. Verify both layers." width="960" />
+</p>
+
 # Tenant Contracts
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/tenant-contracts"><img src="https://img.shields.io/npm/v/tenant-contracts?style=flat-square&amp;color=176b64" alt="npm version" /></a>
+  <a href="https://github.com/halil-yesilyurt/tenant-contracts/actions/workflows/ci.yml"><img src="https://github.com/halil-yesilyurt/tenant-contracts/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-176b64?style=flat-square" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/Node.js-24-334155?style=flat-square" alt="Node.js 24" />
+  <img src="https://img.shields.io/badge/runtime_dependencies-0-176b64?style=flat-square" alt="Zero runtime dependencies" />
+</p>
+
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.1">Release</a></p>
 
 Define tenant access expectations once and verify them against PostgreSQL and HTTP with explicit, layer-specific evidence.
 
 Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
-**Status:** experimental preview (0.1.0-alpha.1). Public source, first npm release pending staged approval; no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview (0.1.0-alpha.1). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.1); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+
+## How it works
+
+![One contract supplies expected access to independent PostgreSQL and HTTP observations, which feed a single report.](.github/assets/contract-flow.svg)
 
 ## Why use a contract?
 
@@ -21,19 +39,19 @@ Each pair is checked independently in both layers. A verified unexpected allow o
 
 ## Quickstart
 
-From an authorized source checkout, with Node.js 24, npm and a trusted local Docker daemon on Linux x64 or WSL2 Ubuntu:
+In a new test project, with Node.js 24, npm and a trusted local Docker daemon on Linux x64 or WSL2 Ubuntu:
 
 ```sh
-npm ci --ignore-scripts
-npm run build
-node bin/tenant-contracts.mjs init > contract.json
-node bin/tenant-contracts.mjs validate contract.json
-node bin/tenant-contracts.mjs run contract.json --trusted-fixture examples/local-fixture.mjs
+npm init -y
+npm install tenant-contracts
+./node_modules/.bin/tenant-contracts init > contract.json
+./node_modules/.bin/tenant-contracts validate contract.json
+./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs
 ```
 
 Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-After registry publication, install the exact experimental version with `npm install tenant-contracts@0.1.0-alpha.1` (or the `next` tag). Before publication, for an isolated consumer, build a local tarball with `npm pack --ignore-scripts` and follow the [offline installation guide](docs/installation.md). No npm account or published package is required.
+For reproducible installs, use `npm install tenant-contracts@0.1.0-alpha.1`. Both `latest` and `next` point to the experimental alpha as of 2026-12-09. Source-based offline installation is also described in the [installation guide](docs/installation.md).
 
 ## What is included
 
@@ -59,7 +77,7 @@ Dated engineering evidence (2026-12-08): [CI #48076719181](https://github.com/ha
 | Packed size / unpacked size | 37,151 / 136,704 bytes at that revision |
 | Runtime dependencies | 0 |
 
-The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final private baseline was also accepted by the owner; the new preview metadata requires a fresh package check. See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
+The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final private baseline was also accepted by the owner; the published preview was verified by matching CI, owner-built, staged and registry tarball hashes and clean npm installation. See [release evidence](docs/m4-preview-release-plan.md). See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
 
 ## Performance evidence
 
@@ -95,6 +113,6 @@ Linux x64/Node 24 is the CI target; WSL2 Ubuntu baseline acceptance is recorded.
 | Validation and performance | [Quality gates](docs/quality-gates.md), [Benchmarks](docs/benchmarks.md) |
 | Changes and contributions | [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md) |
 
-Repository-only engineering records: [roadmap](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/ROADMAP.md), [M4 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/46), [security review](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-security-review.md), [release readiness](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/release-readiness.md). Historical research concluded REVISE; [independent validation](https://github.com/halil-yesilyurt/tenant-contracts/issues/19) remains 0/3. Release requires separate owner approval.
+Repository-only engineering records: [roadmap](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/ROADMAP.md), [M4 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/46), [security review](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-security-review.md), [release readiness](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/release-readiness.md). Historical research concluded REVISE; [independent validation](https://github.com/halil-yesilyurt/tenant-contracts/issues/19) remains 0/3. Future releases require separate owner approval.
 
 Licensed under [MIT](LICENSE). See [security reporting](SECURITY.md).

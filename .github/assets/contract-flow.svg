@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="306" viewBox="0 0 960 306" role="img" aria-labelledby="title desc">
+<title id="title">One contract, two evidence layers</title><desc id="desc">A declaration supplies expected access to independent PostgreSQL and HTTP local observations. Both feed a report that distinguishes pass, fail, inconclusive and error.</desc>
+<rect width="960" height="306" rx="16" fill="#101d2c"/>
+<g font-family="system-ui,Segoe UI,Arial,sans-serif">
+<text x="26" y="35" fill="#e8eff7" font-size="19" font-weight="700">One contract, two evidence layers</text>
+<g fill="#192d40" stroke="#476277" stroke-width="1.5"><rect x="24" y="105" width="231" height="100" rx="12"/><rect x="352" y="63" width="240" height="78" rx="12"/><rect x="352" y="169" width="240" height="78" rx="12"/><rect x="688" y="105" width="248" height="100" rx="12"/></g>
+<g stroke="#79cdbd" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M255 155H304V102H342m-7-6 7 6-7 6M304 155V208H342m-7-6 7 6-7 6M592 102H640V155H678m-7-6 7 6-7 6M592 208H640V155"/></g>
+<g font-size="18" font-weight="650" fill="#eff5fc"><text x="42" y="135">01 / Contract</text><text x="370" y="93">02 / PostgreSQL</text><text x="370" y="199">03 / HTTP</text><text x="706" y="135">04 / Report</text></g>
+<g font-size="14" fill="#bacbdd"><text x="42" y="160">Actors · resources</text><text x="42" y="181">Expected allow / deny</text><text x="370" y="116">Local read evidence</text><text x="370" y="222">Loopback read evidence</text><text x="706" y="160">Compare actual vs expected</text><text x="706" y="181">Terminal · JSON · JUnit</text></g>
+<g font-size="13" font-weight="600"><text x="26" y="281" fill="#8be0bc">PASS</text><text x="90" y="281" fill="#ffaba6">FAIL</text><text x="146" y="281" fill="#f4d58d">INCONCLUSIVE</text><text x="268" y="281" fill="#ffaba6">ERROR</text><text x="936" y="281" text-anchor="end" fill="#aabdd0">Authorized local synthetic fixtures only</text></g></g></svg>

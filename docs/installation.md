@@ -1,6 +1,6 @@
 # Install and first run (experimental preview)
 
-After registry publication, use `npm install tenant-contracts@0.1.0-alpha.1` or `npm install tenant-contracts@next`. The first preview is not a stable release. The source-based offline instructions below also work before publication.
+Install from npm with `npm install tenant-contracts`, or pin `npm install tenant-contracts@0.1.0-alpha.1`. The first preview is not a stable release. The source-based offline instructions below remain available.
 
 Prerequisites: authorized source checkout, Node 24 (see .nvmrc), npm, Linux x64 with a trusted local Docker daemon at /var/run/docker.sock for live fixtures. No npm account, token or remote database is necessary.
 
@@ -23,7 +23,7 @@ npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenan
 ./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs --json
 ```
 
-Expect four declared pairs, eight layer observations, PASS and cleanup succeeded. The first live run may pull the pinned PostgreSQL image; package installation itself is offline. This synthetic example has two independent authorization boundaries and independent fixture inventory; it is not a production application. It creates/removes only its own labeled disposable container and closes its own HTTP listener. No prune.
+Expect four declared pairs, eight layer observations, PASS and cleanup succeeded. The first live run may pull the pinned PostgreSQL image; the local tarball installation itself is offline. This synthetic example has two independent authorization boundaries and independent fixture inventory; it is not a production application. It creates/removes only its own labeled disposable container and closes its own HTTP listener. No prune.
 
 ## CLI reference
 
@@ -34,7 +34,7 @@ init prints a declaration; validate prints coverage; run requires an explicit tr
 | Environment | Candidate status |
 | --- | --- |
 | Linux x64 / Node 24 / local Docker | automated CI target, PostgreSQL 18 pinned image |
-| WSL2 Ubuntu / Node 24 | automated owner WSL2 baseline passed (Node 24.23.0, Docker 29.9.3); optimized private baseline accepted; preview metadata requires fresh package verification |
+| WSL2 Ubuntu / Node 24 | automated owner WSL2 baseline passed (Node 24.23.0, Docker 29.9.3); optimized private baseline accepted; published preview hash and clean registry installation verified |
 | Native Windows, macOS, ARM64, other Node versions | not validated for live candidate |
 | Pure ESM API / Node 24 | clean consumer TypeScript and JS smoke in CI on Linux |
 | PostgreSQL 18 | fixed synthetic schema, local isolated container |

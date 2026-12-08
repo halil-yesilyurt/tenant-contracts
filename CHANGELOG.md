@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha.1 — experimental preview (registry publication pending)
+## 0.1.0-alpha.1 — experimental preview (2026-12-09, Istanbul time)
 
 - Explicit read contracts, bounded declarations and coverage.
 - Verified local synthetic PostgreSQL/HTTP collectors, bounded execution and teardown.
@@ -13,4 +13,4 @@
 - Combined per-session Docker identity inspection with exact image ID and pinned digest verification; paired transport and collector benchmarks.
 - Redacted history review and locked dependency license inventory; distribution readiness evidence and explicit release boundaries.
 
-No public release, remote/production target support, mutation testing, stable API, proven human benefit or competitive superiority. Historical REVISE and independent evidence gap remain open. See release readiness and roadmap.
+No remote/production target support, mutation testing, stable API, proven human benefit or competitive superiority. Historical REVISE and independent evidence gap remain open. See release readiness and roadmap.
