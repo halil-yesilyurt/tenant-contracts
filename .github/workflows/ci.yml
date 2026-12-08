@@ -132,3 +132,7 @@ jobs:
       - name: M4 matched pgTAP DB peer comparison
         run: node scripts/benchmark-db-peer-m4.mjs
         timeout-minutes: 5
+
+      - name: M4 pinned image startup comparison
+        run: node scripts/benchmark-fixture-startup.mjs
+        timeout-minutes: 6
