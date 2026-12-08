@@ -10,10 +10,10 @@ Use separate empty working directories and owned synthetic fixtures. Follow the 
 
 | ID | Task prompt (owner) | Acceptance (reviewer) | Status |
 | --- | --- | --- | --- |
-| P01 | Install the packed candidate and run the documented example in an empty consumer | Four pairs, eight PASS, verified cleanup, no undocumented command needed | Not run |
-| P02 | Expand from two to four tenants and add their resources to the explicit matrix; use the existing four-tenant trusted fixture | All sixteen pairs and both layers covered, own/cross expectations correct | Not run |
+| P01 | Install the packed candidate and run the documented example in an empty consumer | Four pairs, eight PASS, verified cleanup, no undocumented command needed | Guided technical pass; friction not measured |
+| P02 | Expand from two to four tenants and add their resources to the explicit matrix; use the existing four-tenant trusted fixture | All sixteen pairs and both layers covered, own/cross expectations correct | Guided technical pass |
 | P03 | Add a second actor/role for a tenant with explicit mapping using the bounded offline evidence API; the shipped live fixture does not support arbitrary actors | All intended cases and positive controls, no implicit permissions; offline-only limitation recorded | Not run |
-| P04 | Change one declared permission; run again | Stale/mismatched expectation fails on the intended case, no silent PASS | Not run |
+| P04 | Change one declared permission; run again | Stale/mismatched expectation fails on the intended case, no silent PASS | Guided technical pass |
 | P05 | Investigate a supplied database-only regression report | Identify affected layer, case, expected and observed access, next check | Not run |
 | P06 | Investigate a supplied HTTP-only regression report | Same rubric, correct layer and cause | Not run |
 | P07 | Diagnose disagreement between layers | Distinguish known access disagreement from unknown evidence | Not run |
@@ -35,3 +35,7 @@ Use separate empty working directories and owned synthetic fixtures. Follow the 
 - Disposition: pass, fail, blocked, not run, or not applicable with reason:
 
 Reviewer checks correctness independently against the preregistered acceptance in the linked protocol. Do not count CLI success alone as human acceptance. The owner may perform a short group at a time; no external recruitment or distribution. Follow-up fixes require regression tests and repeat relevant tasks at the new revision. No comparative developer-effort claim from one maintainer.
+
+## Owner technical task evidence — 2026-12-08
+
+Exact installed #60 package SHA-256 `d387b7271b58ebabfd32a2aaadbfea361bf2c650de93653694dd1ea48fac200d` at revision `303a3173e55eacf5a15077cc4b0b35181b068a2b`. P01: separate consumer installed offline in 291 ms, full four-pair declaration and eight PASS, cleanup succeeded. P02: guided generated matrix and owned four-tenant fixture, `--jobs 2`, 16/16 declared pairs, 32 PASS, zero FAIL/INCONCLUSIVE/ERROR, cleanup succeeded. P04: owner copied and manually edited cross-a-b expectation deny to allow; secure fixture denied in both layers; 6 PASS, 2 FAIL, no errors or inconclusive, coverage 4/4, cleanup succeeded, exit 1. The unexpected expectation was identified in both reports. No active human timing, independent authoring effort or independent diagnosis evidence provided; guided assistance recorded, not independent validation. Keep P03 and P05–P12 pending. A follow-up fixture startup optimization #62 is not yet accepted; retain this revision-specific evidence and repeat affected acceptance if the shipped package changes.
