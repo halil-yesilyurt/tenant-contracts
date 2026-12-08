@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import process from "node:process";
 import { createFixture } from "../examples/local-fixture.mjs";
-import { compileContract, collectPostgresObservations, collectHttpObservations } from "../dist/index.js";
+import {
+  compileContract,
+  collectPostgresObservations,
+  collectHttpObservations,
+} from "../dist/index.js";
 
 function workload(size) {
   const tenants = "abcdefgh".slice(0, size).split("");
@@ -61,8 +65,7 @@ function stats(values) {
   const middle = Math.floor(ordered.length / 2);
   return {
     n: ordered.length,
-    medianMs:
-      ordered.length % 2 ? ordered[middle] : (ordered[middle - 1] + ordered[middle]) / 2,
+    medianMs: ordered.length % 2 ? ordered[middle] : (ordered[middle - 1] + ordered[middle]) / 2,
     p95Ms: ordered[Math.ceil(ordered.length * 0.95) - 1],
   };
 }
