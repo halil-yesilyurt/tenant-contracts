@@ -19,3 +19,7 @@ Proposed release metadata for explicit owner decision: scoped name if controlled
 ## Remaining
 
 Recheck registry before any approved publication; similar-package review, official trademark query results, owner account checks, final classification and manifest/allowlist review, security and policy gates, explicit release decision. Keep #51 and #5 open. No external distribution.
+
+## Owner identity correction
+
+Owner-provided account screenshot shows npm username `halilyesilyurt`; use proposed personal scope `@halilyesilyurt/tenant-contracts` for subsequent screening. Earlier 404 for @halil-yesilyurt does not establish availability for this corrected scope. Owner reports completing recommended 2FA setup; no credential/recovery material requested or retained. No organization creation, publication or manifest change authorized. Corrected scope probe, official trademark screening and owner identity decision remain required.
