@@ -27,35 +27,53 @@ export function deadline(timeoutMs: number, signal: AbortSignal | undefined): Ab
 }
 
 /** Workers settle before returning; trusted transports must honor cancellation. */
+export async function boundedMap<T, R>(
+  items: readonly T[],
+  options: ExecutionOptions,
+  work: (item: T, signal: AbortSignal | undefined) => Promise<R>,
+  failed: (item: T) => R,
+): Promise<R[]> {
+  const { concurrency, signal } = executionOptions(options);
+  const raw: R[] = new Array<R>(items.length);
+  let next = 0;
+  async function worker(): Promise<void> {
+    for (;;) {
+      const index = next++;
+      const item = items[index];
+      if (item === undefined) {
+        return;
+      }
+      if (signal?.aborted) {
+        raw[index] = failed(item);
+      } else {
+        try {
+          const fact = await work(item, signal);
+          raw[index] = signal?.aborted ? failed(item) : fact;
+        } catch {
+          raw[index] = failed(item);
+        }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+  return raw;
+}
+
 export async function collectBounded(
   cases: readonly ReadCase[],
   layer: Layer,
   options: ExecutionOptions,
   observe: (item: ReadCase, signal: AbortSignal | undefined) => Promise<Evidence>,
 ): Promise<readonly Observation[]> {
-  const { concurrency, signal } = executionOptions(options);
-  const raw: Evidence[] = new Array<Evidence>(cases.length);
-  let next = 0;
-  async function worker(): Promise<void> {
-    for (;;) {
-      const index = next++;
-      const item = cases[index];
-      if (!item) {
-        return;
-      }
-      if (signal?.aborted) {
-        raw[index] = { kind: "error" };
-      } else {
-        try {
-          const fact = await observe(item, signal);
-          raw[index] = signal?.aborted ? { kind: "error" } : fact;
-        } catch {
-          raw[index] = { kind: "error" };
-        }
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(concurrency, cases.length) }, worker));
+  const raw = await boundedMap(cases, options, observe, () => ({ kind: "error" as const }));
+  return finishObservations(cases, layer, raw);
+}
+
+export function finishObservations(
+  cases: readonly ReadCase[],
+  layer: Layer,
+  raw: readonly Evidence[],
+): readonly Observation[] {
   const actors = new Set<string>();
   const resources = new Set<string>();
   for (const [index, item] of cases.entries()) {

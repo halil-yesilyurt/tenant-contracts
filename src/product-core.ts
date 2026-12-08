@@ -1,6 +1,5 @@
 import { classifyEvidence, validateContract } from "./contract.js";
 import type { CaseResult, Evidence as PrototypeEvidence, Layer, ReadCase } from "./contract.js";
-import { reportEvidence } from "./evidence-report.js";
 import { summarizeRun } from "./run-summary.js";
 import type { CleanupStatus, RunSummary } from "./run-summary.js";
 
@@ -76,8 +75,14 @@ export function array(input: unknown, max: number, code: ContractErrorCode): unk
   return entries;
 }
 
+// Only arrays produced and deeply frozen by this module can take the fast path.
+const validatedContracts = new WeakSet<readonly ReadCase[]>();
+
 /** Validate and snapshot a read-only contract without performing target I/O. */
 export function defineContract(input: unknown): readonly ReadCase[] {
+  if (Array.isArray(input) && validatedContracts.has(input)) {
+    return input as readonly ReadCase[];
+  }
   try {
     const entries = array(input, 256, "INVALID_CONTRACT").map((entry) => {
       if (Array.isArray(entry)) {
@@ -102,6 +107,7 @@ export function defineContract(input: unknown): readonly ReadCase[] {
       }
       pairs.add(pair);
     }
+    validatedContracts.add(contract);
     return contract;
   } catch {
     throw new ContractError("INVALID_CONTRACT");
@@ -181,15 +187,19 @@ export function evaluateContract(
     throw new ContractError("INVALID_MATRIX");
   }
 
-  const results: CaseResult[] = [];
-  const layers = ["postgres", "http"] as const;
-  for (const layer of layers) {
+  function classifyLayer(layer: Layer): CaseResult[] {
+    const results: CaseResult[] = [];
     const actors = new Set<string>();
     const resources = new Set<string>();
     for (const item of contract) {
       if (positive(item)) {
         const evidence = matrix.get(`${item.id}:${layer}`);
-        if (classifyEvidence(item, layer, evidence).status === "PASS") {
+        if (
+          evidence?.kind === "observed" &&
+          evidence.identityVerified &&
+          evidence.fixtureVerified &&
+          evidence.access === "allow"
+        ) {
           actors.add(item.actor);
           resources.add(item.resource);
         }
@@ -209,17 +219,31 @@ export function evaluateContract(
           : evidence;
       results.push(Object.freeze(classifyEvidence(item, layer, checked)));
     }
+    return results;
   }
 
-  const cases = reportEvidence(contract, results).map((item) =>
-    Object.freeze({
-      ...item,
-      postgres: Object.freeze(item.postgres),
-      http: Object.freeze(item.http),
-    }),
-  );
+  const pg = classifyLayer("postgres");
+  const httpResults = classifyLayer("http");
+  // Each slot was validated before classification and produced in contract order.
+  // Do not re-index and revalidate internally generated classifications.
+  const cases = contract.map((item, index) => {
+    const postgres = pg[index];
+    const http = httpResults[index];
+    if (!postgres || !http) {
+      throw new ContractError("INVALID_MATRIX");
+    }
+    return Object.freeze({
+      caseId: item.id,
+      expected: item.expected,
+      postgres,
+      http,
+      statusDisagreement: postgres.status !== http.status,
+      accessDisagreement:
+        postgres.observed !== null && http.observed !== null && postgres.observed !== http.observed,
+    });
+  });
   const summary = summarizeRun(
-    results.map((item) => item.status),
+    [...pg, ...httpResults].map((item) => item.status),
     cleanup,
   );
   return Object.freeze({

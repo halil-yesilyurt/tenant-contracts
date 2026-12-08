@@ -237,6 +237,7 @@ export function createFixture(mode = "secure", size = 2) {
           actors: actors.map(({ id, tenant, role }) => ({ id, tenant, role })),
           fixture: { container, run, database: "postgres", resources },
           timeoutMs: 10000,
+          batchSize: 16,
           transport: localDockerPsql,
         },
         http: {
