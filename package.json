@@ -2,7 +2,7 @@
   "name": "tenant-contracts",
   "version": "0.0.0",
   "private": true,
-  "description": "Experimental tenant isolation contract verification.",
+  "description": "Private candidate for explicit PostgreSQL and HTTP tenant access contract verification.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -18,7 +18,9 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "test:integration": "npm run build && node --test tests/integration/*.test.mjs",
     "cli": "node bin/tenant-contracts.mjs",
-    "profile": "npm run build && node scripts/profile-adapters.mjs"
+    "profile": "npm run build && node scripts/profile-adapters.mjs",
+    "pack:check": "npm run build && node scripts/check-package.mjs",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "8.74.0",
@@ -26,5 +28,36 @@
     "eslint": "9.30.0",
     "prettier": "3.9.6",
     "typescript": "6.0.3"
-  }
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "tenant-contracts": "./bin/tenant-contracts.mjs"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "bin/tenant-contracts.mjs",
+    "src/local-psql.mjs",
+    "examples/contract.json",
+    "examples/local-fixture.mjs",
+    "docs/api.md",
+    "docs/m3-adapters-cli.md",
+    "docs/http-adapter.md",
+    "docs/reporting.md",
+    "docs/report-v1.schema.json",
+    "docs/ecosystem.md",
+    "docs/installation.md",
+    "docs/quality-gates.md",
+    "docs/benchmarks.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "DISCLOSURE"
+  ]
 }

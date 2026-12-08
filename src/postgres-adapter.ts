@@ -1,5 +1,7 @@
 import {
+  boundedMap,
   collectBounded,
+  finishObservations,
   deadline,
   executionOptions,
   unverifiedIdentity,
@@ -49,6 +51,8 @@ export interface PostgresAdapterConfig {
   readonly fixture: PostgresFixtureInventory;
   readonly timeoutMs: number;
   readonly transport: PostgresTransport;
+  /** Opt in to the bounded same-role batch response protocol; 1 preserves single-read transport compatibility. */
+  readonly batchSize?: number;
 }
 
 function invalid(): never {
@@ -82,6 +86,8 @@ function prepare(input: PostgresAdapterConfig, cases: readonly ReadCase[]) {
   const database = pgName(own(input, "database"));
   const timeoutMs = own(input, "timeoutMs");
   const transport = own(input, "transport");
+  const requestedBatchSize = own(input, "batchSize");
+  const batchSize = requestedBatchSize === undefined ? 1 : requestedBatchSize;
   const fixture = own(input, "fixture");
   if (
     own(input, "authorization") !== "local-disposable-synthetic" ||
@@ -92,6 +98,10 @@ function prepare(input: PostgresAdapterConfig, cases: readonly ReadCase[]) {
     timeoutMs < 1 ||
     timeoutMs > 30_000 ||
     typeof transport !== "function" ||
+    typeof batchSize !== "number" ||
+    !Number.isInteger(batchSize) ||
+    batchSize < 1 ||
+    batchSize > 16 ||
     own(fixture, "container") !== container ||
     own(fixture, "run") !== run ||
     own(fixture, "database") !== database
@@ -129,6 +139,7 @@ function prepare(input: PostgresAdapterConfig, cases: readonly ReadCase[]) {
     database,
     timeoutMs,
     transport: transport as PostgresTransport,
+    batchSize,
     actors,
     resources,
   };
@@ -138,7 +149,7 @@ type Prepared = ReturnType<typeof prepare>;
 
 // All interpolated values have already passed restrictive ASCII validation.
 // No user-defined SQL, relation names, identifiers, or connection strings.
-function script(config: Prepared, role: string, resource: string): string {
+function gate(config: Prepared, role: string): string[] {
   return [
     "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;",
     "SET LOCAL search_path = pg_catalog, public;",
@@ -164,6 +175,12 @@ function script(config: Prepared, role: string, resource: string): string {
     "), false) AS verified",
     "\\gset",
     "\\if :verified",
+  ];
+}
+
+function script(config: Prepared, role: string, resource: string): string {
+  return [
+    ...gate(config, role),
     "SELECT json_build_object('verified', true, 'rows', COALESCE(json_agg(",
     "  json_build_object('id', id, 'tenant', tenant)), '[]'::json))",
     "FROM (SELECT id, tenant FROM public.documents WHERE id = '" +
@@ -234,6 +251,148 @@ async function observe(
   }
 }
 
+// A batch never crosses identities or transaction boundaries. Each resource has
+// its own bounded SELECT, and each output is bound to its declared case ID.
+function batchScript(config: Prepared, role: string, items: readonly ReadCase[]): string {
+  return [
+    ...gate(config, role),
+    ...items.map(
+      (item) =>
+        "SELECT json_build_object('verified', true, 'caseId', '" +
+        item.id +
+        "', 'rows', COALESCE(json_agg(json_build_object('id', id, 'tenant', tenant)), '[]'::json)) " +
+        "FROM (SELECT id, tenant FROM public.documents WHERE id = '" +
+        item.resource +
+        "' LIMIT 2) AS visible;",
+    ),
+    "\\else",
+    "SELECT json_build_object('verified', false);",
+    "\\endif",
+    "ROLLBACK;",
+    "",
+  ].join("\n");
+}
+
+function batchFailure(items: readonly ReadCase[]): Evidence[] {
+  return items.map(() => ({ kind: "error" }));
+}
+
+async function observeBatch(
+  config: Prepared,
+  items: readonly ReadCase[],
+  cancellation: AbortSignal | undefined,
+): Promise<Evidence[]> {
+  const first = items[0];
+  if (!first) {
+    return [];
+  }
+  const actor = config.actors.get(first.actor);
+  if (!actor || items.some((item) => item.actor !== first.actor)) {
+    return batchFailure(items);
+  }
+  const signal = deadline(config.timeoutMs, cancellation);
+  try {
+    const response = await config.transport({
+      container: config.container,
+      run: config.run,
+      database: config.database,
+      role: actor.role,
+      script: batchScript(config, actor.role, items),
+      signal,
+    });
+    const output = own(response, "output");
+    if (
+      signal.aborted ||
+      own(response, "cleanupVerified") !== true ||
+      typeof output !== "string" ||
+      output.length > 16_384
+    ) {
+      return batchFailure(items);
+    }
+    const lines = output.split("\n");
+    if (lines.length > items.length) {
+      return batchFailure(items);
+    }
+    const results: unknown[] = lines.map((line) => JSON.parse(line) as unknown);
+    if (results.length === 1 && own(results[0], "verified") === false) {
+      return items.map(() => unverifiedIdentity());
+    }
+    if (results.length !== items.length) {
+      return batchFailure(items);
+    }
+    const facts: Evidence[] = [];
+    for (const [index, item] of items.entries()) {
+      const result = results[index];
+      const rows = own(result, "rows");
+      if (
+        own(result, "verified") !== true ||
+        own(result, "caseId") !== item.id ||
+        !Array.isArray(rows) ||
+        rows.length > 1 ||
+        (rows.length === 1 &&
+          (own(rows[0], "id") !== item.resource || own(rows[0], "tenant") !== item.resourceTenant))
+      ) {
+        return batchFailure(items);
+      }
+      facts.push({
+        kind: "observed",
+        access: rows.length === 0 ? "deny" : "allow",
+        identityVerified: true,
+        fixtureVerified: true,
+        positiveControlPassed: false,
+      });
+    }
+    return facts;
+  } catch {
+    return batchFailure(items);
+  }
+}
+
+async function collectBatches(
+  cases: readonly ReadCase[],
+  config: Prepared,
+  options: ExecutionOptions,
+): Promise<readonly Observation[]> {
+  const { signal } = executionOptions(options);
+  if (signal?.aborted) {
+    return finishObservations(cases, "postgres", batchFailure(cases));
+  }
+  const raw: Evidence[] = cases.map(() => ({ kind: "missing-fixture" }));
+  const groups = new Map<string, { item: ReadCase; index: number }[]>();
+  for (const [index, item] of cases.entries()) {
+    if (config.resources.get(item.resource) !== item.resourceTenant) {
+      continue;
+    }
+    const group = groups.get(item.actor) ?? [];
+    group.push({ item, index });
+    groups.set(item.actor, group);
+  }
+  const batches = [...groups.values()].flatMap((group) => {
+    const chunks: (typeof group)[] = [];
+    for (let index = 0; index < group.length; index += config.batchSize) {
+      chunks.push(group.slice(index, index + config.batchSize));
+    }
+    return chunks;
+  });
+  const facts = await boundedMap(
+    batches,
+    options,
+    (batch, signal) =>
+      observeBatch(
+        config,
+        batch.map(({ item }) => item),
+        signal,
+      ),
+    (batch) => batchFailure(batch.map(({ item }) => item)),
+  );
+  for (const [index, batch] of batches.entries()) {
+    for (const [offset, entry] of batch.entries()) {
+      raw[entry.index] = facts[index]?.[offset] ?? { kind: "error" };
+    }
+  }
+  return finishObservations(cases, "postgres", raw);
+}
+
 /** Fixed-protocol PostgreSQL collector; fixture teardown is separately verified. */
 export function preparePostgresCollector(
   cases: readonly ReadCase[],
@@ -246,7 +405,11 @@ export function preparePostgresCollector(
     return invalid();
   }
   return (options) =>
-    collectBounded(cases, "postgres", options, (item, signal) => observe(prepared, item, signal));
+    prepared.batchSize === 1
+      ? collectBounded(cases, "postgres", options, (item, signal) =>
+          observe(prepared, item, signal),
+        )
+      : collectBatches(cases, prepared, options);
 }
 
 export async function collectPostgresObservations(

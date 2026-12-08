@@ -90,3 +90,26 @@ jobs:
           sha256sum package-lock.json
           npm ls --all
           node --test tests/experiments/remaining-producers.test.mjs tests/experiments/product-playwright.test.mjs
+
+  candidate-package:
+    name: Package and benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Build locked candidate
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Inspect tarball and exercise clean offline installation
+        run: node scripts/check-package.mjs
+      - name: Equivalent-work benchmark
+        run: node scripts/benchmark.mjs

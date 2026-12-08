@@ -26,3 +26,7 @@ Review date: 2026-12-07. Status: blocked pending evidence. M2 concluded with a R
 No mandatory hosted runtime is planned. Private-repository CI consumes plan allowances; verify quotas before expanding matrices. GitHub Releases can distribute reviewed artifacts separately, but are not a way to evade npm policy.
 
 References: [visibility changes](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility), [secure Actions](https://docs.github.com/en/actions/reference/security/secure-use), [npm name guidelines](https://docs.npmjs.com/package-name-guidelines/).
+
+## M3 package candidate
+
+The local package stays private with provisional name tenant-contracts and version 0.0.0. Explicit ESM exports, types, CLI bin and tarball allowlist are candidate preparation, not registry availability, policy clearance or release authorization. The automated clean-install and package inspection are M3 technical gates; M4 still reviews full history, final distribution manifest, policy, licenses, independent pilot and naming. Do not publish or distribute the tarball without approval.
