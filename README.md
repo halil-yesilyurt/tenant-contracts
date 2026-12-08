@@ -4,7 +4,7 @@ Define tenant access expectations once and verify them against PostgreSQL and HT
 
 Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
-**Status:** private experimental candidate (0.0.0). No registry release or stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** private experimental preview candidate (0.1.0-alpha.1). No registry release or stable API. Proposed registry name `tenant-contracts` remains provisional pending final availability and owner approval. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## Why use a contract?
 
@@ -59,7 +59,7 @@ Dated engineering evidence (2026-12-08): [CI #48076719181](https://github.com/ha
 | Packed size / unpacked size | 37,151 / 136,704 bytes at that revision |
 | Runtime dependencies | 0 |
 
-The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final installed-candidate owner acceptance is separate. See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
+The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final private baseline was also accepted by the owner; the new preview metadata requires a fresh package check. See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
 
 ## Performance evidence
 

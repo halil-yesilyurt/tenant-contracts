@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/final-candidate-evidence.yml
+      - package.json
+      - package-lock.json
       - scripts/m4-notice-review.py
       - tests/experiments/m4-packed-pilot.test.mjs
   workflow_dispatch:
@@ -37,8 +39,8 @@ jobs:
           trap 'rm -rf -- "$temp_dir"' EXIT
           npm pack --ignore-scripts --pack-destination "$temp_dir"
           cd "$temp_dir"
-          sha256sum tenant-contracts-0.0.0.tgz
+          sha256sum tenant-contracts-0.1.0-alpha.1.tgz
           printf '{"private":true,"type":"module"}\n' > package.json
-          npm install --offline --ignore-scripts --no-audit --no-fund ./tenant-contracts-0.0.0.tgz
+          npm install --offline --ignore-scripts --no-audit --no-fund ./tenant-contracts-0.1.0-alpha.1.tgz
           cp "$GITHUB_WORKSPACE/tests/experiments/m4-packed-pilot.test.mjs" .
           node --test m4-packed-pilot.test.mjs

@@ -41,7 +41,7 @@ jobs:
           fi
       - name: Audit dependencies
         run: |
-          npm audit --audit-level=high
+          npm audit --audit-level=low
           node scripts/m4-license-inventory.mjs
       - name: Verify disposable PostgreSQL and HTTP fixture
         run: |
@@ -73,7 +73,7 @@ jobs:
           cp experiments/vitest/package.json experiments/vitest/package-lock.json "$temp_dir/"
           cd "$temp_dir"
           npm ci --ignore-scripts
-          npm audit --audit-level=high
+          npm audit --audit-level=low
           node m4-license-inventory.mjs
           sha256sum package-lock.json
           ./node_modules/.bin/vitest --version
@@ -91,7 +91,7 @@ jobs:
           cp experiments/remaining-producers/package.json experiments/remaining-producers/package-lock.json "$temp_dir/"
           cd "$temp_dir"
           npm ci --ignore-scripts
-          npm audit --audit-level=high
+          npm audit --audit-level=low
           node m4-license-inventory.mjs
           sha256sum package-lock.json
           npm ls --all

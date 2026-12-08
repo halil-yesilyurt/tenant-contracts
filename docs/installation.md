@@ -10,11 +10,11 @@ npm run build
 npm pack --ignore-scripts
 ```
 
-This creates tenant-contracts-0.0.0.tgz locally. In a new empty directory (replace the path to the local tarball):
+This creates tenant-contracts-0.1.0-alpha.1.tgz locally. In a new empty directory (replace the path to the local tarball):
 
 ```sh
 npm init -y
-npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.0.0.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.1.tgz
 ./node_modules/.bin/tenant-contracts --help
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
@@ -32,7 +32,7 @@ init prints a declaration; validate prints coverage; run requires an explicit tr
 | Environment | Candidate status |
 | --- | --- |
 | Linux x64 / Node 24 / local Docker | automated CI target, PostgreSQL 18 pinned image |
-| WSL2 Ubuntu / Node 24 | automated owner WSL2 baseline passed (Node 24.23.0, Docker 29.9.3); optimized final package acceptance pending |
+| WSL2 Ubuntu / Node 24 | automated owner WSL2 baseline passed (Node 24.23.0, Docker 29.9.3); optimized private baseline accepted; preview metadata requires fresh package verification |
 | Native Windows, macOS, ARM64, other Node versions | not validated for live candidate |
 | Pure ESM API / Node 24 | clean consumer TypeScript and JS smoke in CI on Linux |
 | PostgreSQL 18 | fixed synthetic schema, local isolated container |
