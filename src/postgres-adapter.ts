@@ -86,7 +86,8 @@ function prepare(input: PostgresAdapterConfig, cases: readonly ReadCase[]) {
   const database = pgName(own(input, "database"));
   const timeoutMs = own(input, "timeoutMs");
   const transport = own(input, "transport");
-  const batchSize = own(input, "batchSize") ?? 1;
+  const requestedBatchSize = own(input, "batchSize");
+  const batchSize = requestedBatchSize === undefined ? 1 : requestedBatchSize;
   const fixture = own(input, "fixture");
   if (
     own(input, "authorization") !== "local-disposable-synthetic" ||
@@ -334,6 +335,10 @@ async function collectBatches(
   config: Prepared,
   options: ExecutionOptions,
 ): Promise<readonly Observation[]> {
+  const { signal } = executionOptions(options);
+  if (signal?.aborted) {
+    return finishObservations(cases, "postgres", batchFailure(cases));
+  }
   const raw: Evidence[] = cases.map(() => ({ kind: "missing-fixture" }));
   const groups = new Map<string, { item: ReadCase; index: number }[]>();
   for (const [index, item] of cases.entries()) {

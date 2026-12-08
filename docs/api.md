@@ -54,3 +54,5 @@ process.exitCode = exitCode(result);
 ```
 
 The example is synthetic offline evaluation, not proof of live access. Use the packaged local fixture for a real two-tenant first run.
+
+PostgresAdapterConfig.batchSize: optional integer 1–16, default 1 for existing custom transport protocol. The owned example uses 16. See [batch response contract](m3-adapters-cli.md#same-role-postgresql-batches). Each batch is bounded to one actor/session and a total deadline, and any invalid batch invalidates every member. No public API shape changes to reports or evidence.

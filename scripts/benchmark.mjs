@@ -89,6 +89,7 @@ async function live(size) {
   const samples = [];
   let setupMs, cleanupMs, cleanup, containerMetrics;
   let initial;
+  const executionPairs = [];
   try {
     const config = await fixture.open(new globalThis.AbortController().signal);
     setupMs = performance.now() - started;
@@ -123,6 +124,34 @@ async function live(size) {
       });
     }
     injected(rows, initial);
+    // Compare the previous per-case and new same-role transport protocol on
+    // the very same target, with identical observations and worker limit.
+    for (const first of [1, 16, 16, 1, 1, 16]) {
+      const pair = { first };
+      for (const batchSize of [first, first === 1 ? 16 : 1]) {
+        let sessions = 0;
+        const started = performance.now();
+        const postgres = await collectPostgresObservations(
+          rows,
+          {
+            ...config.postgres,
+            batchSize,
+            transport(request) {
+              sessions += 1;
+              return config.postgres.transport(request);
+            },
+          },
+          { concurrency: 2 },
+        );
+        const http = await collectHttpObservations(rows, config.http, { concurrency: 2 });
+        const elapsed = performance.now() - started;
+        assert.deepEqual([...postgres, ...http], initial);
+        assert.equal(sessions, batchSize === 1 ? rows.length : size);
+        pair[batchSize === 1 ? "singleMs" : "batchMs"] = elapsed;
+        pair[batchSize === 1 ? "singleSessions" : "batchSessions"] = sessions;
+      }
+      executionPairs.push(pair);
+    }
     containerMetrics = await fixture.metrics();
   } finally {
     const start = performance.now();
@@ -147,6 +176,13 @@ async function live(size) {
     equivalentFacts: true,
     equivalentDiagnostics: true,
     faultComparisons: 6,
+    executionOptimization: {
+      firstPairs: executionPairs.slice(0, 2),
+      warmPairs: executionPairs.slice(2),
+      single: stats(executionPairs.slice(2).map((pair) => pair.singleMs)),
+      batch: stats(executionPairs.slice(2).map((pair) => pair.batchMs)),
+      exactObservationParity: true,
+    },
   };
 }
 
