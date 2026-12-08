@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,7 +17,12 @@ function invoke(...args) {
 test("CLI help, version, init and invalid commands have stable exit behavior", () => {
   assert.equal(invoke("--help").status, 0);
   assert.match(invoke("--help").stdout, /--trusted-fixture/);
-  assert.match(invoke("--version").stdout, /^0\.0\.0\n$/);
+  const manifest = JSON.parse(
+    readFileSync(new globalThis.URL("../package.json", import.meta.url), "utf8"),
+  );
+  const version = invoke("--version");
+  assert.equal(version.status, 0);
+  assert.equal(version.stdout, manifest.version + "\n");
   const init = invoke("init");
   assert.equal(init.status, 0);
   assert.equal(compileContract(JSON.parse(init.stdout)).coverage.complete, true);
