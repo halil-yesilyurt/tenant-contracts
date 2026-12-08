@@ -4,7 +4,7 @@ Define tenant access expectations once and verify them against PostgreSQL and HT
 
 Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
-**Status:** private experimental preview candidate (0.1.0-alpha.1). No registry release or stable API. Proposed registry name `tenant-contracts` remains provisional pending final availability and owner approval. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview (0.1.0-alpha.1). Public source, first npm release pending staged approval; no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## Why use a contract?
 
@@ -33,7 +33,7 @@ node bin/tenant-contracts.mjs run contract.json --trusted-fixture examples/local
 
 Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-For an isolated consumer, build a local tarball with `npm pack --ignore-scripts` and follow the [offline installation guide](docs/installation.md). No npm account or published package is required.
+After registry publication, install the exact experimental version with `npm install tenant-contracts@0.1.0-alpha.1` (or the `next` tag). Before publication, for an isolated consumer, build a local tarball with `npm pack --ignore-scripts` and follow the [offline installation guide](docs/installation.md). No npm account or published package is required.
 
 ## What is included
 

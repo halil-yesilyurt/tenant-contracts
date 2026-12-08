@@ -60,7 +60,7 @@ try {
   assert.deepEqual(modules.filter((name) => !name.startsWith(".")).sort(), ["tenant-contracts"]);
   const installed = join(dir, "node_modules", "tenant-contracts");
   const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
-  assert.equal(manifest.private, true);
+  assert.equal(manifest.private, false);
   assert.equal(manifest.name, "tenant-contracts");
   assert.equal(manifest.version, "0.1.0-alpha.1");
   assert.equal(manifest.contentPolicy.class, "dual-use");
@@ -217,7 +217,7 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
       {
         package: manifest.name,
         version: manifest.version,
-        private: true,
+        private: manifest.private,
         runtimeDependencies: 0,
         files,
         packedBytes: packed.size,
