@@ -52,3 +52,14 @@ Owner screenshots show private repository, no enforced branch protection (explic
 ## Exact-version notice exception disposition
 
 [Final evidence run 48148386035](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48148386035), head 429054332aa2c8a25496b323d95427fe565341bf: all eight exact registry tarballs matched their lockfile integrity, name, version and declared license. Four contain recognizable notice text in shipped source/readme (esrecurse BSD-2-Clause; imurmurhash, pg-types, pgpass MIT). Four contain license metadata but no recognized full notice markers in the bounded file scan (@humanfs/types Apache-2.0, keyv MIT, natural-compare MIT, @rolldown/binding-linux-x64-gnu MIT). [Raw evidence](security-evidence/m4-notice-review-2026-12-08.json). All eight are development/test-only; none is copied or bundled in the 42-file private tarball, and third-party tarballs are not committed. Keep metadata and notice exceptions explicit; before redistributing/vendoring any of these dependencies obtain and preserve exact required notices. This resolves package inclusion disposition, not a legal opinion or proof that every upstream license obligation is met. Remaining final visibility sweep and owner attested settings verification are separate.
+
+## Exact upstream license-text follow-up — 2026-12-09 (owner timezone)
+
+[Registry/upstream evidence run 48160787838](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48160787838) succeeded. The four previously metadata-only exceptions have identifiable full upstream license texts, with source revision and verification limits recorded in [upstream evidence](security-evidence/m4-upstream-license-2026-12-09.json).
+
+- @humanfs/types 0.15.0: exact npm gitHead and manifest, Apache-2.0 full text in sibling core at same revision; types itself has no LICENSE.
+- keyv 4.5.4: version-bump commit e4d608ec and matching manifest, full root MIT text; no registry gitHead.
+- natural-compare 1.4.0: exact registry gitHead and author README link; author MIT text retrieved and hashed, including copyright, grant and disclaimer.
+- @rolldown/binding-linux-x64-gnu 1.3.4: upstream v1.3.4 release tag, matching parent manifest, full root MIT plus third-party license file; no binary package gitHead.
+
+Disposition: license texts and attribution sources identified for all eight prior exceptions. This does not insert absent notices into upstream npm tarballs, prove binary build provenance, or constitute legal clearance. None of these dev/test dependencies is copied into the runtime tarball. If vendoring or redistributing third-party binaries in future, verify and preserve all applicable notices first. No changes to runtime, dependency lock or packaged docs.

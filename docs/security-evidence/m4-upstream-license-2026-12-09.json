@@ -1,0 +1,153 @@
+{
+  "source": {
+    "run": 48160787838,
+    "job": 147812405384,
+    "head": "535bcd234d7fa7117a4f1b1db3c2044d12fa16d1"
+  },
+  "registryResults": [
+    {
+      "name": "@humanfs/types",
+      "version": "0.15.0",
+      "gitHead": "85069f193cbacc371c3beb649ce746f8c5a493be",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "git+https://github.com/humanwhocodes/humanfs.git",
+        "type": "git"
+      },
+      "files": [
+        {
+          "url": "https://raw.githubusercontent.com/humanwhocodes/humanfs/85069f193cbacc371c3beb649ce746f8c5a493be/packages/types/LICENSE",
+          "available": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/humanwhocodes/humanfs/85069f193cbacc371c3beb649ce746f8c5a493be/packages/core/LICENSE",
+          "available": true,
+          "bytes": 11357,
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "mitText": false,
+          "apacheText": true,
+          "noticeLines": []
+        }
+      ]
+    },
+    {
+      "name": "keyv",
+      "version": "4.5.4",
+      "gitHead": null,
+      "license": "MIT",
+      "repository": {
+        "url": "git+https://github.com/jaredwray/keyv.git",
+        "type": "git"
+      },
+      "files": []
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "gitHead": "eec83eee67cfac84d6db30cdd65363f155673770",
+      "license": "MIT",
+      "repository": {
+        "url": "git://github.com/litejs/natural-compare-lite.git",
+        "type": "git"
+      },
+      "files": [
+        {
+          "url": "https://raw.githubusercontent.com/litejs/natural-compare-lite/eec83eee67cfac84d6db30cdd65363f155673770/LICENSE",
+          "available": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/litejs/natural-compare-lite/eec83eee67cfac84d6db30cdd65363f155673770/LICENSE.md",
+          "available": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/litejs/natural-compare-lite/eec83eee67cfac84d6db30cdd65363f155673770/MIT-LICENSE.txt",
+          "available": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/litejs/natural-compare-lite/eec83eee67cfac84d6db30cdd65363f155673770/README.md",
+          "available": true,
+          "bytes": 3326,
+          "sha256": "9a97891a8e69da238853b1a512ae6ea8797072e9aad5bb25449b798deaab986e",
+          "mitText": false,
+          "apacheText": false,
+          "noticeLines": [
+            "Copyright (c) 2012-2015 Lauri Rooden &lt;lauri@rooden.ee&gt;"
+          ]
+        },
+        {
+          "url": "https://litejs.com/MIT-LICENSE.txt",
+          "available": false
+        },
+        {
+          "url": "https://lauri.rooden.ee/mit-license.txt",
+          "available": true,
+          "bytes": 1087,
+          "sha256": "353fe762ba595bf1ffe786acf0f5984bb164205901d74f258af195fc8228c67d",
+          "mitText": true,
+          "apacheText": false,
+          "noticeLines": [
+            "Copyright (c) Lauri Rooden <lauri@rooden.ee>"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.3.4",
+      "gitHead": null,
+      "license": "MIT",
+      "repository": {
+        "url": "git+https://github.com/rolldown/rolldown.git",
+        "type": "git",
+        "directory": "packages/rolldown"
+      },
+      "files": []
+    }
+  ],
+  "sourceInspection": [
+    {
+      "name": "@humanfs/types",
+      "version": "0.15.0",
+      "commit": "85069f193cbacc371c3beb649ce746f8c5a493be",
+      "manifest": "packages/types/package.json",
+      "manifestBlob": "bdbeff88fcf6c95e546c3868975296b9f83005b2",
+      "license": "Apache-2.0",
+      "licensePath": "packages/core/LICENSE",
+      "licenseBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "note": "Registry gitHead and exact package manifest match. Full Apache text at sibling core in same monorepo revision; no standalone types LICENSE."
+    },
+    {
+      "name": "keyv",
+      "version": "4.5.4",
+      "commit": "e4d608eccdfc094b80f6e9545c5307ee0810af72",
+      "manifest": "packages/keyv/package.json",
+      "manifestBlob": "a830461131e125429eff465235f2de04e33219aa",
+      "license": "MIT",
+      "licensePath": "LICENSE",
+      "licenseBlob": "a6bad1d22eee07f080af7cfd70e9958d556d9303",
+      "note": "Upstream version-bump commit, exact manifest and full root MIT text inspected. Registry gitHead absent; no cryptographic build provenance claimed."
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "commit": "eec83eee67cfac84d6db30cdd65363f155673770",
+      "license": "MIT",
+      "licensePath": "https://lauri.rooden.ee/mit-license.txt",
+      "licenseSha256": "353fe762ba595bf1ffe786acf0f5984bb164205901d74f258af195fc8228c67d",
+      "note": "Exact registry gitHead matches upstream tag. README at commit links author MIT text; retrieved full 1087 bytes with MIT clauses and copyright marker. External text mutable; hash dated."
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.3.4",
+      "commit": "7b6091df36258c6c908243ec15549872275e4413",
+      "manifest": "packages/rolldown/package.json",
+      "manifestBlob": "663ace1fb04c313670b7e74d1cbbba258add70db",
+      "license": "MIT",
+      "licensePath": "LICENSE",
+      "licenseBlob": "afc0cdbabfb99ed4030bf9be2b852977f1ed72a0",
+      "thirdPartyPath": "THIRD-PARTY-LICENSE",
+      "thirdPartyBlob": "d18576bc73c30b397445aa150851692044d33414",
+      "note": "Upstream v1.3.4 tag, matching release manifest, full root MIT and third-party notices inspected. Registry binary package gitHead absent; no exact binary build provenance or exhaustive Rust dependency license audit claimed."
+    }
+  ]
+}
