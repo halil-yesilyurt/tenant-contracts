@@ -1,10 +1,28 @@
+<p align="center">
+  <img src=".github/assets/tenant-contracts-banner.svg" alt="Tenant Contracts — Define access once. Verify both layers." width="960" />
+</p>
+
 # Tenant Contracts
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/tenant-contracts"><img src="https://img.shields.io/npm/v/tenant-contracts?style=flat-square&amp;color=176b64" alt="npm version" /></a>
+  <a href="https://github.com/halil-yesilyurt/tenant-contracts/actions/workflows/ci.yml"><img src="https://github.com/halil-yesilyurt/tenant-contracts/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-176b64?style=flat-square" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/Node.js-24-334155?style=flat-square" alt="Node.js 24" />
+  <img src="https://img.shields.io/badge/runtime_dependencies-0-176b64?style=flat-square" alt="Zero runtime dependencies" />
+</p>
+
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.1">Release</a></p>
 
 Define tenant access expectations once and verify them against PostgreSQL and HTTP with explicit, layer-specific evidence.
 
 Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
 **Status:** experimental preview (0.1.0-alpha.1). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.1); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+
+## How it works
+
+![One contract supplies expected access to independent PostgreSQL and HTTP observations, which feed a single report.](.github/assets/contract-flow.svg)
 
 ## Why use a contract?
 
