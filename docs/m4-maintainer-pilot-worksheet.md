@@ -2,6 +2,8 @@
 
 Refs #49, #47, #19. Prepared 2026-12-08 against main f3eeff851195e5afcba1f481bd022e2b79c9aefc. Do not start the timed pilot until the candidate revision is frozen and the owner has accepted the protocol. This worksheet records owner observations, not generated or independent participant evidence. Baseline automated owner acceptance is already recorded in [M4 acceptance](m4-maintainer-acceptance.md); do not repeat that entire run solely for the pilot. Independent participants 0/3; historical REVISE remains unchanged.
 
+See [owner acceptance runbook](m4-owner-runbook.md) for the consolidated technical check and guided pilot.
+
 ## Procedure
 
 Use separate empty working directories and owned synthetic fixtures. Follow the shipped installation guide for the first-use task; do not read the expected results column before attempting diagnosis. Record active human time separately from machine wait; pause the human timer while commands run. Record command count, edited files/fields, errors, documentation consulted, hints or assistance and actual output status. Avoid credentials or full host metadata. If a task is blocked, stop rather than weakening a safety gate. For the maintenance pair use the existing exported ordinary and candidate workflows described in [pre-M3 owner pilot](pre-m3-owner-pilot.md); use fresh exports, alternate order and record prior exposure. Historical prototype exercises are not automatically evidence for the final installed candidate. The shipped local fixture supports only 2/4/8 tenants with one actor per tenant; do not require unsupported three-tenant or arbitrary-role live fixtures or weaken target checks. P03 is an explicit offline declaration/evidence task, not a live role-mapping validation.
