@@ -118,3 +118,7 @@ jobs:
       - name: M4 layer cost and bounded worker scaling
         run: node scripts/benchmark-m4.mjs
         timeout-minutes: 5
+
+      - name: M4 verified Docker transport comparison
+        run: node scripts/benchmark-transport-m4.mjs
+        timeout-minutes: 4
