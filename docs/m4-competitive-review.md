@@ -38,3 +38,15 @@ The new M4 concurrency experiment uses the same 2/4/8-tenant fixture (4/16/64 ca
 ## Architecture decision rules
 
 Do not increase default concurrency based on one noisy host or change identity/cleanup semantics. Evaluate consistent improvement across workload sizes, CPU/RSS tradeoff, regression tests and repeatable evidence. Preserve current default until evidence justifies a change. Do not compare a read-only matrix against full write/discovery workloads. External standalone head-to-head timings remain pending; existing shared-transport comparison isolates evaluator overhead. Human maintenance effort belongs to M4-03, not inferred from byte counts or machine timings.
+
+## Initial measured worker results
+
+Source: [CI 48047685909, benchmark job](https://github.com/halil-yesilyurt/tenant-contracts/actions/runs/48047685909/job/147412982278), exact head `cd215160be13286ad6d810e7fdd4e782a023b4bd`. [Raw evidence](benchmark-evidence/m4-concurrency-2026-12-08.json).
+
+| Cases | 1 worker (ms) | 2 workers (ms) | 4 workers (ms) | 8 workers (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 4 | 328.88 | 257.59 | 233.59 | 248.26 |
+| 16 | 624.17 | 481.60 | 498.70 | 486.54 |
+| 64 | 1304.96 | 1003.57 | 951.13 | 1030.90 |
+
+Warm median combined phase time, excluding setup and cleanup. All observed facts and diagnostic results match. PostgreSQL dominates; at 64 cases with 4 workers, the DB median is 923.23 ms versus 26.89 ms HTTP and 0.125 ms evaluation. Increasing concurrency to 8 does not consistently improve throughput. Retain default 1 for conservative resource use; `--jobs 2` is a reasonable opt-in starting point on this fixture, with 4 worth measuring on larger workloads. No universal default or competitor ranking based on a single runner and four warm samples. No reduction of per-session Docker identity or SQL authorization checks.

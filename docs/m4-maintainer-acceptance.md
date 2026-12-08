@@ -1,0 +1,67 @@
+# M4 candidate validation and maintainer acceptance
+
+Status: proposed acceptance protocol, not completed test evidence. Tracking #46, #47 and #49. Freeze the exact revision before collecting results. M3 closed at 4e75f816a92916beb854ce4e6a1b55c2fa629dc8 (tree 6fde664ac69d7ba60f884b77139faba2410790e3). PR #44 and CI runs 48034199233 and 48040136905 both succeeded. These are historical automated results, not owner-host acceptance.
+
+## Candidate gate
+
+Run the existing check, audit, integration, producer interop, JUnit and benchmark CI jobs at the exact candidate head and again on main after merge. The packed-install check verifies the package allowlist, offline fresh-cache install, ESM consumer compilation/runtime, installed CLI and real PostgreSQL/HTTP secure and injected fault cases. The new packed fault checks are pending CI. Record pack hash, sizes, timings, revision, OS, Node and Docker version. Setup and complete fixture duration are not warm adapter measurements. No raw credentials or environment dumps.
+
+### Owner-host acceptance (WSL2)
+
+Only the owner can attest to their host and actual first-use friction. Use a trusted local Docker daemon and Node 24; no remote daemon. Run from the existing private checkout, after the M4-01 PR is merged and its exact main CI is green. These commands create an isolated copy without modifying the original working tree; they require registry access for the locked development install and the pinned fixture image, but the consumer install is offline.
+
+```bash
+set -e
+cd ~/projects/tenant-contracts
+git fetch origin main
+REV=$(git rev-parse origin/main)
+WORK=$(mktemp -d)
+git clone --no-hardlinks --no-checkout . "$WORK/source"
+cd "$WORK/source"
+git checkout --detach "$REV"
+git rev-parse HEAD
+node --version
+uname -sm
+docker --host unix:///var/run/docker.sock version --format '{{.Server.Version}}'
+test "$(node -p 'process.versions.node.split(".")[0]')" = 24
+export npm_config_cache="$WORK/npm-cache"
+time npm ci --ignore-scripts
+npm run check
+npm audit --audit-level=high
+npm run test:integration
+npm run pack:check
+node scripts/check-junit.mjs
+```
+
+If a command fails, stop and record its sanitized output; do not change fixture protections or delete unrelated Docker resources. Retain the isolated copy for review. The packed check removes only its own temporary installation. The owned fixture independently verifies teardown. Report elapsed setup, pack/install times and first-run friction, not host paths, credentials or full Docker metadata.
+
+For a first-use exercise separate from the automated check, use only the instructions in docs/installation.md and a separate empty consumer directory. Record whether the expected four pairs/eight observations and cleanup succeeded are obtained without undocumented steps. This is a maintainer task, not independent market validation.
+
+## Preregistered maintainer pilot
+
+Use synthetic fixtures only; freeze tasks before starting. Start with the documented candidate workflow; for comparable maintenance exercises use the existing ordinary shared baseline and equivalent synthetic fixture. Counterbalance order across matched forms where feasible and record order/learning effects. No generated answers may be counted as owner evidence. Current independent participant count: 0/3. M2 REVISE and issue #19 remain unchanged.
+
+| Task | Expected acceptance result | Evidence source |
+| --- | --- | --- |
+| 1. First install and run | Offline installed package; 4 pairs/8 PASS, cleanup succeeded | CI + owner first use |
+| 2. Add tenant and resource | Expanded complete matrix; correct own/cross results; no stale mappings | Automated + owner edit |
+| 3. Add actor and role | New explicit actor mapping and controls; correct matrix | Automated + owner edit |
+| 4. Change permission | One intended expectation changed; corresponding outcome detected; no silent PASS | Automated + owner edit |
+| 5. Database regression | FAIL on PostgreSQL, HTTP unaffected; disagreement | Automated + owner diagnosis |
+| 6. HTTP regression | FAIL on HTTP, PostgreSQL unaffected; disagreement | Automated + owner diagnosis |
+| 7. Layer disagreement | Correct case, layer, expected/observed access and next inspection step | Automated + owner diagnosis |
+| 8. Missing fixture/control | INCONCLUSIVE or ERROR as appropriate; unknown is not deny | Automated + owner diagnosis |
+| 9. CI integration | Nonzero exit fails job; JUnit failure/error preserved | Automated + owner setup |
+| 10. Existing suite | Verified producer interoperability without replacing runner | Automated + owner setup |
+| 11. Update/migration | Clean candidate upgrade and compatibility changes documented; no invented previous public release | Automated + owner task |
+| 12. Invalid configuration | Exit 4, safe actionable message, no target I/O | Automated + owner diagnosis |
+
+For each task record revision, workflow, actual result, active human seconds, machine wait seconds, steps, files/fields edited, errors, diagnosis correctness, documentation gaps and assistance. Use not-run/not-applicable rather than invented numbers. Automation verifies correctness, not human effort. Maintainer acceptance requires all twelve dispositions with no unresolved critical safety or correctness defect; noncritical friction must be documented, reviewed and fixed where practical. No comparative human-effort superiority claim based on one owner.
+
+## Proposed experimental-preview decision
+
+The existing release checklist is unchanged until a dedicated ADR is approved by the owner. A bounded preview could use verified technical, maintainer, security, packaging and policy gates plus explicit experimental scope and limitations, while disclosing 0/3 independent participants and lack of independent security audit. This is not a positive research decision or a waiver of public-visibility review, package identity, policy/2FA or explicit release authorization. Issue #5 stays open; no external distribution or public visibility change.
+
+## Dependency triage
+
+At baseline #8 (ESLint 10) and #10 (Prettier 3.10) have successful exact-head CI; #9 (TypeScript 7) fails locked install/build. Passing checks alone do not establish compatibility. Review peer dependency ranges, changes and CI evidence before a separate merge decision; pin current baseline for comparison. Do not mix tooling upgrades with candidate acceptance changes.

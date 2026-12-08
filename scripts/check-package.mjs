@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { performance } from "node:perf_hooks";
+import { compileContract } from "../dist/index.js";
 
 const root = process.cwd();
 const dir = await mkdtemp(join(tmpdir(), "tenant-contracts-pack-"));
@@ -108,6 +109,77 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
   assert.equal(result.summary.status, "PASS");
   assert.equal(result.summary.counts.PASS, 8);
   assert.equal(result.summary.cleanup, "succeeded");
+  // Exercise the installed CLI, not the source-tree executable, against owned faults.
+  const liveModes = [];
+  for (const [mode, code, status, cleanup] of [
+    ["database-regression", 1, "FAIL", "succeeded"],
+    ["http-regression", 1, "FAIL", "succeeded"],
+    ["missing-resource", 2, "INCONCLUSIVE", "succeeded"],
+    ["http-authentication", 3, "ERROR", "succeeded"],
+    ["cleanup-failure", 3, "ERROR", "failed"],
+  ]) {
+    const fixture = join(dir, "fault-fixture.mjs");
+    await writeFile(
+      fixture,
+      'import { createFixture as owned } from "./node_modules/tenant-contracts/examples/local-fixture.mjs";\n' +
+        "export const createFixture = () => owned(" +
+        JSON.stringify(mode) +
+        ");\n",
+    );
+    const faultStart = performance.now();
+    const report = JSON.parse(
+      command(cli, ["run", "contract.json", "--trusted-fixture", fixture, "--json"], dir, code),
+    );
+    assert.equal(report.summary.status, status);
+    assert.equal(report.summary.cleanup, cleanup);
+    const cross = report.cases.find((item) => item.caseId === "cross-a-b");
+    if (mode === "database-regression" || mode === "http-regression") {
+      const layer = mode === "database-regression" ? "postgres" : "http";
+      assert.equal(cross[layer].status, "FAIL");
+      assert.equal(cross.accessDisagreement, true);
+    }
+    if (mode === "missing-resource") {
+      assert.equal(cross.postgres.reason, "fixture-unverified");
+      assert.equal(cross.http.reason, "fixture-unverified");
+      assert.equal(cross.postgres.observed, null);
+      assert.equal(cross.http.observed, null);
+    }
+    if (mode === "http-authentication") {
+      const target = report.cases.find((item) => item.caseId === "cross-b-a");
+      assert.equal(target.http.reason, "identity-unverified");
+      assert.equal(target.http.observed, null);
+    }
+    if (mode === "cleanup-failure") {
+      assert.equal(report.summary.counts.PASS, 8);
+    }
+    liveModes.push({ mode, code, status, cleanup, elapsedMs: performance.now() - faultStart });
+  }
+  assert.match(command(cli, ["--help"], dir), /--trusted-fixture/);
+  await writeFile(join(dir, "invalid.json"), "{}");
+  command(cli, ["validate", "invalid.json"], dir, 4);
+  // Offline evidence explicitly exercises formatting; it is not live adapter evidence.
+  const observations = compileContract(JSON.parse(declaration)).cases.flatMap((item) =>
+    ["postgres", "http"].map((layer) => ({
+      caseId: item.id,
+      layer,
+      evidence: {
+        kind: "observed",
+        access: item.expected,
+        identityVerified: true,
+        fixtureVerified: true,
+        positiveControlPassed: true,
+      },
+    })),
+  );
+  await writeFile(
+    join(dir, "evidence.json"),
+    JSON.stringify({ observations, cleanup: "succeeded" }),
+  );
+  const terminal = command(cli, ["evaluate", "contract.json", "evidence.json"], dir);
+  assert.match(terminal, /^PASS \| declared coverage 4\/4/);
+  assert.match(terminal, /Cleanup: succeeded/);
+  const junit = command(cli, ["evaluate", "contract.json", "evidence.json", "--junit"], dir);
+  assert.match(junit, /tests="9" failures="0" errors="0" skipped="0"/);
   const hash = createHash("sha256")
     .update(await readFile(tarball))
     .digest("hex");
@@ -127,6 +199,9 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
         cleanConsumer: "PASS",
         installedCli: "PASS",
         liveObservations: 8,
+        installedFaultModes: liveModes,
+        installedOfflineFormats: "PASS",
+        installedInvalidInput: "PASS",
         cleanup: "succeeded",
       },
       null,
