@@ -1,0 +1,25 @@
+name: Public registry name check
+on:
+  pull_request:
+    paths:
+      - .github/workflows/registry-name-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read public package metadata status only
+        run: |
+          set -eu
+          for package in tenant-contracts @halil-yesilyurt%2ftenant-contracts; do
+            status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 20 "https://registry.npmjs.org/$package")"
+            case "$status" in
+              200) result=public-metadata-found ;;
+              404) result=public-metadata-not-found ;;
+              *) result=unverified ;;
+            esac
+            printf 'REGISTRY_NAME_CHECK %s %s %s\n' "$package" "$status" "$result"
+          done
