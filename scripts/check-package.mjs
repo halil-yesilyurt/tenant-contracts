@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { performance } from "node:perf_hooks";
+import { compileContract } from "../dist/index.js";
 
 const root = process.cwd();
 const dir = await mkdtemp(join(tmpdir(), "tenant-contracts-pack-"));
@@ -125,7 +126,7 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
         JSON.stringify(mode) +
         ");\n",
     );
-    const start = performance.now();
+    const faultStart = performance.now();
     const report = JSON.parse(
       command(cli, ["run", "contract.json", "--trusted-fixture", fixture, "--json"], dir, code),
     );
@@ -151,15 +152,12 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
     if (mode === "cleanup-failure") {
       assert.equal(report.summary.counts.PASS, 8);
     }
-    liveModes.push({ mode, code, status, cleanup, elapsedMs: performance.now() - start });
+    liveModes.push({ mode, code, status, cleanup, elapsedMs: performance.now() - faultStart });
   }
   assert.match(command(cli, ["--help"], dir), /--trusted-fixture/);
   await writeFile(join(dir, "invalid.json"), "{}");
   command(cli, ["validate", "invalid.json"], dir, 4);
   // Offline evidence explicitly exercises formatting; it is not live adapter evidence.
-  const { compileContract } = await import(
-    new globalThis.URL("../dist/index.js", import.meta.url)
-  );
   const observations = compileContract(JSON.parse(declaration)).cases.flatMap((item) =>
     ["postgres", "http"].map((layer) => ({
       caseId: item.id,
