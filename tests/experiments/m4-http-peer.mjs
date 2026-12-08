@@ -284,7 +284,8 @@ process.stdout.write(
     JSON.stringify({
       schemaVersion: 1,
       node: process.version,
-      scope: "Sequential HTTP collection, fixed trusted loopback tiny bodies, equal facts, no DB or general security ranking",
+      scope:
+        "Sequential HTTP collection, fixed trusted loopback tiny bodies, equal facts, no DB or general security ranking",
       workloads,
       exactObservationParity: true,
       faultModes: modes.slice(1),
