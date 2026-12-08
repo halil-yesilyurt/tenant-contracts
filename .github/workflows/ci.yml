@@ -90,6 +90,7 @@ jobs:
           sha256sum package-lock.json
           npm ls --all
           node --test tests/experiments/remaining-producers.test.mjs tests/experiments/product-playwright.test.mjs
+          node tests/experiments/m4-http-peer.mjs
 
   candidate-package:
     name: Package and benchmark
