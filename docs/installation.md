@@ -32,7 +32,7 @@ init prints a declaration; validate prints coverage; run requires an explicit tr
 | Environment | Candidate status |
 | --- | --- |
 | Linux x64 / Node 24 / local Docker | automated CI target, PostgreSQL 18 pinned image |
-| WSL2 Ubuntu / Node 24 | previous owner prototype validation; final installed-candidate verification pending on owner host |
+| WSL2 Ubuntu / Node 24 | automated owner WSL2 baseline passed (Node 24.23.0, Docker 29.9.3); optimized final package acceptance pending |
 | Native Windows, macOS, ARM64, other Node versions | not validated for live candidate |
 | Pure ESM API / Node 24 | clean consumer TypeScript and JS smoke in CI on Linux |
 | PostgreSQL 18 | fixed synthetic schema, local isolated container |
@@ -49,4 +49,4 @@ init prints a declaration; validate prints coverage; run requires an explicit tr
 - Module resolution: use ESM, Node 24 and the root package export. Build before pack. Do not import unpublished private internals.
 - Credentials: do not put secrets in IDs or output logs; never run untrusted fixture modules.
 
-Run npm run pack:check in the source checkout to reproduce isolated installation, content allowlist, TypeScript compile, runtime and installed CLI checks. This is preparation for M4, not release approval.
+Run npm run pack:check in the source checkout to reproduce isolated installation, content allowlist, TypeScript compile, runtime and installed CLI checks. This verifies the private candidate, not release approval.
