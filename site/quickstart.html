@@ -20,23 +20,26 @@
     </nav>
   </header>
   <main id="main" class="shell">
-    <p class="eyebrow">Experimental preview · 0.1.0-alpha.2</p>
+    <p class="eyebrow">Experimental preview · 0.1.0-alpha.3</p>
     <h1>Run your first local test</h1>
     <p class="lead">Use a new disposable test directory with Node.js 24 on Linux x64 or verified WSL2 Ubuntu and a trusted local Docker daemon. Review executable fixture code before use.</p>
     <h2>Install the published preview</h2>
     <pre><code>npm init -y
-npm install tenant-contracts@0.1.0-alpha.2 --ignore-scripts
+npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
 ./node_modules/.bin/tenant-contracts init &gt; contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
 ./node_modules/.bin/tenant-contracts run contract.json \
   --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs</code></pre>
     <p>Expected: four declared pairs, eight passing observations and verified cleanup. The first live run may pull the pinned PostgreSQL image. This is an expectation, not a recorded test of your machine or application.</p>
+    <h2>Run the installed Node test</h2>
+    <pre><code>node --test "$PWD/node_modules/tenant-contracts/examples/node-isolation.test.mjs"</code></pre>
+    <p>This example is included in alpha.3. The maintainer verified it from a clean registry installation; it is not an independent user study.</p>
     <h2>Use in CI</h2>
     <p>Keep the dependency lockfile in your test project and use <code>npm ci --ignore-scripts</code>. Add <code>--junit</code> or <code>--json</code> to the run command for reports. Preserve nonzero exit codes.</p>
-    <p><a href="evidence.html">Understand report results</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/tree/v0.1.0-alpha.2/docs/installation.md">Installation and troubleshooting</a></p>
+    <p><a href="evidence.html">Understand report results</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/installation.md">Installation and troubleshooting</a></p>
   </main>
   <footer class="shell">
-    <p>Unpublished documentation preview. MIT licensed. No production support or independent audit claim.</p>
+    <p>Documentation preview (not yet approved for indexing). MIT licensed. No production support or independent audit claim.</p>
     <p><a href="https://github.com/halil-yesilyurt/tenant-contracts">GitHub</a> · <a href="https://www.npmjs.com/package/tenant-contracts">npm</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/security/advisories/new">Private security reporting</a></p>
   </footer>
 </body>
