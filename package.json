@@ -1,6 +1,6 @@
 {
   "name": "tenant-contracts",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": false,
   "description": "Explicit PostgreSQL and HTTP tenant read-access contract verification for authorized local synthetic fixtures.",
   "license": "MIT",

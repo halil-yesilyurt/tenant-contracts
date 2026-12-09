@@ -38,9 +38,10 @@ jobs:
           temp_dir="$(mktemp -d)"
           trap 'rm -rf -- "$temp_dir"' EXIT
           npm pack --ignore-scripts --pack-destination "$temp_dir"
+          version="$(node -p 'require("./package.json").version')"
           cd "$temp_dir"
-          sha256sum tenant-contracts-0.1.0-alpha.1.tgz
+          sha256sum "tenant-contracts-$version.tgz"
           printf '{"private":true,"type":"module"}\n' > package.json
-          npm install --offline --ignore-scripts --no-audit --no-fund ./tenant-contracts-0.1.0-alpha.1.tgz
+          npm install --offline --ignore-scripts --no-audit --no-fund "./tenant-contracts-$version.tgz"
           cp "$GITHUB_WORKSPACE/tests/experiments/m4-packed-pilot.test.mjs" .
           node --test m4-packed-pilot.test.mjs
