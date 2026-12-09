@@ -14,3 +14,7 @@ Run `python3 scripts/check-docs-site.py` from the checkout; the same offline che
 - Owner selects Pages publishing source; verify actual deployed URL and HTTPS. A default GitHub Pages project URL is a possibility, not a verified live URL.
 - Before public indexing, separately approve removing preview-only labels and noindex/nofollow, add verified canonical URLs and sitemap, ensure crawl access, check all links and update repository homepage only after verifying the live site. Search indexing and ranking are not guaranteed.
 - Preserve the release/source distinction and scope limitations; no automatic package publish. No new write-scoped workflow or broad integration permission.
+
+## Owner browser inspection — publication preparation
+
+Owner-supplied browser report confirms Pages disabled, Deploy from a branch available, root or /docs supported, no gh-pages branch at inspection, no existing deployment shown. The proposed branch/root architecture is supported. Alpha.3 preview source is updated to the verified release, with the absolute installed Node example path. Keep noindex/nofollow for the initial deployed preview. Only after exact-head and merged validation, create a dedicated branch whose root tree contains exactly the six reviewed site files (including .nojekyll), with no application code, workflows or credentials. Do not enable Pages before that check. The Pages URL and HTTPS setting remain unverified; deployment and indexing remain separate owner decisions.
