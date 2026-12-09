@@ -31,7 +31,7 @@ In a separate empty test directory, replace the tarball path with the absolute p
 
 ```sh
 npm init -y
-npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.2.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.3.tgz
 node --test node_modules/tenant-contracts/examples/node-isolation.test.mjs
 ```
 

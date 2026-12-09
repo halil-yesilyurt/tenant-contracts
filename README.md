@@ -18,7 +18,7 @@
 
 Tenant Contracts is a TypeScript/Node.js toolkit for developers testing multi-tenant SaaS authorization in authorized, disposable local synthetic fixtures. Define expected tenant access once, collect independent database and HTTP observations, and report cross-layer disagreements without confusing missing evidence with verified denial.
 
-**Status:** experimental preview. Published version: 0.1.0-alpha.2. [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.2); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview. Published version: 0.1.0-alpha.2. Source candidate: 0.1.0-alpha.3 (unreleased). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.2); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## How it works
 

@@ -1,6 +1,6 @@
 {
   "name": "tenant-contracts",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "private": false,
   "description": "Contract-based tenant isolation testing for PostgreSQL RLS and HTTP read access in authorized local synthetic fixtures.",
   "license": "MIT",

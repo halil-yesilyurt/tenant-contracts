@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-alpha.3 — unreleased experimental preview candidate
+
+- Improve package description, relevant search keywords, README and scope FAQs.
+- Add developer/coding-agent usage guidance and correct API and reporting references.
+- Include a runnable native Node test of the bundled synthetic PostgreSQL and HTTP fixture, exercised from a clean installed package in CI.
+- Add integration guidance for JSON/JUnit and existing trusted test producers.
+- No runtime dependency, supported target, authorization boundary or public API expansion. No stable release or independent validation claim.
+
+The registry remains at alpha.2 until separately approved publication. Repository-only site, adoption scripts, editorial drafts and optional skill are not shipped in the npm tarball.
+
 ## 0.1.0-alpha.2 — experimental preview (2026-12-09, Istanbul time)
 
 - Update CLI help to identify the public experimental preview.
