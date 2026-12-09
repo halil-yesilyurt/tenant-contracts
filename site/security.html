@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Experimental preview limitations, trusted fixture requirements and responsible vulnerability reporting.">
+  <title>Supported scope and security | Tenant Contracts</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell">
+    <a class="brand" href="index.html">Tenant Contracts</a>
+    <nav aria-label="Documentation">
+      <a href="index.html">Overview</a>
+      <a href="quickstart.html">Quickstart</a>
+      <a href="evidence.html">Evidence &amp; API</a>
+      <a href="security.html" aria-current="page">Scope &amp; security</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <p class="eyebrow">Experimental preview · 0.1.0-alpha.2</p>
+    <h1>Supported scope and security</h1>
+    <p class="lead">The preview is designed for explicitly authorized disposable local synthetic read tests, not production scanning.</p>
+    <h2>Trust boundaries</h2>
+    <ul><li>Review local fixture modules before running them: they execute with the invoking user's privileges.</li><li>The local Docker daemon, CLI and process environment are trusted.</li><li>Use synthetic identifiers and independently verify identity, fixture inventory and teardown.</li><li>Do not supply production credentials, arbitrary remote endpoints or database connection strings.</li></ul>
+    <h2>What is not supported</h2>
+    <p>No production or arbitrary remote scanning, mutation testing, hosted Supabase/PostgREST integration or comprehensive isolation certification. Native Windows, macOS and ARM64 live runs have not been validated. The current supported Node version is 24.</p>
+    <h2>Report a vulnerability privately</h2>
+    <p>Use <a href="https://github.com/halil-yesilyurt/tenant-contracts/security/advisories/new">GitHub private vulnerability reporting</a>. Do not put credentials, customer data or detailed exploit evidence in public issues. See the <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/SECURITY.md">security policy</a> and <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/threat-model.md">threat model</a>.</p>
+  </main>
+  <footer class="shell">
+    <p>Unpublished documentation preview. MIT licensed. No production support or independent audit claim.</p>
+    <p><a href="https://github.com/halil-yesilyurt/tenant-contracts">GitHub</a> · <a href="https://www.npmjs.com/package/tenant-contracts">npm</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/security/advisories/new">Private security reporting</a></p>
+  </footer>
+</body>
+</html>

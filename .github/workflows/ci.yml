@@ -39,6 +39,8 @@ jobs:
             git diff -- src tests bin scripts examples package.json tsconfig.json eslint.config.mjs .prettierrc.json
             exit 1
           fi
+      - name: Validate static documentation preview
+        run: python3 scripts/check-docs-site.py
       - name: Audit dependencies
         run: |
           npm audit --audit-level=low
