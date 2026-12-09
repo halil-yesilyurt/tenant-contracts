@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update CLI help to identify the public experimental preview.
+
 ## 0.1.0-alpha.1 — experimental preview (2026-12-09, Istanbul time)
 
 - Explicit read contracts, bounded declarations and coverage.
