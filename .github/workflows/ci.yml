@@ -41,6 +41,8 @@ jobs:
           fi
       - name: Validate static documentation preview
         run: python3 scripts/check-docs-site.py
+      - name: Verify adoption collector offline
+        run: python3 scripts/check-adoption.py
       - name: Audit dependencies
         run: |
           npm audit --audit-level=low
