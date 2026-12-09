@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-The published `0.1.0-alpha.1` experimental preview is the current version for vulnerability reports. There is no stable release, production support commitment or guaranteed security update schedule.
+The published `0.1.0-alpha.2` experimental preview is the current version for vulnerability reports. Reports affecting earlier preview versions are also welcome. There is no stable release, production support commitment or guaranteed security update schedule.
 
 ## Reporting a vulnerability
 
-Do not disclose credentials, personal data, vulnerable production targets or detailed exploit evidence in public issues. Use GitHub private vulnerability reporting if enabled under the repository's Security tab. If it is unavailable, contact the maintainer privately through the contact information on [the maintainer website](https://halilyesilyurt.com). Provide a concise description, affected revision, impact and minimal synthetic reproduction. No guaranteed response time is currently offered.
+Do not disclose credentials, personal data, vulnerable production targets or detailed exploit evidence in public issues. Use [GitHub private vulnerability reporting](https://github.com/halil-yesilyurt/tenant-contracts/security/advisories/new) rather than opening a public issue. If it is unavailable, contact the maintainer privately through the contact information on [the maintainer website](https://halilyesilyurt.com). Provide a concise description, affected revision, impact and minimal synthetic reproduction. No guaranteed response time is currently offered.
 
 ## Authorized use
 
