@@ -1,6 +1,6 @@
 # Contributing
 
-The bounded comparative experiment has concluded; product development is gated by the [M2 decision](docs/m2-evidence.md). Discuss new features and changes to the threat model in an issue before implementation. Prefer small, independently reviewable changes over broad speculative refactors.
+Tenant Contracts is an experimental preview. The [M2 research decision](docs/m2-evidence.md) and independent validation remain relevant to future scope. Discuss new features and changes to the threat model in an issue before implementation. Prefer small, independently reviewable changes over broad speculative refactors.
 
 ## Workflow
 
@@ -21,7 +21,7 @@ Do not include private application code, credentials, customer data or sensitive
 
 ## Verification
 
-An executable internal prototype is available, not a published toolkit. Follow the [development instructions](docs/development.md) for setup and runtime checks. For documentation-only changes, check relative links, accuracy, consistency with the threat model and whitespace. Do not report checks as passing unless they ran.
+The public source and published experimental preview are available. Build and test changes from the source checkout. Follow the [development instructions](docs/development.md) for setup and runtime checks. For documentation-only changes, check relative links, accuracy, consistency with the threat model and whitespace. Do not report checks as passing unless they ran.
 
 Prefer a regression test for every behavioral fix. Use synthetic fixtures, explicit positive controls, deterministic failure evidence and bounded local execution. Changes to identity, target selection or cleanup require threat-model review.
 

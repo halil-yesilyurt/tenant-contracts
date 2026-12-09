@@ -1,5 +1,13 @@
 # Release readiness
 
+## Current status — 2026-12-09
+
+The owner published `tenant-contracts@0.1.0-alpha.1` and created a matching GitHub prerelease. Both `latest` and `next` resolve to the alpha; clean registry installation and artifact integrity were verified. See [publication evidence](m4-preview-release-plan.md#published-preview-record--2026-12-09). This is not stable release approval, trademark clearance, independent validation or an independent security audit. [Issue #5](https://github.com/halil-yesilyurt/tenant-contracts/issues/5) tracks unresolved release-readiness dispositions; [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19) tracks independent feedback.
+
+## Historical pre-release review
+
+The following records the original gate before publication; it is not a current package status or a completed checklist.
+
 Review date: 2026-12-07. Status: blocked pending evidence. M2 concluded with a REVISE decision; owner-authorized M3 development does not establish a positive research result. The independent evidence gap remains open in [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19). No publishing automation is enabled.
 
 ## Policy and naming
