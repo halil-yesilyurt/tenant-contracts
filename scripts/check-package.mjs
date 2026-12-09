@@ -62,7 +62,8 @@ try {
   const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
   assert.equal(manifest.private, false);
   assert.equal(manifest.name, "tenant-contracts");
-  assert.equal(manifest.version, "0.1.0-alpha.1");
+  const sourceManifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  assert.equal(manifest.version, sourceManifest.version);
   assert.equal(manifest.contentPolicy.class, "dual-use");
   assert.equal(manifest.publishConfig.registry, "https://registry.npmjs.org/");
   assert.equal(manifest.publishConfig.tag, "next");
@@ -183,6 +184,7 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
     }
     liveModes.push({ mode, code, status, cleanup, elapsedMs: performance.now() - faultStart });
   }
+  assert.match(command(cli, ["--help"], dir), /^Tenant Contracts — experimental preview\n/);
   assert.match(command(cli, ["--help"], dir), /--trusted-fixture/);
   await writeFile(join(dir, "invalid.json"), "{}");
   command(cli, ["validate", "invalid.json"], dir, 4);

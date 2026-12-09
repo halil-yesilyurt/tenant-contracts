@@ -12,11 +12,11 @@ npm run build
 npm pack --ignore-scripts
 ```
 
-This creates tenant-contracts-0.1.0-alpha.1.tgz locally. In a new empty directory (replace the path to the local tarball):
+This creates a versioned tarball locally (the source candidate is 0.1.0-alpha.2). In a new empty directory (replace the path to the local tarball):
 
 ```sh
 npm init -y
-npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.1.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.2.tgz
 ./node_modules/.bin/tenant-contracts --help
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json

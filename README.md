@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/tenant-contracts-banner.svg" alt="Tenant Contracts — Define access once. Verify both layers." width="960" />
+  <img src="https://raw.githubusercontent.com/halil-yesilyurt/tenant-contracts/f64918393621c2e741b1c003fef7a86eb46b94eb/.github/assets/tenant-contracts-banner.svg" alt="Tenant Contracts — Define access once. Verify both layers." width="960" />
 </p>
 
 # Tenant Contracts
@@ -18,11 +18,11 @@ Define tenant access expectations once and verify them against PostgreSQL and HT
 
 Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
-**Status:** experimental preview (0.1.0-alpha.1). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.1); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview. Published version: 0.1.0-alpha.1; source candidate: 0.1.0-alpha.2 (publication pending). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.1); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## How it works
 
-![One contract supplies expected access to independent PostgreSQL and HTTP observations, which feed a single report.](.github/assets/contract-flow.svg)
+![One contract supplies expected access to independent PostgreSQL and HTTP observations, which feed a single report.](https://raw.githubusercontent.com/halil-yesilyurt/tenant-contracts/f64918393621c2e741b1c003fef7a86eb46b94eb/.github/assets/contract-flow.svg)
 
 ## Why use a contract?
 

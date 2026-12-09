@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.2 — experimental preview (publication pending)
 
 - Update CLI help to identify the public experimental preview.
+- Align security, contributor and installation documentation with the public package.
+- Add README diagrams and navigation; verify the installed CLI help heading.
 
 ## 0.1.0-alpha.1 — experimental preview (2026-12-09, Istanbul time)
 
