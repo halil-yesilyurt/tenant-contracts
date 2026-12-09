@@ -3,7 +3,7 @@
 Tenant Contracts complements existing runners. It does not interpret arbitrary test assertion pass/fail, TAP or JUnit output as access evidence. Trusted producers must independently verify actor identity, fixture existence/ownership, observed access and successful teardown, and provide one explicit observation per case/layer. The core also verifies actual same-layer positive controls; missing or duplicate slots are rejected.
 
 ```ts
-import { evaluateDeclaration, formatReport, exitCode } from "./dist/index.js";
+import { evaluateDeclaration, formatReport, exitCode } from "tenant-contracts";
 
 const evaluation = evaluateDeclaration(contract, observations, cleanup);
 console.log(formatReport(evaluation, "terminal"));
@@ -15,6 +15,8 @@ For Node's native runner or Vitest, assert evaluation.summary.status is PASS aft
 The isolated CI suites retain historical experiments unchanged and add product API tests using the existing actual pgTAP and pgrls-test SQL producers, independent loopback HTTP producers using Vitest/native fetch and Playwright APIRequestContext, and secure/intentional regression cases. The producers return only after verified teardown. No root/runtime dependency is added. Native Node runner and GitHub Actions execute the product fixtures directly.
 
 Supabase-hosted projects, arbitrary PostgREST/Auth integration, browser UI automation and arbitrary third-party result importers are not verified product integrations. The current local PostgreSQL and HTTP protocols are deliberately narrow. No remote target or production connection is authorized.
+
+See [integration examples](integration-examples.md) for the packaged Node test and exact evidence paths for the existing producers.
 
 ## GitHub Actions example
 
