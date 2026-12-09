@@ -14,9 +14,9 @@
 
 <p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases">Release</a></p>
 
-Define tenant access expectations once and verify them against PostgreSQL and HTTP with explicit, layer-specific evidence.
+**Contract-based tenant isolation testing for PostgreSQL row-level security (RLS) and HTTP read access.**
 
-Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
+Tenant Contracts is a TypeScript/Node.js toolkit for developers testing multi-tenant SaaS authorization in authorized, disposable local synthetic fixtures. Define expected tenant access once, collect independent database and HTTP observations, and report cross-layer disagreements without confusing missing evidence with verified denial.
 
 **Status:** experimental preview. Published version: 0.1.0-alpha.2. [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.2); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
@@ -37,13 +37,21 @@ A multi-tenant application can enforce different permissions in its database and
 
 Each pair is checked independently in both layers. A verified unexpected allow or deny is a failure; missing fixture inventory or a failed positive control cannot be mistaken for a successful denial. Reports show the affected case, layer, expected and observed access, reason and cleanup status.
 
+## When to use Tenant Contracts
+
+- To learn and exercise tenant-isolation regression tests across PostgreSQL RLS and an HTTP API using the included disposable local fixture.
+- To define one explicit read-access matrix and distinguish unexpected access from missing identity, inventory or cleanup evidence.
+- To evaluate verified observations produced by an existing Node.js test suite and emit JSON or JUnit reports for CI.
+
+Use pgTAP or other database-focused tools for general SQL assertions, and Playwright or other API test runners for general HTTP tests. Tenant Contracts complements those tools rather than replacing them. See [evidence interoperability](docs/ecosystem.md) for the tested producer boundaries. The preview does not support production SaaS endpoints, arbitrary database connections, mutation tests or hosted Supabase/PostgREST integration.
+
 ## Quickstart
 
 In a new test project, with Node.js 24, npm and a trusted local Docker daemon on Linux x64 or WSL2 Ubuntu:
 
 ```sh
 npm init -y
-npm install tenant-contracts@0.1.0-alpha.2
+npm install tenant-contracts@0.1.0-alpha.2 --ignore-scripts
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
 ./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs
@@ -51,7 +59,7 @@ npm install tenant-contracts@0.1.0-alpha.2
 
 Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-For reproducible installs, use `npm install tenant-contracts@0.1.0-alpha.2`. The `next` tag points to the experimental preview; no stable version has been released. Source-based offline installation is also described in the [installation guide](docs/installation.md).
+Pin `0.1.0-alpha.2` for reproducible installs. Both `latest` and `next` pointed to alpha.2 after publication; no stable version has been released. The [release tag](https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.2) identifies the exact published source; this repository's main-branch documentation can be newer than the immutable npm tarball. Source-based offline installation is also described in the [installation guide](docs/installation.md).
 
 ## What is included
 
@@ -101,6 +109,16 @@ The optimized local PostgreSQL transport reduces process overhead without cachin
 This candidate is designed for explicitly authorized local synthetic read tests. It does not discover targets, generate arbitrary SQL, test mutations, certify isolation, or support production connections. The fixture provider, local Docker daemon, transport and process environment are trusted. Never execute untrusted fixture modules. Results concern only declared and verified cases.
 
 Linux x64/Node 24 is the CI target; WSL2 Ubuntu baseline acceptance is recorded. Native Windows, macOS, ARM64 and hosted Supabase/PostgREST are not verified. Read the [installation guide](docs/installation.md), [security policy](SECURITY.md) and [threat model](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/threat-model.md).
+
+## Frequently asked questions
+
+**Does a passing test prove my SaaS is secure?** No. A result applies only to declared cases with verified evidence. It cannot certify isolation or replace a broader authorization test suite or independent security review.
+
+**Can I point this at my existing production or hosted database?** No. The included live collectors are restricted to their documented local synthetic protocols. Existing trusted test producers can provide explicit observations for the evaluation API; the preview does not authenticate those producers.
+
+**Do I need Docker for every use?** The included live PostgreSQL example needs a trusted local Docker daemon. Compiling declarations, evaluating supplied evidence and formatting reports do not require Docker.
+
+**Does the package require credentials or a hosted service?** Installing the public package and using its pure evaluation API require no project credentials or hosted Tenant Contracts service. The included example generates disposable test identities. Never give a fixture module you do not trust access to your local environment.
 
 ## Documentation
 
