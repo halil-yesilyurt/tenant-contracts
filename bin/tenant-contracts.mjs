@@ -14,7 +14,7 @@ import {
   runDeclaration,
 } from "../dist/index.js";
 
-const help = `Tenant Contracts — private candidate
+const help = `Tenant Contracts — experimental preview
 Usage:
   tenant-contracts init
   tenant-contracts validate <contract.json>
