@@ -16,4 +16,4 @@ Owner decision (2026-12-07): proceed with bounded read-only M3 despite unresolve
 
 ## Current release — 2026-12-09
 
-The first experimental preview is available on [npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.1) and [GitHub](https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.1). Publication does not resolve the independent validation or naming evidence gaps. The next priority is feedback, defect reports and supported-scope documentation; no stable API or hosted adapters are committed.
+The experimental preview 0.1.0-alpha.2 is available on [npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.2). See [GitHub releases](https://github.com/halil-yesilyurt/tenant-contracts/releases) for tagged source releases. Publication does not resolve the independent validation or naming evidence gaps. The next priority is feedback, defect reports and supported-scope documentation; no stable API or hosted adapters are committed.

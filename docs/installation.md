@@ -1,6 +1,6 @@
 # Install and first run (experimental preview)
 
-Install from npm with `npm install tenant-contracts`, or pin `npm install tenant-contracts@0.1.0-alpha.1`. The first preview is not a stable release. The source-based offline instructions below remain available.
+Install the published preview with `npm install tenant-contracts@0.1.0-alpha.2`. The `next` tag also selects the experimental preview. No stable version has been released. The source-based offline instructions below remain available.
 
 Prerequisites: authorized source checkout, Node 24 (see .nvmrc), npm, Linux x64 with a trusted local Docker daemon at /var/run/docker.sock for live fixtures. No npm account, token or remote database is necessary.
 
@@ -12,7 +12,7 @@ npm run build
 npm pack --ignore-scripts
 ```
 
-This creates a versioned tarball locally (the source candidate is 0.1.0-alpha.2). In a new empty directory (replace the path to the local tarball):
+This creates a versioned tarball locally (the source version is 0.1.0-alpha.2). In a new empty directory (replace the path to the local tarball):
 
 ```sh
 npm init -y
