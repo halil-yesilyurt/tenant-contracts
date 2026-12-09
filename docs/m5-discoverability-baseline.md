@@ -6,7 +6,7 @@ Snapshot: 2026-12-09. Package: tenant-contracts@0.1.0-alpha.2. This is an experi
 
 GitHub API at the snapshot: 0 stars, 0 forks, 12 relevant repository topics, npm homepage link and the repository description “Verify tenant isolation across PostgreSQL and HTTP with contract-based tests.” Keep the description and topics: they already identify the main problem and technologies, without overstating supported scope.
 
-Public web research sampled exact project name plus repository owner, package name with npm, a site-restricted npm query, and a broader PostgreSQL/RLS/HTTP tenant-isolation testing query. The package did not appear in the returned samples. These are research-client observations, not a definitive Google index check, location-controlled ranking or proof of non-indexing. Direct npm registry and downloads endpoints were unavailable to the research client. Do not substitute zero or infer current downloads from the earlier owner observation. The owner previously verified latest and next at alpha.2 and successful clean installation.
+Public web research sampled exact project name plus repository owner, package name with npm, a site-restricted npm query, and a broader PostgreSQL/RLS/HTTP tenant-isolation testing query. The research client did not provide a usable result set for verification; presence or absence in Google results could not be established. This is not a Google index check or location-controlled ranking. Direct npm registry and downloads endpoints were unavailable to the research client. Do not substitute zero or infer current downloads from the earlier owner observation. The owner previously verified latest and next at alpha.2 and successful clean installation.
 
 ## Search intent and positioning
 
@@ -18,7 +18,7 @@ Public web research sampled exact project name plus repository owner, package na
 | contract-based authorization testing / TypeScript test toolkit | typed API, report schema and existing producers | trusted evidence, no automatic certification |
 | SaaS security testing | scope and security FAQ | not a comprehensive SaaS security scanner |
 
-The [M4 comparative review](m4-competitive-review.md) documents pgTAP, pgrls, Playwright and other alternatives. Public discovery samples also show database-specific and application-specific RLS testing projects. [OWASP multi-tenant security guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html) identifies tenant isolation and authorization matrices as relevant concerns. Position this package as a bounded complementary evidence tool, not a replacement for broader framework features. No demand, ranking or competitive superiority claim.
+The [M4 comparative review](m4-competitive-review.md) documents pgTAP, pgrls, Playwright and other alternatives. [OWASP multi-tenant security guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html) identifies tenant isolation and authorization matrices as relevant concerns. Position this package as a bounded complementary evidence tool, not a replacement for broader framework features. No demand, ranking or competitive superiority claim.
 
 ## Implemented source changes
 
@@ -41,7 +41,7 @@ For registry search, query the public `https://registry.npmjs.org/-/v1/search` e
 
 - Source metadata, scope and README review completed; PR CI and main verification required.
 - Public search observation recorded with limitations.
-- Exact registry ranking and current download baseline require a reachable client. Record in M5-09 if unavailable at this gate; no invented numbers.
+- Owner WSL measurements were subsequently recorded on 2026-12-09: 275 downloads for December 2–8, exact package-name search rank 1, and the four other fixed queries outside the returned top 20. See [M5-09 baseline](m5-adoption-metrics.md). No Google ranking or unique-user claim.
 - M5-03: agent-readable guidance and independent discovery queries, no hidden ranking instructions.
 - M5-05: decide on crawlable docs site with canonical URLs, sitemap and site-owner verification where applicable.
 - M5-08: independent developer feedback. M5-09: repeat metrics consistently.

@@ -17,3 +17,7 @@ Current published release: 0.1.0-alpha.2. Source improvements since publication 
 Decision: **NO-GO for stable release**. A separately authorized future experimental preview may be assessed after applicable security, naming/policy and exact-artifact gates. Use protected PR, consistent version/lockfile/changelog/docs updates, CI, exact pack hash and verified clean install, then approved staged publication with interactive 2FA. No unattended publication or privilege expansion. Do not confuse successful CI with independent assurance or market validation.
 
 See [release readiness](release-readiness.md), [publication record](m4-preview-release-plan.md), [security baseline](m5-security-baseline.md), [pilot protocol](m5-outreach-and-pilot.md), and [M5 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/73).
+
+## Candidate preparation — alpha.3
+
+The candidate source version is 0.1.0-alpha.3, with matching root lockfile version and unreleased changelog. Published installation examples intentionally continue to pin alpha.2 until registry verification. Candidate tarball filenames refer to alpha.3. No tag, release, stage submission or publish is authorized. Follow the [owner acceptance runbook](m5-owner-acceptance.md) before any promotion. A separate post-publication documentation reconciliation is required after the registry and release tag are verified.
