@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha.2 — experimental preview (publication pending)
+## 0.1.0-alpha.2 — experimental preview (2026-12-09, Istanbul time)
 
 - Update CLI help to identify the public experimental preview.
 - Align security, contributor and installation documentation with the public package.

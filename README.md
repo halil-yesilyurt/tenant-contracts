@@ -12,13 +12,13 @@
   <img src="https://img.shields.io/badge/runtime_dependencies-0-176b64?style=flat-square" alt="Zero runtime dependencies" />
 </p>
 
-<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.1">Release</a></p>
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases">Release</a></p>
 
 Define tenant access expectations once and verify them against PostgreSQL and HTTP with explicit, layer-specific evidence.
 
 Tenant Contracts is a TypeScript/Node.js toolkit for testing whether a declared actor can read a declared resource at both application boundaries. It correlates results, highlights disagreements and keeps missing evidence separate from verified denial.
 
-**Status:** experimental preview. Published version: 0.1.0-alpha.1; source candidate: 0.1.0-alpha.2 (publication pending). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.1); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview. Published version: 0.1.0-alpha.2. [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.2); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## How it works
 
@@ -43,7 +43,7 @@ In a new test project, with Node.js 24, npm and a trusted local Docker daemon on
 
 ```sh
 npm init -y
-npm install tenant-contracts
+npm install tenant-contracts@0.1.0-alpha.2
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
 ./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs
@@ -51,7 +51,7 @@ npm install tenant-contracts
 
 Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-For reproducible installs, use `npm install tenant-contracts@0.1.0-alpha.1`. Both `latest` and `next` point to the experimental alpha as of 2026-12-09. Source-based offline installation is also described in the [installation guide](docs/installation.md).
+For reproducible installs, use `npm install tenant-contracts@0.1.0-alpha.2`. The `next` tag points to the experimental preview; no stable version has been released. Source-based offline installation is also described in the [installation guide](docs/installation.md).
 
 ## What is included
 
