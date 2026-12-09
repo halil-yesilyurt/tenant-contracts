@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Understand explicit tenant access contracts, report semantics and the public TypeScript ESM API.">
+  <title>Evidence and API | Tenant Contracts</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell">
+    <a class="brand" href="index.html">Tenant Contracts</a>
+    <nav aria-label="Documentation">
+      <a href="index.html">Overview</a>
+      <a href="quickstart.html">Quickstart</a>
+      <a href="evidence.html" aria-current="page">Evidence &amp; API</a>
+      <a href="security.html">Scope &amp; security</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <p class="eyebrow">Experimental preview · 0.1.0-alpha.2</p>
+    <h1>Evidence, API and reports</h1>
+    <p class="lead">Compile explicit access expectations, collect independently verified observations, evaluate and report after teardown.</p>
+    <h2>Public API</h2>
+    <p>Import from <code>tenant-contracts</code>. See the <a href="https://github.com/halil-yesilyurt/tenant-contracts/tree/v0.1.0-alpha.2/docs/api.md">published release API reference</a> and <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/api.md">current source reference</a> (which may be newer). The pure evaluation API accepts facts from trusted producers; it does not authenticate them.</p>
+    <h2>Read the result correctly</h2>
+    <table><caption>CLI exit status</caption><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>0</td><td>PASS / valid</td></tr><tr><td>1</td><td>FAIL</td></tr><tr><td>2</td><td>INCONCLUSIVE</td></tr><tr><td>3</td><td>ERROR</td></tr><tr><td>4</td><td>Invalid command or input</td></tr></tbody></table>
+    <p>Missing identity or fixture evidence is not a verified denial. Unverified cleanup cannot produce a passing run. JSON and JUnit reports are outputs, not authenticated raw evidence.</p>
+    <h2>Engineering evidence</h2>
+    <p><a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/benchmarks.md">Benchmark methodology</a> and <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-competitive-review.md">matched synthetic workload comparisons</a> describe measured boundaries and limitations. They do not establish whole-framework superiority.</p>
+    <p><a href="https://github.com/halil-yesilyurt/tenant-contracts/tree/v0.1.0-alpha.2/docs/reporting.md">Report reference</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/tree/v0.1.0-alpha.2/docs/ecosystem.md">Existing test-runner interoperability</a></p>
+  </main>
+  <footer class="shell">
+    <p>Unpublished documentation preview. MIT licensed. No production support or independent audit claim.</p>
+    <p><a href="https://github.com/halil-yesilyurt/tenant-contracts">GitHub</a> · <a href="https://www.npmjs.com/package/tenant-contracts">npm</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/security/advisories/new">Private security reporting</a></p>
+  </footer>
+</body>
+</html>

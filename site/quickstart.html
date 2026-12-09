@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Install the published experimental preview and run its authorized local PostgreSQL and HTTP test fixture.">
+  <title>Local quickstart | Tenant Contracts</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell">
+    <a class="brand" href="index.html">Tenant Contracts</a>
+    <nav aria-label="Documentation">
+      <a href="index.html">Overview</a>
+      <a href="quickstart.html" aria-current="page">Quickstart</a>
+      <a href="evidence.html">Evidence &amp; API</a>
+      <a href="security.html">Scope &amp; security</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <p class="eyebrow">Experimental preview · 0.1.0-alpha.2</p>
+    <h1>Run your first local test</h1>
+    <p class="lead">Use a new disposable test directory with Node.js 24 on Linux x64 or verified WSL2 Ubuntu and a trusted local Docker daemon. Review executable fixture code before use.</p>
+    <h2>Install the published preview</h2>
+    <pre><code>npm init -y
+npm install tenant-contracts@0.1.0-alpha.2 --ignore-scripts
+./node_modules/.bin/tenant-contracts init &gt; contract.json
+./node_modules/.bin/tenant-contracts validate contract.json
+./node_modules/.bin/tenant-contracts run contract.json \
+  --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs</code></pre>
+    <p>Expected: four declared pairs, eight passing observations and verified cleanup. The first live run may pull the pinned PostgreSQL image. This is an expectation, not a recorded test of your machine or application.</p>
+    <h2>Use in CI</h2>
+    <p>Keep the dependency lockfile in your test project and use <code>npm ci --ignore-scripts</code>. Add <code>--junit</code> or <code>--json</code> to the run command for reports. Preserve nonzero exit codes.</p>
+    <p><a href="evidence.html">Understand report results</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/tree/v0.1.0-alpha.2/docs/installation.md">Installation and troubleshooting</a></p>
+  </main>
+  <footer class="shell">
+    <p>Unpublished documentation preview. MIT licensed. No production support or independent audit claim.</p>
+    <p><a href="https://github.com/halil-yesilyurt/tenant-contracts">GitHub</a> · <a href="https://www.npmjs.com/package/tenant-contracts">npm</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/security/advisories/new">Private security reporting</a></p>
+  </footer>
+</body>
+</html>
