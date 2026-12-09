@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The published `0.1.0-alpha.2` experimental preview is the current version for vulnerability reports. Reports affecting earlier preview versions are also welcome. There is no stable release, production support commitment or guaranteed security update schedule.
+The published `0.1.0-alpha.3` experimental preview is the current version for vulnerability reports. Reports affecting earlier preview versions are also welcome. There is no stable release, production support commitment or guaranteed security update schedule.
 
 ## Reporting a vulnerability
 

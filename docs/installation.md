@@ -1,6 +1,6 @@
 # Install and first run (experimental preview)
 
-Install the published preview with `npm install tenant-contracts@0.1.0-alpha.2`. The `next` tag also selects the experimental preview. No stable version has been released. The source-based offline instructions below remain available.
+Install the published preview with `npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts`. The `next` tag also selects the experimental preview. No stable version has been released. The source-based offline instructions below remain available.
 
 Prerequisites: authorized source checkout, Node 24 (see .nvmrc), npm, Linux x64 with a trusted local Docker daemon at /var/run/docker.sock for live fixtures. No npm account, token or remote database is necessary.
 
@@ -12,7 +12,7 @@ npm run build
 npm pack --ignore-scripts
 ```
 
-This creates a versioned tarball locally (the unreleased source candidate is 0.1.0-alpha.3). In a new empty directory (replace the path to the local tarball):
+This creates a versioned tarball locally (the source version is 0.1.0-alpha.3). In a new empty directory (replace the path to the local tarball):
 
 ```sh
 npm init -y
@@ -51,4 +51,4 @@ init prints a declaration; validate prints coverage; run requires an explicit tr
 - Module resolution: use ESM, Node 24 and the root package export. Build before pack. Do not import unpublished private internals.
 - Credentials: do not put secrets in IDs or output logs; never run untrusted fixture modules.
 
-Run npm run pack:check in the source checkout to reproduce isolated installation, content allowlist, TypeScript compile, runtime and installed CLI checks. This verifies the candidate artifact, not release approval.
+Run npm run pack:check in the source checkout to reproduce isolated installation, content allowlist, TypeScript compile, runtime and installed CLI checks. This verifies the checkout's artifact, not the immutable registry artifact. For exact published bytes and the installed Node example, see the [publication record](m5-alpha-3-publication.md).
