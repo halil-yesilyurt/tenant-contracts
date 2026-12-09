@@ -26,7 +26,7 @@ try {
   );
   const files = packed.files.map((file) => file.path).sort();
   const allowed =
-    /^(?:dist\/[a-z-]+\.(?:js|d\.ts)|bin\/tenant-contracts\.mjs|src\/local-psql\.mjs|examples\/(?:contract\.json|local-fixture\.mjs)|docs\/(?:api\.md|agent-usage\.md|m3-adapters-cli\.md|http-adapter\.md|reporting\.md|report-v1\.schema\.json|ecosystem\.md|installation\.md|quality-gates\.md|benchmarks\.md)|(?:README\.md|CHANGELOG\.md|LICENSE|SECURITY\.md|CONTRIBUTING\.md|DISCLOSURE|package\.json))$/;
+    /^(?:dist\/[a-z-]+\.(?:js|d\.ts)|bin\/tenant-contracts\.mjs|src\/local-psql\.mjs|examples\/(?:contract\.json|local-fixture\.mjs|node-isolation\.test\.mjs)|docs\/(?:api\.md|agent-usage\.md|m3-adapters-cli\.md|http-adapter\.md|reporting\.md|report-v1\.schema\.json|ecosystem\.md|integration-examples\.md|installation\.md|quality-gates\.md|benchmarks\.md)|(?:README\.md|CHANGELOG\.md|LICENSE|SECURITY\.md|CONTRIBUTING\.md|DISCLOSURE|package\.json))$/;
   assert.ok(
     files.every((file) => allowed.test(file)),
     "Unexpected tarball content.",
@@ -36,9 +36,11 @@ try {
     "dist/index.d.ts",
     "bin/tenant-contracts.mjs",
     "examples/local-fixture.mjs",
+    "examples/node-isolation.test.mjs",
     "src/local-psql.mjs",
     "docs/api.md",
     "docs/agent-usage.md",
+    "docs/integration-examples.md",
     "docs/installation.md",
     "docs/report-v1.schema.json",
     "LICENSE",
@@ -140,6 +142,8 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
   assert.equal(result.summary.status, "PASS");
   assert.equal(result.summary.counts.PASS, 8);
   assert.equal(result.summary.cleanup, "succeeded");
+  // Run the distributed Node test against the clean installed artifact.
+  command(process.execPath, ["--test", join(installed, "examples/node-isolation.test.mjs")], dir);
   // Exercise the installed CLI, not the source-tree executable, against owned faults.
   const liveModes = [];
   for (const [mode, code, status, cleanup] of [
@@ -230,6 +234,7 @@ if (report.schemaVersion !== 1 || exitCode(evaluation) !== 0 || !formatReport(ev
         installMs,
         cleanConsumer: "PASS",
         installedCli: "PASS",
+        installedNodeExample: "PASS",
         liveObservations: 8,
         installedFaultModes: liveModes,
         installedOfflineFormats: "PASS",

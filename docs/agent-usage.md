@@ -38,6 +38,8 @@ npm install tenant-contracts@0.1.0-alpha.2 --ignore-scripts
 
 Expected included secure fixture: four declared pairs, eight passing layer checks, cleanup succeeded. Observe the actual output and exit code; never report an expected result as an executed result. The fixture module executes with the invoking user's privileges, not inside a JavaScript sandbox. Never load untrusted modules or point at unrelated services. Do not prune unrelated containers.
 
+For the source candidate's runnable Node test and CI reporting patterns, see [integration examples](integration-examples.md). Those new packaged files are not present in the already published alpha.2 artifact.
+
 ## Evidence integration
 
 The pure API can compile declarations, evaluate supplied facts, and format reports without Docker. Each declared case needs exactly one PostgreSQL and one HTTP observation. Use trusted producers that verify effective identity, fixture inventory and access separately. Only report cleanup succeeded after independent verification. Do not manufacture positive controls, observations, or teardown evidence from assertions or copied reports.

@@ -128,6 +128,7 @@ Linux x64/Node 24 is the CI target; WSL2 Ubuntu baseline acceptance is recorded.
 | Declarations and typed API | [API](docs/api.md) |
 | Local adapters and CLI | [Adapters](docs/m3-adapters-cli.md), [HTTP](docs/http-adapter.md) |
 | Reports and existing test suites | [Reporting](docs/reporting.md), [Interop](docs/ecosystem.md) |
+| Runnable local integration examples | [Integration examples](docs/integration-examples.md) |
 | Coding-agent and developer integration | [Usage guide](docs/agent-usage.md) |
 | Validation and performance | [Quality gates](docs/quality-gates.md), [Benchmarks](docs/benchmarks.md) |
 | Changes and contributions | [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md) |
