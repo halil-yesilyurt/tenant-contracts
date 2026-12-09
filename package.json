@@ -47,6 +47,7 @@
     "examples/contract.json",
     "examples/local-fixture.mjs",
     "docs/api.md",
+    "docs/agent-usage.md",
     "docs/m3-adapters-cli.md",
     "docs/http-adapter.md",
     "docs/reporting.md",

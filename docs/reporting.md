@@ -3,7 +3,7 @@
 Only original immutable results returned by evaluateDeclaration or runDeclaration can be passed to createReport, formatReport or exitCode. The declaration snapshot used during evaluation is retained internally; subsequent caller mutation or a copied/forged evaluation cannot alter report metadata. This is provenance inside a trusted process, not a signature or proof of producer honesty. To evaluate evidence from another process, supply the explicit contract and raw observations again, not a report.
 
 ```ts
-import { evaluateDeclaration, createReport, formatReport, exitCode } from "./dist/index.js";
+import { evaluateDeclaration, createReport, formatReport, exitCode } from "tenant-contracts";
 
 const evaluation = evaluateDeclaration(declaration, observations, verifiedCleanup);
 const report = createReport(evaluation);

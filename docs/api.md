@@ -1,6 +1,6 @@
-# Candidate API reference
+# Experimental preview API reference
 
-ESM only, Node 24, private version 0.0.0. Import from the package root `tenant-contracts` after local installation; do not deep-import implementation files. No stability promise until M4 review.
+ESM only, Node 24. The published preview is `0.1.0-alpha.2`; main-branch documentation may be newer. Import from the package root `tenant-contracts` after installation; do not deep-import implementation files. No stable API promise. See [installation](installation.md) and [usage guidance](agent-usage.md).
 
 | API | Input | Result / errors |
 | --- | --- | --- |
