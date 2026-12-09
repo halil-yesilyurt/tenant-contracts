@@ -1,0 +1,19 @@
+# M5-10 — Preview and stable-release gate assessment
+
+Current published release: 0.1.0-alpha.2. Source improvements since publication include metadata, docs, a packaged Node example and a static documentation preview. Do not change the immutable registry artifact or publish another release without explicit owner approval.
+
+| Gate | Current disposition |
+| --- | --- |
+| Technical tests and installed candidate verification | Verified for #78 and #79 exact heads; repeat for final candidate |
+| Repository and npm protection | Reviewed, private owner account/application-access confirmation remains |
+| Independent security review | Not performed |
+| Independent developer validation | 0/3 historically verified; REVISE not superseded |
+| Independent AI discovery/skill loading | Preliminary owner response only; full evaluation open |
+| Naming/trademark clearance | Unresolved; no legal clearance claim |
+| Supported platform/API scope | Experimental Node 24, bounded local read-only fixture; no stable API |
+| Public documentation and promotion | Preview only; deployment and promotion approval pending |
+| Release approval and exact artifact | Not granted for a new release |
+
+Decision: **NO-GO for stable release**. A separately authorized future experimental preview may be assessed after applicable security, naming/policy and exact-artifact gates. Use protected PR, consistent version/lockfile/changelog/docs updates, CI, exact pack hash and verified clean install, then approved staged publication with interactive 2FA. No unattended publication or privilege expansion. Do not confuse successful CI with independent assurance or market validation.
+
+See [release readiness](release-readiness.md), [publication record](m4-preview-release-plan.md), [security baseline](m5-security-baseline.md), [pilot protocol](m5-outreach-and-pilot.md), and [M5 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/73).
