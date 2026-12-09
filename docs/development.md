@@ -1,17 +1,17 @@
 # Development
 
-The project is private and pre-release. Owner-authorized M3 development introduces a [candidate core API](product-core.md); the existing prototype modules remain internal experimental references. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests. The M3 candidate adds separately scoped local read-only adapters and an owned example; no stable public adapter or package is released. See [candidate workflow](m3-adapters-cli.md).
+The project is public and has an experimental npm preview (`0.1.0-alpha.1`). Owner-authorized M3 development introduces a [candidate core API](product-core.md); the existing prototype modules remain internal experimental references. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests. The M3 candidate adds separately scoped local read-only adapters and an owned example; no stable API or production adapter is released. See [candidate workflow](m3-adapters-cli.md).
 
 ## Requirements
 
-Node.js 24 and its bundled npm. The `.nvmrc` file selects the supported major. The package is marked private to prevent accidental publication.
+Node.js 24 and its bundled npm. The `.nvmrc` file selects the supported major. The package is publishable, but no automatic publishing is configured. Every release requires separate maintainer approval and verified staged publishing.
 
 ## Verification
 
 ```sh
 npm ci --ignore-scripts
 npm run check
-npm audit --audit-level=high
+npm audit --audit-level=low
 ```
 
 `npm run check` runs formatting, ESLint, strict TypeScript checking, a build and Node's built-in test runner. Tests import compiled modules from `dist/`; the build is not committed. `npm run format` applies the formatter to the code and selected configuration files.
@@ -33,7 +33,7 @@ tmp="$(mktemp -d)"
   cp "$root/experiments/vitest/package.json" "$root/experiments/vitest/package-lock.json" "$tmp/"
   cd "$tmp"
   npm ci --ignore-scripts
-  npm audit --audit-level=high
+  npm audit --audit-level=low
   ./node_modules/.bin/vitest run tests/experiments/vitest-smoke.test.mjs --environment node --maxWorkers 1
 )
 ```

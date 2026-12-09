@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-No version has been released. There is currently no supported runtime package.
+The published `0.1.0-alpha.1` experimental preview is the current version for vulnerability reports. There is no stable release, production support commitment or guaranteed security update schedule.
 
 ## Reporting a vulnerability
 
@@ -10,6 +10,6 @@ Do not disclose credentials, personal data, vulnerable production targets or det
 
 ## Authorized use
 
-Use the proposed toolkit only on systems you own or have explicit authorization to test. The prototype is restricted to disposable local fixtures. Results describe the cases actually exercised, not a certification of application security.
+Use the toolkit only on systems you own or have explicit authorization to test. Live testing is restricted to disposable local fixtures. Results describe the cases actually exercised, not a certification of application security.
 
 See the [threat model](docs/threat-model.md) for design requirements.

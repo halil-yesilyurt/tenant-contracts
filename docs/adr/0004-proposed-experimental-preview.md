@@ -21,3 +21,7 @@ An approved preview would be a reversible decision to seek authorized feedback, 
 ## Decision
 
 Pending owner decision. Until explicitly accepted, retain the current release criteria and private 0.0.0 manifest. No public visibility or distribution change. Do not mark GO or close #5/#19.
+
+## Subsequent event — 2026-12-09
+
+The maintainer separately authorized public visibility and completed npm staged approval for the experimental alpha. The actual release is recorded in [publication evidence](../m4-preview-release-plan.md#published-preview-record--2026-12-09). The proposal and its original decision above are retained as historical records. Formal disposition of the revised gate remains outstanding; publication does not establish that every proposed precondition was satisfied. Independent validation and residual naming limitations remain open.
