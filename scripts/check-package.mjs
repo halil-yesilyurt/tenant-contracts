@@ -26,7 +26,7 @@ try {
   );
   const files = packed.files.map((file) => file.path).sort();
   const allowed =
-    /^(?:dist\/[a-z-]+\.(?:js|d\.ts)|bin\/tenant-contracts\.mjs|src\/local-psql\.mjs|examples\/(?:contract\.json|local-fixture\.mjs)|docs\/(?:api\.md|m3-adapters-cli\.md|http-adapter\.md|reporting\.md|report-v1\.schema\.json|ecosystem\.md|installation\.md|quality-gates\.md|benchmarks\.md)|(?:README\.md|CHANGELOG\.md|LICENSE|SECURITY\.md|CONTRIBUTING\.md|DISCLOSURE|package\.json))$/;
+    /^(?:dist\/[a-z-]+\.(?:js|d\.ts)|bin\/tenant-contracts\.mjs|src\/local-psql\.mjs|examples\/(?:contract\.json|local-fixture\.mjs)|docs\/(?:api\.md|agent-usage\.md|m3-adapters-cli\.md|http-adapter\.md|reporting\.md|report-v1\.schema\.json|ecosystem\.md|installation\.md|quality-gates\.md|benchmarks\.md)|(?:README\.md|CHANGELOG\.md|LICENSE|SECURITY\.md|CONTRIBUTING\.md|DISCLOSURE|package\.json))$/;
   assert.ok(
     files.every((file) => allowed.test(file)),
     "Unexpected tarball content.",
@@ -38,6 +38,7 @@ try {
     "examples/local-fixture.mjs",
     "src/local-psql.mjs",
     "docs/api.md",
+    "docs/agent-usage.md",
     "docs/installation.md",
     "docs/report-v1.schema.json",
     "LICENSE",
