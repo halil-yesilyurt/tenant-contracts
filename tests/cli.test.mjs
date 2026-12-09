@@ -16,6 +16,7 @@ function invoke(...args) {
 
 test("CLI help, version, init and invalid commands have stable exit behavior", () => {
   assert.equal(invoke("--help").status, 0);
+  assert.match(invoke("--help").stdout, /^Tenant Contracts — experimental preview\\n/);
   assert.match(invoke("--help").stdout, /--trusted-fixture/);
   const manifest = JSON.parse(
     readFileSync(new globalThis.URL("../package.json", import.meta.url), "utf8"),
