@@ -2,7 +2,7 @@
   "name": "tenant-contracts",
   "version": "0.1.0-alpha.2",
   "private": false,
-  "description": "Explicit PostgreSQL and HTTP tenant read-access contract verification for authorized local synthetic fixtures.",
+  "description": "Contract-based tenant isolation testing for PostgreSQL RLS and HTTP read access in authorized local synthetic fixtures.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -70,11 +70,19 @@
   },
   "keywords": [
     "tenant-isolation",
+    "multi-tenant",
     "postgresql",
     "row-level-security",
+    "rls",
     "authorization",
+    "authorization-testing",
     "contract-testing",
     "http",
+    "api-testing",
+    "integration-testing",
+    "regression-testing",
+    "typescript",
+    "nodejs",
     "testing"
   ],
   "contentPolicy": {
