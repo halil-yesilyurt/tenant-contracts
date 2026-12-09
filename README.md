@@ -18,7 +18,7 @@
 
 Tenant Contracts is a TypeScript/Node.js toolkit for developers testing multi-tenant SaaS authorization in authorized, disposable local synthetic fixtures. Define expected tenant access once, collect independent database and HTTP observations, and report cross-layer disagreements without confusing missing evidence with verified denial.
 
-**Status:** experimental preview. Published version: 0.1.0-alpha.2. Source candidate: 0.1.0-alpha.3 (unreleased). [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.2); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview. Published version: 0.1.0-alpha.3. [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.3); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## How it works
 
@@ -51,7 +51,7 @@ In a new test project, with Node.js 24, npm and a trusted local Docker daemon on
 
 ```sh
 npm init -y
-npm install tenant-contracts@0.1.0-alpha.2 --ignore-scripts
+npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
 ./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs
@@ -59,7 +59,7 @@ npm install tenant-contracts@0.1.0-alpha.2 --ignore-scripts
 
 Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-Pin `0.1.0-alpha.2` for reproducible installs. Both `latest` and `next` pointed to alpha.2 after publication; no stable version has been released. The [release tag](https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.2) identifies the exact published source; this repository's main-branch documentation can be newer than the immutable npm tarball. Source-based offline installation is also described in the [installation guide](docs/installation.md).
+Pin `0.1.0-alpha.3` for reproducible installs. Both `latest` and `next` were verified at alpha.3 after publication; no stable version has been released. The [published source commit](https://github.com/halil-yesilyurt/tenant-contracts/tree/14fa0335da1a58657cc96fe2e65e2cc8d85ddc05) identifies the exact published source; this repository's main-branch documentation can be newer than the immutable npm tarball. Source-based offline installation is also described in the [installation guide](docs/installation.md).
 
 ## What is included
 

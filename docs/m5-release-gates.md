@@ -21,3 +21,7 @@ See [release readiness](release-readiness.md), [publication record](m4-preview-r
 ## Candidate preparation — alpha.3
 
 The candidate source version is 0.1.0-alpha.3, with matching root lockfile version and unreleased changelog. Published installation examples intentionally continue to pin alpha.2 until registry verification. Candidate tarball filenames refer to alpha.3. No tag, release, stage submission or publish is authorized. Follow the [owner acceptance runbook](m5-owner-acceptance.md) before any promotion. A separate post-publication documentation reconciliation is required after the registry and release tag are verified.
+
+## Published alpha.3 — 2026-12-10
+
+The historical candidate preparation above is superseded for distribution status by the [alpha.3 publication record](m5-alpha-3-publication.md). Owner registry checks verify both tags at alpha.3 and the installed live example passed. This does not establish independent security assurance, naming clearance, full owner account review or independent developer acceptance. Stable remains NO-GO. No further publication is authorized.
