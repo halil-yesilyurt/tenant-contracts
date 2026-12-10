@@ -25,3 +25,7 @@ The candidate source version is 0.1.0-alpha.3, with matching root lockfile versi
 ## Published alpha.3 — 2026-12-10
 
 The historical candidate preparation above is superseded for distribution status by the [alpha.3 publication record](m5-alpha-3-publication.md). Owner registry checks verify both tags at alpha.3 and the installed live example passed. This does not establish independent security assurance, naming clearance, full owner account review or independent developer acceptance. Stable remains NO-GO. No further publication is authorized.
+
+## Current preview — alpha.4
+
+Alpha.4 is published on npm (latest and next) and as a matching immutable GitHub prerelease. The documentation-only release preserves the alpha.3 runtime and scope. Stable remains NO-GO pending the existing independent gates.
