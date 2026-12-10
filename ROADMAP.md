@@ -13,8 +13,10 @@ Milestones are evidence gates, not release dates. Issue links are the source of 
 
 M0 discovery and M1 engineering foundation are complete for the bounded experiment. M2's documented conclusion is REVISE, not a positive product gate. Human authoring time was not measured; the pre-M3 issue preserves this evidence gap rather than marking it verified.
 
-Owner decision (2026-12-07): proceed with bounded read-only M3 despite unresolved independent benefit/demand. See [ADR 0002](docs/adr/0002-owner-authorized-product-core.md). The historical REVISE result, study thresholds and 0/3 participant count remain unchanged; #19 and #5 stay open. A local adapter and CLI candidate is implemented; issue closures require CI evidence. Write operations, hosted services and additional platforms are not committed. See the M3 delivery tracker for dependency order.
+Owner decision (2026-12-07): proceed with bounded read-only M3 despite unresolved independent benefit/demand. See [ADR 0002](docs/adr/0002-owner-authorized-product-core.md). The historical REVISE result, study thresholds and 0/3 participant count remain unchanged; residual validation is now tracked in #73. A local adapter and CLI candidate is implemented; issue closures require CI evidence. Write operations, hosted services and additional platforms are not committed. See the M3 delivery tracker for dependency order.
 
 ## Current release — 2026-12-10
 
 The experimental preview 0.1.0-alpha.3 is available on [npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.3). See [publication evidence](docs/m5-alpha-3-publication.md). See [GitHub releases](https://github.com/halil-yesilyurt/tenant-contracts/releases) for tagged source releases. Publication does not resolve the independent validation or naming evidence gaps. The next priority is feedback, defect reports and supported-scope documentation; no stable API or hosted adapters are committed.
+
+The active development milestones are complete for the experimental preview. The public documentation site and Search Console ownership are verified; Google indexing, independent feedback, independent security review and naming clearance remain open in #73. Alpha.4 is a documentation-only candidate; no new feature milestone is planned.

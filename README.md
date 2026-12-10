@@ -12,13 +12,13 @@
   <img src="https://img.shields.io/badge/runtime_dependencies-0-176b64?style=flat-square" alt="Zero runtime dependencies" />
 </p>
 
-<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases">Release</a></p>
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#performance-evidence">Benchmarks</a> · <a href="https://halil-yesilyurt.github.io/tenant-contracts/">Documentation website</a> · <a href="#documentation">Docs</a> · <a href="https://github.com/halil-yesilyurt/tenant-contracts/releases">Release</a></p>
 
 **Contract-based tenant isolation testing for PostgreSQL row-level security (RLS) and HTTP read access.**
 
 Tenant Contracts is a TypeScript/Node.js toolkit for developers testing multi-tenant SaaS authorization in authorized, disposable local synthetic fixtures. Define expected tenant access once, collect independent database and HTTP observations, and report cross-layer disagreements without confusing missing evidence with verified denial.
 
-**Status:** experimental preview. Published version: 0.1.0-alpha.3. [Published on npm](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.3); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
+**Status:** experimental preview. Documentation version: 0.1.0-alpha.4. [Check registry availability](https://www.npmjs.com/package/tenant-contracts); no stable API. Live adapters are limited to authorized disposable local synthetic fixtures; no production or remote scanning. Independent developer validation is still outstanding.
 
 ## How it works
 
@@ -51,7 +51,7 @@ In a new test project, with Node.js 24, npm and a trusted local Docker daemon on
 
 ```sh
 npm init -y
-npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
+npm install tenant-contracts@0.1.0-alpha.4 --ignore-scripts
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
 ./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs
@@ -59,7 +59,7 @@ npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
 
 Expected: four declared pairs, eight passing layer checks and verified cleanup. The example owns its synthetic PostgreSQL container and loopback HTTP listener; it never requires production credentials. The first live run may pull the pinned PostgreSQL image.
 
-Pin `0.1.0-alpha.3` for reproducible installs. Both `latest` and `next` were verified at alpha.3 after publication; no stable version has been released. The [published source commit](https://github.com/halil-yesilyurt/tenant-contracts/tree/14fa0335da1a58657cc96fe2e65e2cc8d85ddc05) identifies the exact published source; this repository's main-branch documentation can be newer than the immutable npm tarball. Source-based offline installation is also described in the [installation guide](docs/installation.md).
+Pin `0.1.0-alpha.4` for reproducible installs once that version is available in the registry. Check `npm view tenant-contracts dist-tags --json` for current availability and [GitHub releases](https://github.com/halil-yesilyurt/tenant-contracts/releases) for matching source. No stable version has been released. Main-branch documentation may be newer than the immutable npm tarball. Source-based offline installation is also described in the [installation guide](docs/installation.md).
 
 ## What is included
 
@@ -85,7 +85,7 @@ Dated engineering evidence (2026-12-08): [CI #48076719181](https://github.com/ha
 | Packed size / unpacked size | 37,151 / 136,704 bytes at that revision |
 | Runtime dependencies | 0 |
 
-The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final private baseline was also accepted by the owner; the published preview was verified by matching CI, owner-built, staged and registry tarball hashes and clean npm installation. See [release evidence](docs/m4-preview-release-plan.md). See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
+The package contains documentation, so its size/hash change when documentation changes. Reproduce with `npm run check`, `npm run test:integration`, `npm run pack:check` and `node scripts/check-junit.mjs`. Automated WSL2 owner-host acceptance passed for an earlier baseline; final private baseline was also accepted by the owner; the published preview was verified by matching CI, owner-built, staged and registry tarball hashes and clean npm installation. See [release evidence](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m5-alpha-3-publication.md). See [candidate acceptance](https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/m4-maintainer-acceptance.md).
 
 ## Performance evidence
 
@@ -121,6 +121,8 @@ Linux x64/Node 24 is the CI target; WSL2 Ubuntu baseline acceptance is recorded.
 **Does the package require credentials or a hosted service?** Installing the public package and using its pure evaluation API require no project credentials or hosted Tenant Contracts service. The included example generates disposable test identities. Never give a fixture module you do not trust access to your local environment.
 
 ## Documentation
+
+[Documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) — overview, quickstart, evidence and security scope.
 
 | Topic | Guide |
 | --- | --- |

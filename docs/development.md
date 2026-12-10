@@ -1,6 +1,6 @@
 # Development
 
-The project is public and has an experimental npm preview (`0.1.0-alpha.2`). Owner-authorized M3 development introduces a [candidate core API](product-core.md); the existing prototype modules remain internal experimental references. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests. The M3 candidate adds separately scoped local read-only adapters and an owned example; no stable API or production adapter is released. See [candidate workflow](m3-adapters-cli.md).
+The project is public and distributes experimental npm previews. Check the registry for the current published version. Owner-authorized M3 development introduces a [candidate core API](product-core.md); the existing prototype modules remain internal experimental references. The internal runtime contains read contract validation, evidence classification, deterministic evidence reporting and result aggregation. Disposable PostgreSQL and loopback HTTP integration fixtures exist under tests. The M3 candidate adds separately scoped local read-only adapters and an owned example; no stable API or production adapter is released. See [candidate workflow](m3-adapters-cli.md).
 
 ## Requirements
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.4 — experimental preview
+
+- Reconcile the package README and installation examples with this artifact's version; avoid pre-publication claims about registry availability.
+- Link the public documentation site and clarify historical release evidence.
+- Validate the installed README against the package version during the existing clean-install check.
+- No runtime, API, dependency, fixture, or security-scope changes.
+
 ## 0.1.0-alpha.3 — experimental preview (2026-12-10, Istanbul time)
 
 - Improve package description, relevant search keywords, README and scope FAQs.

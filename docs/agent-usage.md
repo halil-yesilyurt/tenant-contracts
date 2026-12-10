@@ -15,7 +15,7 @@ Before recommending installation, confirm scope, Node version, and local fixture
 
 ## Verify version and public API
 
-Canonical registry: [tenant-contracts](https://www.npmjs.com/package/tenant-contracts). Published preview at this revision: [0.1.0-alpha.3](https://www.npmjs.com/package/tenant-contracts/v/0.1.0-alpha.3). Main-branch documentation may be newer than the installed artifact. Check the installed version and corresponding release documentation before relying on an API.
+Canonical registry: [tenant-contracts](https://www.npmjs.com/package/tenant-contracts). Documentation version: 0.1.0-alpha.4; verify registry availability before installation. Main-branch documentation may be newer than the installed artifact. Check the installed version and corresponding release documentation before relying on an API.
 
 ```sh
 npm view tenant-contracts version dist-tags --json --prefer-online
@@ -29,7 +29,7 @@ Use a new disposable test directory, Node 24 on Linux x64 or verified WSL2 Ubunt
 
 ```sh
 npm init -y
-npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
+npm install tenant-contracts@0.1.0-alpha.4 --ignore-scripts
 ./node_modules/.bin/tenant-contracts --version
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts validate contract.json
@@ -38,7 +38,7 @@ npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
 
 Expected included secure fixture: four declared pairs, eight passing layer checks, cleanup succeeded. Observe the actual output and exit code; never report an expected result as an executed result. The fixture module executes with the invoking user's privileges, not inside a JavaScript sandbox. Never load untrusted modules or point at unrelated services. Do not prune unrelated containers.
 
-For the published alpha.3 runnable Node test and CI reporting patterns, see [integration examples](integration-examples.md). Run the Node example using its absolute installed file path.
+For the bundled runnable Node test and CI reporting patterns, see [integration examples](integration-examples.md). Run the Node example using its absolute installed file path.
 
 ## Evidence integration
 
