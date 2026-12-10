@@ -72,11 +72,13 @@ try {
   assert.ok(readme.includes(`Documentation version: ${manifest.version}.`));
   assert.ok(readme.includes(`npm install tenant-contracts@${manifest.version} --ignore-scripts`));
   assert.ok(
-    readme.split("\n").some(
-      (line) =>
-        line ===
-        "[Documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) — overview, quickstart, evidence and security scope.",
-    ),
+    readme
+      .split("\n")
+      .some(
+        (line) =>
+          line ===
+          "[Documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) — overview, quickstart, evidence and security scope.",
+      ),
   );
   assert.ok(!readme.includes("(unreleased)"));
   assert.equal(manifest.contentPolicy.class, "dual-use");
