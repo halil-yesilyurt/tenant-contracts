@@ -71,7 +71,13 @@ try {
   const readme = await readFile(join(installed, "README.md"), "utf8");
   assert.ok(readme.includes(`Documentation version: ${manifest.version}.`));
   assert.ok(readme.includes(`npm install tenant-contracts@${manifest.version} --ignore-scripts`));
-  assert.ok(readme.includes("https://halil-yesilyurt.github.io/tenant-contracts/"));
+  assert.ok(
+    readme.split("\n").some(
+      (line) =>
+        line ===
+        "[Documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) — overview, quickstart, evidence and security scope.",
+    ),
+  );
   assert.ok(!readme.includes("(unreleased)"));
   assert.equal(manifest.contentPolicy.class, "dual-use");
   assert.equal(manifest.publishConfig.registry, "https://registry.npmjs.org/");
