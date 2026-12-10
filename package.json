@@ -1,6 +1,6 @@
 {
   "name": "tenant-contracts",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "private": false,
   "description": "Contract-based tenant isolation testing for PostgreSQL RLS and HTTP read access in authorized local synthetic fixtures.",
   "license": "MIT",
@@ -67,7 +67,7 @@
     "type": "git",
     "url": "git+https://github.com/halil-yesilyurt/tenant-contracts.git"
   },
-  "homepage": "https://github.com/halil-yesilyurt/tenant-contracts#readme",
+  "homepage": "https://halil-yesilyurt.github.io/tenant-contracts/",
   "bugs": {
     "url": "https://github.com/halil-yesilyurt/tenant-contracts/issues"
   },

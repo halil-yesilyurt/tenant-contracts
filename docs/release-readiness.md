@@ -1,8 +1,12 @@
 # Release readiness
 
-## Current status — 2026-12-09
+## Historical alpha.2 status — 2026-12-09
 
 The owner published `tenant-contracts@0.1.0-alpha.2` through staged publishing. Clean registry installation and artifact integrity were verified. See [alpha.2 publication evidence](m4-preview-release-plan.md#alpha2-publication-record--2026-12-09). The first alpha has its own matching GitHub prerelease. This is not stable release approval, trademark clearance, independent validation or an independent security audit. [Issue #5](https://github.com/halil-yesilyurt/tenant-contracts/issues/5) tracks unresolved release-readiness dispositions; [Issue #19](https://github.com/halil-yesilyurt/tenant-contracts/issues/19) tracks independent feedback.
+
+## Current disposition — 2026-12-10
+
+Alpha.3 publication and artifact verification are recorded in [the publication record](m5-alpha-3-publication.md). The [documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) is live. Alpha.4 is a documentation-only candidate, not a confirmed publication. Stable release remains NO-GO; independent developer/security review and naming clearance remain unresolved. See [M5 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/73) for current open work rather than historical issue status.
 
 ## Historical pre-release review
 
@@ -35,6 +39,6 @@ No mandatory hosted runtime is planned. Private-repository CI consumes plan allo
 
 References: [visibility changes](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility), [secure Actions](https://docs.github.com/en/actions/reference/security/secure-use), [npm name guidelines](https://docs.npmjs.com/package-name-guidelines/).
 
-## M3 package candidate
+## Historical M3 package candidate
 
-The local package stays private with provisional name tenant-contracts and version 0.0.0. Explicit ESM exports, types, CLI bin and tarball allowlist are candidate preparation, not registry availability, policy clearance or release authorization. The automated clean-install and package inspection are M3 technical gates; M4 still reviews full history, final distribution manifest, policy, licenses, independent pilot and naming. Do not publish or distribute the tarball without approval.
+At that historical stage the local package stayed private with provisional name tenant-contracts and version 0.0.0. Explicit ESM exports, types, CLI bin and tarball allowlist are candidate preparation, not registry availability, policy clearance or release authorization. The automated clean-install and package inspection are M3 technical gates; M4 still reviews full history, final distribution manifest, policy, licenses, independent pilot and naming. Do not publish or distribute the tarball without approval.

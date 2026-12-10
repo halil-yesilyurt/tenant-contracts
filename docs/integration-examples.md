@@ -6,8 +6,8 @@ These examples exercise the experimental preview's authorized disposable local s
 
 | Goal | Example | Evidence boundary |
 | --- | --- | --- |
-| A first real two-layer isolation check | Installed CLI + bundled fixture | Supported by published alpha.3 |
-| Native Node test-runner integration | [node-isolation.test.mjs](../examples/node-isolation.test.mjs) | Published alpha.3; CI and maintainer clean-install test passed |
+| A first real two-layer isolation check | Installed CLI + bundled fixture | Bundled since alpha.3 |
+| Native Node test-runner integration | [node-isolation.test.mjs](../examples/node-isolation.test.mjs) | Bundled since alpha.3; historical CI and maintainer clean-install test passed |
 | JSON or JUnit CI result | CLI run and report commands below | Existing CLI and report semantics |
 | Use existing pgTAP, Vitest, pgrls-test or Playwright facts | Existing repository experiments listed below | Exact isolated, synthetic producer experiments, not generic integrations |
 
@@ -15,7 +15,7 @@ These examples exercise the experimental preview's authorized disposable local s
 
 Node 24, Linux x64 or previously verified WSL2 Ubuntu, and an authorized trusted local Docker daemon for live tests. Review all executable fixture code before running it; it executes with your privileges. No project credentials, customer data, arbitrary remote targets or production database connections. The fixture owns its randomly labeled disposable container and loopback HTTP listener. The pinned PostgreSQL image may be pulled on first use.
 
-The published registry version is 0.1.0-alpha.3. The Node test is included in that immutable registry tarball. You can install the pinned published version or build and pack a reviewed checkout; main-branch documentation may be newer than the installed package.
+This guide describes 0.1.0-alpha.4. The Node test is included in the package; verify registry availability before installing. You can install the pinned published version or build and pack a reviewed checkout; main-branch documentation may be newer than the installed package.
 
 ## Native Node test: clean consumer
 
@@ -31,7 +31,7 @@ In a separate empty test directory, replace the tarball path with the absolute p
 
 ```sh
 npm init -y
-npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.3.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/tenant-contracts-0.1.0-alpha.4.tgz
 node --test "$PWD/node_modules/tenant-contracts/examples/node-isolation.test.mjs"
 ```
 
@@ -41,11 +41,11 @@ The repository package check runs the exact example in a clean offline installat
 
 ## CI: preserve evidence and failure status
 
-For the published alpha.3, in a new local test project:
+Once this version is available, in a new local test project:
 
 ```sh
 npm init -y
-npm install tenant-contracts@0.1.0-alpha.3 --ignore-scripts
+npm install tenant-contracts@0.1.0-alpha.4 --ignore-scripts
 ./node_modules/.bin/tenant-contracts init > contract.json
 ./node_modules/.bin/tenant-contracts run contract.json --trusted-fixture node_modules/tenant-contracts/examples/local-fixture.mjs --junit > report.xml
 ```
