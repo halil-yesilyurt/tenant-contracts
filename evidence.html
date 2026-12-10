@@ -24,7 +24,7 @@
     <h1>Evidence, API and reports</h1>
     <p class="lead">Compile explicit access expectations, collect independently verified observations, evaluate and report after teardown.</p>
     <h2>Public API</h2>
-    <p>Import from <code>tenant-contracts</code>. See the <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/v0.1.0-alpha.3/docs/api.md">published release API reference</a> and <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/api.md">current source reference</a> (which may be newer). The pure evaluation API accepts facts from trusted producers; it does not authenticate them.</p>
+    <p>Import from <code>tenant-contracts</code>. See the <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/5df357d6841431fd495cbe42f3cff062dbfb2e5b/docs/api.md">alpha.3 API reference (publication-corrected)</a> and <a href="https://github.com/halil-yesilyurt/tenant-contracts/blob/main/docs/api.md">current source reference</a> (which may be newer). The immutable release snapshot retains pre-publication documentation wording. The pure evaluation API accepts facts from trusted producers; it does not authenticate them.</p>
     <h2>Read the result correctly</h2>
     <table><caption>CLI exit status</caption><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>0</td><td>PASS / valid</td></tr><tr><td>1</td><td>FAIL</td></tr><tr><td>2</td><td>INCONCLUSIVE</td></tr><tr><td>3</td><td>ERROR</td></tr><tr><td>4</td><td>Invalid command or input</td></tr></tbody></table>
     <p>Missing identity or fixture evidence is not a verified denial. Unverified cleanup cannot produce a passing run. JSON and JUnit reports are outputs, not authenticated raw evidence.</p>
