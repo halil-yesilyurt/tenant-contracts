@@ -6,7 +6,7 @@ The owner published `tenant-contracts@0.1.0-alpha.2` through staged publishing. 
 
 ## Current disposition — 2026-12-10
 
-Alpha.3 publication and artifact verification are recorded in [the publication record](m5-alpha-3-publication.md). The [documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) is live. Alpha.4 is a documentation-only candidate, not a confirmed publication. Stable release remains NO-GO; independent developer/security review and naming clearance remain unresolved. See [M5 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/73) for current open work rather than historical issue status.
+Alpha.3 publication and artifact verification are recorded in [the publication record](m5-alpha-3-publication.md). The [documentation website](https://halil-yesilyurt.github.io/tenant-contracts/) is live. [Alpha.4](https://github.com/halil-yesilyurt/tenant-contracts/releases/tag/v0.1.0-alpha.4) is published with documentation-only changes; both npm distribution tags resolve to alpha.4. Stable release remains NO-GO; independent developer/security review and naming clearance remain unresolved. See [M5 tracker](https://github.com/halil-yesilyurt/tenant-contracts/issues/73) for current open work rather than historical issue status.
 
 ## Historical pre-release review
 
